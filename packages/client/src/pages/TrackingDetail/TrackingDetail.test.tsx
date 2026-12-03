@@ -22,6 +22,8 @@ const TAG_DETAIL = {
   tag: 'viaje-japon',
   year: 2025,
   totalAmount: 3400.00,
+  expenseAmount: 3600.00,
+  incomeAmount: 200.00,
   transactionCount: 24,
   byCategory: [
     { categoryId: '1', categoryName: 'Viajes', amount: 2000.00, count: 10 },
@@ -57,7 +59,7 @@ describe('TrackingDetail', () => {
       http.get('*/stats/tags/viaje-japon', () => HttpResponse.json(TAG_HISTORIC))
     )
     const { findByText } = renderWithTag('viaje-japon')
-    expect(await findByText(/total acumulado/i)).toBeDefined()
+    expect(await findByText(/gasto neto acumulado/i)).toBeDefined()
   })
 
   it('renders a card for each year in the historic view', async () => {
