@@ -59,6 +59,8 @@ export class SubscriptionCandidateService {
     // Una transacción puede haberse eliminado después de crear la sugerencia.
     // No devolvemos candidatos huérfanos que la interfaz no puede mostrar ni asignar.
     const validCandidates = candidates.filter(candidate => transactionsById.has(candidate.transactionId))
+    const orphanedCandidates = candidates.filter(candidate => !transactionsById.has(candidate.transactionId))
+    orphanedCandidates.forEach(candidate => this.repository.deleteCandidate(candidate.id))
     if (validCandidates.length === 0) return []
 
     const subscriptionIds = uniqueIds(validCandidates.flatMap(candidate => candidate.subscriptionIds))
