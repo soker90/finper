@@ -59,7 +59,7 @@ describe('TrackingDetail', () => {
       http.get('*/stats/tags/viaje-japon', () => HttpResponse.json(TAG_HISTORIC))
     )
     const { findByText } = renderWithTag('viaje-japon')
-    expect(await findByText(/gasto neto acumulado/i)).toBeDefined()
+    expect(await findByText(/total acumulado/i)).toBeDefined()
   })
 
   it('renders a card for each year in the historic view', async () => {
