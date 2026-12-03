@@ -61,7 +61,7 @@
     "winston-loki": "6.1.7",
     "winston-transport": "4.9.0",
     "yahoo-finance2": "4.0.2",
-    "express-rate-limit": "8.7.2"
+    "express-rate-limit": "8.7.3"
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
