@@ -83,7 +83,7 @@ const TrackingDetailHeader = ({
       {!loading && !isHistoric && expenseAmount !== undefined && incomeAmount !== undefined && (
         <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap' }}>
           <Typography variant='body2' color='text.secondary'>Gastos totales: {format.euro(expenseAmount)}</Typography>
-          <Typography variant='body2' color='text.secondary'>Ingresos y aportaciones: {format.euro(incomeAmount)}</Typography>
+          <Typography variant='body2' color='text.secondary'>Ingresos totales: {format.euro(incomeAmount)}</Typography>
         </Stack>
       )}
     </Stack>
