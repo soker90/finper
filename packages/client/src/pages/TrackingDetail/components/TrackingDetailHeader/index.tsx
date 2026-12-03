@@ -8,6 +8,8 @@ interface TrackingDetailHeaderProps {
   year?: number
   totalAmount: number
   transactionCount?: number
+  expenseAmount?: number
+  incomeAmount?: number
   isHistoric?: boolean
   loading?: boolean
 }
@@ -17,6 +19,8 @@ const TrackingDetailHeader = ({
   year,
   totalAmount,
   transactionCount,
+  expenseAmount,
+  incomeAmount,
   isHistoric = false,
   loading = false
 }: TrackingDetailHeaderProps) => {
@@ -62,7 +66,7 @@ const TrackingDetailHeader = ({
                 color: 'text.secondary'
               }}
             >
-              {isHistoric ? 'Total acumulado' : 'Total'}
+              {isHistoric ? 'Gasto neto acumulado' : 'Gasto neto'}
             </Typography>
             <Typography
               variant='h4' sx={{
@@ -76,6 +80,12 @@ const TrackingDetailHeader = ({
             )}
           </Stack>
           )}
+      {!loading && !isHistoric && expenseAmount !== undefined && incomeAmount !== undefined && (
+        <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap' }}>
+          <Typography variant='body2' color='text.secondary'>Gastos totales: {format.euro(expenseAmount)}</Typography>
+          <Typography variant='body2' color='text.secondary'>Ingresos y aportaciones: {format.euro(incomeAmount)}</Typography>
+        </Stack>
+      )}
     </Stack>
   )
 }
