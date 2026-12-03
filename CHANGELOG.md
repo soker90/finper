@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **api/client**: Calculate tracking totals as net expenses, excluding income-category movements and subtracting refunds or contributions assigned to expense categories. Show gross expenses and offsets separately in the detail. ([#969](https://github.com/soker90/finper/pull/969))
+- **api/client**: Calculate tracking totals by subtracting all tagged income from tagged expenses, while keeping category breakdowns and percentages based only on expenses. Show gross expenses and income separately in the detail. ([#969](https://github.com/soker90/finper/pull/969))
 
 ---
 
