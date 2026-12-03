@@ -119,11 +119,15 @@ export class StatsService {
     const byCategory = toCategoryBreakdown(byCat)
 
     const totalAmount = roundMoney(byCategory.reduce((sum, categoryItem) => sum + categoryItem.amount, 0))
+    const expenseAmount = roundMoney(tagged.filter(row => row.type === 'expense').reduce((sum, row) => sum + Math.abs(row.amount), 0))
+    const incomeAmount = roundMoney(tagged.filter(row => row.type === 'income').reduce((sum, row) => sum + Math.abs(row.amount), 0))
 
     return {
       tag: tagName,
       year,
       totalAmount,
+      expenseAmount,
+      incomeAmount,
       transactionCount: new Set(tagged.map(row => row.id)).size,
       byCategory,
       transactions: tagged.map(serializeStatsTransaction)
