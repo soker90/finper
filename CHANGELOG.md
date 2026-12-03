@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.7.0] - 2026-12-03
+
+### Added
+
+- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets, separating contributed/recovered capital from generated/collected returns. Existing bank movements can be linked without creating duplicate transactions, including explicit partial allocations of a movement.
+
+---
+
 ## [2.6.2] - 2026-11-27
 
 ### Fixed

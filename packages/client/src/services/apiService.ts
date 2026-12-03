@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ACCOUNTS, BUDGETS, CATEGORIES, DEBTS, LOANS, LOAN_DETAIL, LOAN_SIMULATE, PENSION_PLANS, PENSION_PLAN_DETAIL, PENSION_PLAN_MOVEMENTS, PENSION_PLAN_TRANSFER, TICKETS, TRANSACTIONS, SUBSCRIPTIONS, SUBSCRIPTION_CANDIDATES, SUPPLIES, SUPPLIES_PROPERTIES, SUPPLIES_READINGS, STOCKS, GOALS, YIELDS, YIELD_DETAIL, CREDIT_CARDS } from 'constants/api-paths'
+import { ACCOUNTS, BUDGETS, CATEGORIES, DEBTS, LOANS, LOAN_DETAIL, LOAN_SIMULATE, PENSION_PLANS, PENSION_PLAN_DETAIL, PENSION_PLAN_MOVEMENTS, PENSION_PLAN_TRANSFER, TICKETS, TRANSACTIONS, SUBSCRIPTIONS, SUBSCRIPTION_CANDIDATES, SUPPLIES, SUPPLIES_PROPERTIES, SUPPLIES_READINGS, STOCKS, GOALS, YIELDS, YIELD_DETAIL, CREDIT_CARDS, INVESTMENTS } from 'constants/api-paths'
 
 import type { TransactionType } from '@soker90/finper-types'
 import type { Category, Transaction, Account, PensionTransaction, Debt, Loan, SubscriptionInput, SupplyReadingInput, StockPurchase, Goal, SimulationResult, YieldInput } from 'types'
@@ -351,3 +351,9 @@ export const transferPensionAssets = ({
     destinationValue,
     ...(date !== undefined ? { date } : {})
   }).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+
+// Investments
+export const addInvestment = (params: { name: string, type: string, startDate: number }) => axios.post(INVESTMENTS, params).then((response: any) => ({ data: response.data })).catch((error: any) => ({ error: extractError(error) }))
+export const addInvestmentOperation = (id: string, params: { type: string, amount: number, date: number, transactionId?: string }) => axios.post(`${INVESTMENTS}/${id}/operations`, params).then((response: any) => ({ data: response.data })).catch((error: any) => ({ error: extractError(error) }))
+
+export const saveInvestmentSettings = (categoryId: string): Promise<{ error?: string }> => axios.put(`${INVESTMENTS}/settings`, { categoryId }).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
