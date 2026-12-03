@@ -38,6 +38,17 @@ describe('CandidatesBanner', () => {
     expect(container.firstChild).toBeNull()
   })
 
+  it('renders nothing when all candidates have a missing transaction', () => {
+    const { container } = render(
+      <CandidatesBanner
+        candidates={[{ ...makeCandidate(1), transactionId: null }]}
+        onAssign={vi.fn()}
+        onDismiss={vi.fn()}
+      />
+    )
+    expect(container.firstChild).toBeNull()
+  })
+
   // ── Filas de candidatos ───────────────────────────────────────────────────
   it('renders one row per candidate', () => {
     const { getAllByRole } = render(
