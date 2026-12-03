@@ -38,15 +38,17 @@ describe('CandidatesBanner', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('renders nothing when all candidates have a missing transaction', () => {
-    const { container } = render(
+  it('keeps legacy orphan candidates visible without transaction actions', () => {
+    const { getByText, getByRole } = render(
       <CandidatesBanner
         candidates={[{ ...makeCandidate(1), transactionId: null }]}
         onAssign={vi.fn()}
         onDismiss={vi.fn()}
       />
     )
-    expect(container.firstChild).toBeNull()
+    expect(getByText('Movimiento eliminado')).toBeTruthy()
+    expect(getByRole('button', { name: /no es una suscripción/i })).toBeTruthy()
+    expect(() => getByText('Netflix 1')).toThrow()
   })
 
   // ── Filas de candidatos ───────────────────────────────────────────────────
