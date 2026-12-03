@@ -130,6 +130,11 @@ describe('Stats Controller', () => {
       expect(byTag.salario.byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 100, count: 1 })
       expect(byTag.transf).toMatchObject({ totalAmount: 0, transactionCount: 1 })
       expect(byTag.transf.byCategory[0]).toMatchObject({ amount: 0, count: 1 })
+
+      const detail = await supertest(server.app).get(`${base}/tags/transf/2025`).auth(token, { type: 'bearer' }).expect(200)
+      expect(detail.body.totalAmount).toBe(0)
+      expect(detail.body.transactions).toHaveLength(1)
+      expect(detail.body.transactions[0]).toMatchObject({ amount: 0, type: TRANSACTION.NotComputable })
     })
 
     test('includes split-line tags without double-counting the parent amount', async () => {
