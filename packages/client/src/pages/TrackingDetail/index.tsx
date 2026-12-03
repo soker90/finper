@@ -38,6 +38,8 @@ const TrackingDetail = () => {
         transactionCount={isYearRoute ? detailCount : historicCount}
         isHistoric={!isYearRoute}
         loading={isLoading}
+        expenseAmount={isYearRoute ? tagDetail?.expenseAmount : undefined}
+        incomeAmount={isYearRoute ? tagDetail?.incomeAmount : undefined}
       />
 
       {isLoading && <Loader />}
