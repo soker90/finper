@@ -74,11 +74,11 @@ describe('Stats Controller', () => {
       expect(res.body).toEqual(['casa', 'juan', 'viaje-japon'])
     })
 
-    test('ignores tags from income and not_computable transactions', async () => {
+    test('includes tags from income categories but ignores not_computable transactions', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable })
       const res = await supertest(server.app).get(`${base}/tags/available`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toEqual([])
+      expect(res.body).toEqual(['salario'])
     })
   })
 
@@ -120,11 +120,13 @@ describe('Stats Controller', () => {
       expect(res.body[0].byCategory[0].amount).toBe(300)
     })
 
-    test('excludes income and not_computable transactions', async () => {
+    test('includes income categories and excludes not_computable transactions', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 15) })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable, date: Date.UTC(2025, 5, 15) })
       const res = await supertest(server.app).get(`${base}/tags?year=2025`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toHaveLength(0)
+      expect(res.body).toHaveLength(1)
+      expect(res.body[0]).toMatchObject({ tag: 'salario', totalAmount: 100, transactionCount: 1 })
+      expect(res.body[0].byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 100, count: 1 })
     })
 
     test('includes split-line tags without double-counting the parent amount', async () => {
@@ -187,6 +189,19 @@ describe('Stats Controller', () => {
       expect(res.body.byCategory[0].categoryName).toBe('Comida')
       expect(res.body.transactions).toHaveLength(1)
       expect(res.body.transactions[0].category).toEqual({ _id: categoryId, name: 'Comida' })
+    })
+
+    test('includes income-category transactions with a positive amount in summary and details', async () => {
+      insertTx({ amount: 2500, tags: ['nomina'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 15) })
+
+      const res = await supertest(server.app)
+        .get(`${base}/tags/nomina/2025`)
+        .auth(token, { type: 'bearer' })
+        .expect(200)
+
+      expect(res.body.totalAmount).toBe(2500)
+      expect(res.body.byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 2500 })
+      expect(res.body.transactions[0]).toMatchObject({ amount: 2500, type: TRANSACTION.Income })
     })
 
     test('refunds reduce tagged expense totals but keep a positive amount in transaction details', async () => {
