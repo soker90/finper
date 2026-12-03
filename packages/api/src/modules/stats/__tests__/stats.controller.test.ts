@@ -74,11 +74,11 @@ describe('Stats Controller', () => {
       expect(res.body).toEqual(['casa', 'juan', 'viaje-japon'])
     })
 
-    test('includes tags from income categories and not_computable transactions', async () => {
+    test('excludes income-category tags and includes non-computable expense movements', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable })
       const res = await supertest(server.app).get(`${base}/tags/available`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toEqual(['salario', 'transf'])
+      expect(res.body).toEqual(['transf'])
     })
   })
 
@@ -120,14 +120,13 @@ describe('Stats Controller', () => {
       expect(res.body[0].byCategory[0].amount).toBe(300)
     })
 
-    test('includes income categories and not_computable transactions', async () => {
+    test('excludes income categories and includes non-computable expense transactions', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 15) })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable, date: Date.UTC(2025, 5, 15) })
       const res = await supertest(server.app).get(`${base}/tags?year=2025`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toHaveLength(2)
+      expect(res.body).toHaveLength(1)
       const byTag = Object.fromEntries(res.body.map((item: any) => [item.tag, item]))
-      expect(byTag.salario).toMatchObject({ totalAmount: 100, transactionCount: 1 })
-      expect(byTag.salario.byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 100, count: 1 })
+      expect(byTag.salario).toBeUndefined()
       expect(byTag.transf).toMatchObject({ totalAmount: 0, transactionCount: 1 })
       expect(byTag.transf.byCategory[0]).toMatchObject({ amount: 0, count: 1 })
 
@@ -192,6 +191,8 @@ describe('Stats Controller', () => {
       expect(res.body.tag).toBe('viaje-japon')
       expect(res.body.year).toBe(2025)
       expect(res.body.totalAmount).toBe(150)
+      expect(res.body.expenseAmount).toBe(150)
+      expect(res.body.incomeAmount).toBe(0)
       expect(res.body.transactionCount).toBe(1)
       expect(res.body.byCategory).toHaveLength(1)
       expect(res.body.byCategory[0].categoryName).toBe('Comida')
@@ -199,7 +200,7 @@ describe('Stats Controller', () => {
       expect(res.body.transactions[0].category).toEqual({ _id: categoryId, name: 'Comida' })
     })
 
-    test('includes income-category transactions with a positive amount in summary and details', async () => {
+    test('excludes income-category transactions from expense tracking', async () => {
       insertTx({ amount: 2500, tags: ['nomina'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 15) })
 
       const res = await supertest(server.app)
@@ -207,9 +208,25 @@ describe('Stats Controller', () => {
         .auth(token, { type: 'bearer' })
         .expect(200)
 
-      expect(res.body.totalAmount).toBe(2500)
-      expect(res.body.byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 2500 })
-      expect(res.body.transactions[0]).toMatchObject({ amount: 2500, type: TRANSACTION.Income })
+      expect(res.body.totalAmount).toBe(0)
+      expect(res.body.byCategory).toEqual([])
+      expect(res.body.transactions).toEqual([])
+    })
+
+    test('shows net expense after refunds and excludes general income', async () => {
+      insertTx({ amount: 500, tags: ['campamento'], date: Date.UTC(2025, 5, 15) })
+      insertTx({ amount: 100, tags: ['campamento'], type: TRANSACTION.Income, categoryId, date: Date.UTC(2025, 5, 16) })
+      insertTx({ amount: 1300, tags: ['campamento'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 17) })
+
+      const res = await supertest(server.app)
+        .get(`${base}/tags/campamento/2025`)
+        .auth(token, { type: 'bearer' })
+        .expect(200)
+
+      expect(res.body.totalAmount).toBe(400)
+      expect(res.body.expenseAmount).toBe(500)
+      expect(res.body.incomeAmount).toBe(100)
+      expect(res.body.transactions).toHaveLength(2)
     })
 
     test('refunds reduce tagged expense totals but keep a positive amount in transaction details', async () => {
