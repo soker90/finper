@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.4] - 2026-12-03
+
+### Fixed
+
+- **api/client**: Calculate tracking totals as net expenses, excluding income-category movements and subtracting refunds or contributions assigned to expense categories. Show gross expenses and offsets separately in the detail. ([#969](https://github.com/soker90/finper/pull/969))
+
+---
+
 ## [2.6.3] - 2026-12-03
 
 ### Fixed
