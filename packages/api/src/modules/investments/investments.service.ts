@@ -26,6 +26,7 @@ export class InvestmentsService {
   public addOperation (data: { investmentId: string, type: string, amount: number, date: number, notes?: string | null, transactionId?: string | null, user: string }) {
     if (!this.repository.find(data.investmentId, data.user)) throw Boom.notFound('Inversión no encontrada').output
     if (!['contribution', 'capital_recovery', 'return_generated', 'return_collected'].includes(data.type) || (data.transactionId !== undefined && typeof data.transactionId !== 'string') || !Number.isFinite(data.amount) || data.amount <= 0 || !Number.isFinite(data.date)) throw Boom.badRequest('Operación no válida').output
+    if (data.type === 'return_generated' && data.transactionId) throw Boom.badRequest('El rendimiento generado no se vincula a movimientos bancarios').output
     let transactionDate = data.date
     if (data.transactionId) {
       const transaction = this.repository.findTransaction(data.transactionId, data.user)
@@ -33,7 +34,10 @@ export class InvestmentsService {
       const linkedOperations = this.repository.operationsByTransaction(data.transactionId, data.user)
       const linkedAmount = linkedOperations.reduce((sum, operation) => sum + operation.amount, 0)
       if (!transaction || transaction.yieldId !== null || this.repository.hasSplits(data.transactionId, data.user) || linkedOperations.some((operation) => operation.investmentId !== data.investmentId) || linkedAmount + data.amount > transaction.amount) throw Boom.badData('El movimiento no es válido o la distribución supera su importe').output
-      if (data.type === 'return_collected' ? !['income', 'not_computable'].includes(transaction.type) : (!settings || transaction.categoryId !== settings.categoryId || transaction.type !== 'not_computable')) throw Boom.badData('El tipo o la categoría del movimiento no coincide con la operación').output
+      const validTransaction = data.type === 'return_collected'
+        ? transaction.type === 'income' || (transaction.type === 'not_computable' && Boolean(settings) && transaction.categoryId === settings!.categoryId)
+        : Boolean(settings) && transaction.categoryId === settings!.categoryId && transaction.type === 'not_computable'
+      if (!validTransaction) throw Boom.badData('El tipo o la categoría del movimiento no coincide con la operación').output
       transactionDate = transaction.date
     }
     const detail = this.detail(data.investmentId, data.user)

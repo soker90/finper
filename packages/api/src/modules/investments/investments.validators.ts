@@ -18,7 +18,7 @@ export const validateInvestmentOperationParams = (data: Record<string, unknown>)
   type: Joi.string().valid('contribution', 'capital_recovery', 'return_generated', 'return_collected').required(),
   amount: Joi.number().positive().required(),
   date: Joi.number().required(),
-  transactionId: Joi.string().optional(),
+  transactionId: Joi.string().min(1).optional(),
   notes: Joi.string().allow('', null).optional()
 }), data)
 

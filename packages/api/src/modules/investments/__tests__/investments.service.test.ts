@@ -63,6 +63,22 @@ describe('InvestmentsService', () => {
     expect(() => service.addOperation({ investmentId: 'investment-1', type: 'capital_recovery', amount: 51, date: 9999, transactionId: 'transaction-1', user: 'user' })).toThrow(expect.objectContaining({ payload: expect.objectContaining({ message: 'El movimiento no es válido o la distribución supera su importe' }) }))
   })
 
+  it('does not link generated returns to bank movements', () => {
+    const service = new InvestmentsService(createRepository() as any)
+
+    expect(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 50, date: 200, transactionId: 'transaction-1', user: 'user' })).toThrow(expect.objectContaining({ payload: expect.objectContaining({ message: 'El rendimiento generado no se vincula a movimientos bancarios' }) }))
+  })
+
+  it('only links collected returns to the configured non-computable category or income movements', () => {
+    const repository = createRepository({
+      findTransaction: jest.fn().mockReturnValue({ id: 'transaction-1', amount: 50, date: 1234, type: 'not_computable', categoryId: 'other-category', yieldId: null }),
+      getSettings: jest.fn().mockReturnValue({ categoryId: 'category-1' })
+    })
+    const service = new InvestmentsService(repository as any)
+
+    expect(() => service.addOperation({ investmentId: 'investment-1', type: 'return_collected', amount: 50, date: 200, transactionId: 'transaction-1', user: 'user' })).toThrow(expect.objectContaining({ payload: expect.objectContaining({ message: 'El tipo o la categoría del movimiento no coincide con la operación' }) }))
+  })
+
   it('rejects categories that are not owned by the user or not non-computable', () => {
     const repository = createRepository({ findCategory: jest.fn().mockReturnValue({ id: 'category-1', type: 'expense' }) })
     const service = new InvestmentsService(repository as any)
