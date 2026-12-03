@@ -4,7 +4,7 @@
 
 ### Added
 
-- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets, separating contributed/recovered capital from generated/collected returns. Existing bank movements can be linked without creating duplicate transactions, including explicit partial allocations of a movement.
+- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets, separating contributed/recovered capital from generated/collected returns. Existing bank movements can be linked without creating duplicate transactions, including explicit partial allocations of a movement. ([#970](https://github.com/soker90/finper/pull/970))
 
 ---
 
