@@ -66,7 +66,7 @@ const TrackingDetailHeader = ({
                 color: 'text.secondary'
               }}
             >
-              {isHistoric ? 'Gasto neto acumulado' : 'Gasto neto'}
+              {isHistoric ? 'Total acumulado' : 'Total'}
             </Typography>
             <Typography
               variant='h4' sx={{
