@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.3] - 2026-12-03
+
+### Fixed
+
+- **api**: Include income and non-computable movements in tracking tags. Non-computable movements remain visible in details but contribute zero to totals. ([#966](https://github.com/soker90/finper/pull/966))
+
+---
+
 ## [2.6.2] - 2026-11-27
 
 ### Fixed
