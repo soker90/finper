@@ -79,15 +79,31 @@ describe('TrackingDetail', () => {
     expect(getByText(/volver/i)).toBeDefined()
   })
 
-  it('shows detail view when year detail data is available', async () => {
+  it('shows detail view and amount breakdown when expenses and income are present', async () => {
     server.use(
       http.get('*/stats/tags/viaje-japon', () => HttpResponse.json(TAG_HISTORIC)),
       http.get('*/stats/tags/viaje-japon/2025', () => HttpResponse.json(TAG_DETAIL))
     )
     const { findByText } = renderWithTag('viaje-japon/2025')
-    // Year detail should show the year as chip and total (formatted as "3400 €")
     expect(await findByText('2025')).toBeDefined()
     expect(await findByText(/3400/)).toBeDefined()
+    expect(await findByText(/Gastos totales: 3600/)).toBeDefined()
+    expect(await findByText(/Ingresos totales: 200/)).toBeDefined()
+  })
+
+  it('shows only the total when there is no income', async () => {
+    server.use(
+      http.get('*/stats/tags/viaje-japon', () => HttpResponse.json(TAG_HISTORIC)),
+      http.get('*/stats/tags/viaje-japon/2025', () => HttpResponse.json({
+        ...TAG_DETAIL,
+        totalAmount: 3600,
+        incomeAmount: 0
+      }))
+    )
+    const { findByText, queryByText } = renderWithTag('viaje-japon/2025')
+    expect(await findByText(/3600/)).toBeDefined()
+    expect(queryByText(/Gastos totales/)).toBeNull()
+    expect(queryByText(/Ingresos totales/)).toBeNull()
   })
 
   it('shows collapsible historic card when on year detail view with multiple years', async () => {
@@ -96,7 +112,6 @@ describe('TrackingDetail', () => {
       http.get('*/stats/tags/viaje-japon/2025', () => HttpResponse.json(TAG_DETAIL))
     )
     const { findByText } = renderWithTag('viaje-japon/2025')
-    // Wait for the year detail to load, then check for "Histórico completo" card header
     expect(await findByText('Histórico completo')).toBeDefined()
   })
 })
