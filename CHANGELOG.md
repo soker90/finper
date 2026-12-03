@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.4] - 2026-12-03
+
+### Fixed
+
+- **api/client**: Calculate tracking totals by subtracting all tagged income from tagged expenses, while keeping category breakdowns and percentages based only on expenses. Show gross expenses and income separately in the detail. ([#969](https://github.com/soker90/finper/pull/969))
+
+---
+
 ## [2.6.3] - 2026-12-03
 
 ### Fixed

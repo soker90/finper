@@ -54,8 +54,8 @@ importers:
         specifier: 5.2.1
         version: 5.2.1
       express-rate-limit:
-        specifier: 8.7.2
-        version: 8.7.2(express@5.2.1)
+        specifier: 8.7.3
+        version: 8.7.3(express@5.2.1)
       helmet:
         specifier: 8.3.0
         version: 8.3.0
