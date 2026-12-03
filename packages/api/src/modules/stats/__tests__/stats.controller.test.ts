@@ -74,11 +74,11 @@ describe('Stats Controller', () => {
       expect(res.body).toEqual(['casa', 'juan', 'viaje-japon'])
     })
 
-    test('includes tags from income categories but ignores not_computable transactions', async () => {
+    test('includes tags from income categories and not_computable transactions', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable })
       const res = await supertest(server.app).get(`${base}/tags/available`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toEqual(['salario'])
+      expect(res.body).toEqual(['salario', 'transf'])
     })
   })
 
@@ -120,13 +120,16 @@ describe('Stats Controller', () => {
       expect(res.body[0].byCategory[0].amount).toBe(300)
     })
 
-    test('includes income categories and excludes not_computable transactions', async () => {
+    test('includes income categories and not_computable transactions', async () => {
       insertTx({ tags: ['salario'], type: TRANSACTION.Income, date: Date.UTC(2025, 5, 15) })
       insertTx({ tags: ['transf'], type: TRANSACTION.NotComputable, date: Date.UTC(2025, 5, 15) })
       const res = await supertest(server.app).get(`${base}/tags?year=2025`).auth(token, { type: 'bearer' }).expect(200)
-      expect(res.body).toHaveLength(1)
-      expect(res.body[0]).toMatchObject({ tag: 'salario', totalAmount: 100, transactionCount: 1 })
-      expect(res.body[0].byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 100, count: 1 })
+      expect(res.body).toHaveLength(2)
+      const byTag = Object.fromEntries(res.body.map((item: any) => [item.tag, item]))
+      expect(byTag.salario).toMatchObject({ totalAmount: 100, transactionCount: 1 })
+      expect(byTag.salario.byCategory[0]).toMatchObject({ categoryId: incomeCategoryId, categoryName: 'Salario', amount: 100, count: 1 })
+      expect(byTag.transf).toMatchObject({ totalAmount: 0, transactionCount: 1 })
+      expect(byTag.transf.byCategory[0]).toMatchObject({ amount: 0, count: 1 })
     })
 
     test('includes split-line tags without double-counting the parent amount', async () => {
