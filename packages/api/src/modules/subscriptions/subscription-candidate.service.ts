@@ -56,12 +56,17 @@ export class SubscriptionCandidateService {
       this.repository.findTransactionsByIds(transactionIds, user).map(transaction => [transaction.id, transaction] as const)
     )
 
-    const subscriptionIds = uniqueIds(candidates.flatMap(candidate => candidate.subscriptionIds))
+    // Una transacción puede haberse eliminado después de crear la sugerencia.
+    // No devolvemos candidatos huérfanos que la interfaz no puede mostrar ni asignar.
+    const validCandidates = candidates.filter(candidate => transactionsById.has(candidate.transactionId))
+    if (validCandidates.length === 0) return []
+
+    const subscriptionIds = uniqueIds(validCandidates.flatMap(candidate => candidate.subscriptionIds))
     const subscriptionsById = new Map(
       this.repository.findSubscriptionsByIds(subscriptionIds, user).map(subscription => [subscription.id, subscription] as const)
     )
 
-    return candidates.map(candidate => {
+    return validCandidates.map(candidate => {
       const transaction = transactionsById.get(candidate.transactionId)
       const orderedSubscriptions = candidate.subscriptionIds.flatMap(id => {
         const subscription = subscriptionsById.get(id)
