@@ -10,7 +10,8 @@ type Props = {
 }
 
 const CandidatesBanner = ({ candidates, onAssign, onDismiss }: Props) => {
-  if (candidates.length === 0) return null
+  const validCandidates = candidates.filter(candidate => candidate.transactionId !== null)
+  if (validCandidates.length === 0) return null
 
   return (
     <MainCard data-testid='candidates-banner' contentSX={{ p: 2.25 }} sx={{ mb: 2 }}>
@@ -25,7 +26,7 @@ const CandidatesBanner = ({ candidates, onAssign, onDismiss }: Props) => {
         Posibles pagos de suscripción detectados
       </Typography>
       <Stack spacing={1.5} divider={<Divider flexItem />}>
-        {candidates.map((candidate) => (
+        {validCandidates.map((candidate) => (
           <CandidateRow
             key={candidate._id}
             candidate={candidate}
