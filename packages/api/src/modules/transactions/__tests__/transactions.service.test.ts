@@ -5,7 +5,7 @@ import { createTransactionsRepository } from '../transactions.repository'
 import { TransactionsService } from '../transactions.service'
 import { generateUsername } from '../../../../test/generate-values'
 
-const { transactions, accounts, categories, stores, users } = schema
+const { transactions, accounts, categories, stores, users, subscriptionCandidates } = schema
 
 describe('Transactions Service', () => {
   const username = generateUsername()
@@ -28,6 +28,7 @@ describe('Transactions Service', () => {
   })
 
   afterEach(() => {
+    sqliteDb.delete(subscriptionCandidates).where(eq(subscriptionCandidates.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
     sqliteDb.delete(accounts).where(eq(accounts.user, username)).run()
   })
@@ -60,5 +61,25 @@ describe('Transactions Service', () => {
 
       expect(onTransactionDeleted).toHaveBeenCalledWith(null)
     })
+    it('should delete candidates associated with the transaction', async () => {
+      const accountId = insertAccount(0)
+      const service = new TransactionsService(repository)
+      const created = await service.addTransaction(baseParams(accountId))
+      const candidateId = generateId()
+
+      sqliteDb.insert(subscriptionCandidates).values({
+        id: candidateId,
+        transactionId: created._id,
+        subscriptionIds: [],
+        user: username,
+        createdAt: Date.now()
+      }).run()
+
+      await service.deleteTransaction(created._id, username)
+
+      expect(sqliteDb.select().from(subscriptionCandidates)
+        .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
+    })
+
   })
 })
