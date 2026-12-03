@@ -36,7 +36,7 @@ export const createStatsRepository = (db: DB) => ({
       to: range?.to,
       toInclusive: true
     })
-    return rows.filter(row => (row.categoryType === TRANSACTION.Expense || row.categoryType === TRANSACTION.Income) && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable)).map(row => ({
+    return rows.filter(row => row.categoryType === TRANSACTION.Expense && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable)).map(row => ({
       id: row.transactionId,
       date: row.date,
       amount: getCategoryAccountingAmount({ categoryType: row.categoryType, type: row.type, amount: row.amount }),
@@ -97,6 +97,6 @@ export const createStatsRepository = (db: DB) => ({
       }
     }
 
-    return rows.filter(row => (row.categoryType === TRANSACTION.Expense || row.categoryType === TRANSACTION.Income) && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable))
+    return rows.filter(row => row.categoryType === TRANSACTION.Expense && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable))
   }
 })
