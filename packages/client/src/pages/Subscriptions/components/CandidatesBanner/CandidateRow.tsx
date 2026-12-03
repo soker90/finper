@@ -15,9 +15,6 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
   const [loading, setLoading] = useState(false)
   const tx = candidate.transactionId
 
-  // Defensa adicional ante respuestas antiguas o datos incompletos.
-  if (!tx) return null
-
   const handleAssign = async (subscriptionId: string) => {
     setLoading(true)
     await onAssign(candidate._id, subscriptionId)
@@ -42,21 +39,27 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
         }}
       >
         <Box>
-          <Typography
-            variant='body2' sx={{
-              fontWeight: 600
-            }}
-          >
-            {format.euro(tx.amount)} · {format.date(tx.date)}
-          </Typography>
-          <Typography variant='caption' color='textSecondary'>
-            {tx.category?.name} · {tx.account?.name}
-          </Typography>
+          {tx
+            ? <>
+              <Typography
+                variant='body2' sx={{
+                  fontWeight: 600
+                }}
+              >
+                {format.euro(tx.amount)} · {format.date(tx.date)}
+              </Typography>
+              <Typography variant='caption' color='textSecondary'>
+                {tx.category?.name} · {tx.account?.name}
+              </Typography>
+            </>
+            : <Typography variant='body2' color='textSecondary'>
+              Movimiento eliminado
+            </Typography>}
         </Box>
         <DismissButton disabled={loading} onClick={handleDismiss} />
       </Box>
       {/* Suscripciones candidatas */}
-      <Stack
+      {tx && <Stack
         direction='row' spacing={1} sx={{
           flexWrap: 'wrap'
         }}
@@ -69,7 +72,7 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
             onAssign={() => handleAssign(sub._id)}
           />
         ))}
-      </Stack>
+      </Stack>}
     </Box>
   )
 }
