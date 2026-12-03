@@ -15,6 +15,9 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
   const [loading, setLoading] = useState(false)
   const tx = candidate.transactionId
 
+  // Defensa adicional ante respuestas antiguas o datos incompletos.
+  if (!tx) return null
+
   const handleAssign = async (subscriptionId: string) => {
     setLoading(true)
     await onAssign(candidate._id, subscriptionId)
