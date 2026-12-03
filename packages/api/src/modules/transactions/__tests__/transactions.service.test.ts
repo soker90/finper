@@ -80,6 +80,5 @@ describe('Transactions Service', () => {
       expect(sqliteDb.select().from(subscriptionCandidates)
         .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
     })
-
   })
 })
