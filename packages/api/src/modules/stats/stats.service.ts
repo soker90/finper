@@ -59,6 +59,8 @@ export class StatsService {
         entry.totalAmount += row.amount
         entry.countedIds.add(row.id)
 
+        if (row.type !== 'expense' || row.categoryType !== 'expense') continue
+
         let categoryEntry = entry.categories.get(row.categoryId)
         if (!categoryEntry) {
           categoryEntry = { categoryId: row.categoryId, categoryName: row.categoryName ?? NO_CATEGORY, amount: 0, countedIds: new Set() }
@@ -107,6 +109,7 @@ export class StatsService {
 
     const byCat = new Map<string, CategoryAccumulator>()
     for (const row of tagged) {
+      if (row.type !== 'expense' || row.categoryType !== 'expense') continue
       let categoryEntry = byCat.get(row.categoryId)
       if (!categoryEntry) {
         categoryEntry = { categoryId: row.categoryId, categoryName: row.categoryName ?? NO_CATEGORY, amount: 0, countedIds: new Set() }
@@ -118,9 +121,9 @@ export class StatsService {
 
     const byCategory = toCategoryBreakdown(byCat)
 
-    const totalAmount = roundMoney(byCategory.reduce((sum, categoryItem) => sum + categoryItem.amount, 0))
     const expenseAmount = roundMoney(tagged.filter(row => row.type === 'expense').reduce((sum, row) => sum + Math.abs(row.amount), 0))
     const incomeAmount = roundMoney(tagged.filter(row => row.type === 'income').reduce((sum, row) => sum + Math.abs(row.amount), 0))
+    const totalAmount = roundMoney(expenseAmount - incomeAmount)
 
     return {
       tag: tagName,
