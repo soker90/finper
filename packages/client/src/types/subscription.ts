@@ -36,7 +36,7 @@ export interface SubscriptionCandidate {
     category: { _id: string, name: string }
     account: { _id: string, name: string, bank: string }
     note?: string
-  }
+  } | null
   subscriptionIds: Array<{
     _id: string
     name: string
