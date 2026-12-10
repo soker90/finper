@@ -106,11 +106,11 @@ describe('InvestmentsRepository', () => {
     expect(contributions.map(row => row.id)).toContain(candidate)
     expect(contributions.map(row => row.id)).not.toContain(wrongCategory)
     expect(contributions.map(row => row.id)).not.toContain(split)
-    expect(contributions.map(row => row.id)).toContain(linked)
+    expect(contributions.find(row => row.id === linked)?.amount).toBe(100)
 
     const returns = repository.matchingTransactions(investmentId, 'return_collected', user)
     expect(returns.map(row => row.id)).toContain(income)
-    expect(returns.map(row => row.id)).toContain(linked)
+    expect(returns.find(row => row.id === linked)?.amount).toBe(100)
     expect(returns.map(row => row.id)).not.toContain(candidate)
   })
 
