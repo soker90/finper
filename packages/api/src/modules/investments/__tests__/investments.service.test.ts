@@ -133,6 +133,13 @@ describe('InvestmentsService', () => {
     expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ type: 'return_collected', amount: 100, date: 1234 }))
   })
 
+  it('accepts collected returns linked to the configured non-computable category', () => {
+    const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'category-1' })) })
+    const service = new InvestmentsService(repository as any)
+    service.addOperation({ investmentId: 'investment-1', type: 'return_collected', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' })
+    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ type: 'return_collected', amount: 100, date: 1234 }))
+  })
+
   it('rejects missing, yield-linked, split and movements linked to another investment', () => {
     const cases = [
       { findTransaction: jest.fn().mockReturnValue(null) },
