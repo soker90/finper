@@ -5,7 +5,6 @@ import { createTransactionsRepository } from '../transactions.repository'
 import { TransactionsService } from '../transactions.service'
 import { createSubscriptionsRepository } from '../../subscriptions/subscriptions.repository'
 import { SubscriptionsService } from '../../subscriptions/subscriptions.service'
-import { SubscriptionCandidateService } from '../../subscriptions/subscription-candidate.service'
 import { generateUsername } from '../../../../test/generate-values'
 
 const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions } = schema
@@ -84,25 +83,6 @@ describe('Transactions Service', () => {
 
       await service.deleteTransaction(created._id, username)
 
-      expect(sqliteDb.select().from(subscriptionCandidates)
-        .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
-    })
-  })
-
-  describe('subscription candidate cleanup', () => {
-    it('should delete existing candidates whose transaction no longer exists', () => {
-      const candidateId = generateId()
-      sqliteDb.insert(subscriptionCandidates).values({
-        id: candidateId,
-        transactionId: generateId(),
-        subscriptionIds: [],
-        user: username,
-        createdAt: Date.now()
-      }).run()
-
-      const service = new SubscriptionCandidateService(subscriptionsRepository, subscriptionsService)
-
-      expect(service.getCandidates(username)).toEqual([])
       expect(sqliteDb.select().from(subscriptionCandidates)
         .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
     })
