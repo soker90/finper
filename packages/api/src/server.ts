@@ -136,6 +136,8 @@ class Server {
 
   public preMiddlewareConfig (): void {
     this.app.set('port', config.port)
+    // The API is only exposed through the client nginx container in Docker.
+    this.app.set('trust proxy', 1)
     this.app.use(helmet())
     this.app.use(express.json())
     this.app.use(express.urlencoded({ extended: false }))

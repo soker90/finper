@@ -13,7 +13,7 @@ const controller = new InvestmentsController(service)
 const investmentsRateLimit = rateLimit({
   windowMs: 60_000,
   limit: 120,
-  keyGenerator: (req) => ipKeyGenerator(req.ip ?? '127.0.0.1'),
+  keyGenerator: (req) => `investments:${ipKeyGenerator(req.ip ?? '127.0.0.1')}`,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { message: 'Demasiadas solicitudes. Inténtalo de nuevo dentro de un minuto.' },
