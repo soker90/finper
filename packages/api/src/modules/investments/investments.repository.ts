@@ -19,18 +19,34 @@ export const createInvestmentsRepository = (db: DB) => ({
   findTransaction: (transactionId: string, user: string) => db.select().from(transactions).where(and(eq(transactions.id, transactionId), eq(transactions.user, user))).get(),
   hasSplits: (transactionId: string, user: string) => Boolean(db.select({ id: transactionSplits.id }).from(transactionSplits).where(and(eq(transactionSplits.transactionId, transactionId), eq(transactionSplits.user, user))).get()),
   operationsByTransaction: (transactionId: string, user: string) => db.select().from(investmentTransactions).where(and(eq(investmentTransactions.transactionId, transactionId), eq(investmentTransactions.user, user))).all(),
-  matchingTransactions: (_investmentId: string, type: string, user: string) => {
+  matchingTransactions: (investmentId: string, type: string, user: string) => {
     const settings = db.select().from(investmentSettings).where(eq(investmentSettings.user, user)).get()
     if (type !== 'return_collected' && !settings) return []
     const splitTransactions = db.select({ transactionId: transactionSplits.transactionId }).from(transactionSplits).where(eq(transactionSplits.user, user))
-    const linkedTransactions = db.select({ transactionId: investmentTransactions.transactionId }).from(investmentTransactions).where(and(eq(investmentTransactions.user, user), isNotNull(investmentTransactions.transactionId)))
-    return db.select().from(transactions).where(and(
+    const candidates = db.select().from(transactions).where(and(
       eq(transactions.user, user),
-      type === 'return_collected' ? eq(transactions.type, 'income') : and(eq(transactions.type, 'not_computable'), eq(transactions.categoryId, settings!.categoryId)),
+      type === 'return_collected'
+        ? undefined
+        : and(eq(transactions.type, 'not_computable'), eq(transactions.categoryId, settings!.categoryId)),
       isNull(transactions.yieldId),
-      notInArray(transactions.id, splitTransactions),
-      notInArray(transactions.id, linkedTransactions)
-    )).all()
+      notInArray(transactions.id, splitTransactions)
+    )).orderBy(desc(transactions.date)).all()
+    const allocations = db.select().from(investmentTransactions).where(eq(investmentTransactions.user, user)).all()
+    const allocationsByTransaction = new Map<string, typeof allocations>()
+    for (const operation of allocations) {
+      if (!operation.transactionId) continue
+      const current = allocationsByTransaction.get(operation.transactionId) ?? []
+      current.push(operation)
+      allocationsByTransaction.set(operation.transactionId, current)
+    }
+    return candidates.filter((transaction) => {
+      if (type === 'return_collected' && transaction.type !== 'income' &&
+        !(transaction.type === 'not_computable' && settings && transaction.categoryId === settings.categoryId)) return false
+      const linked = allocationsByTransaction.get(transaction.id) ?? []
+      if (linked.some((operation) => operation.investmentId !== investmentId)) return false
+      const allocated = linked.reduce((sum, operation) => sum + Math.round(operation.amount * 100), 0)
+      return allocated < Math.round(transaction.amount * 100)
+    }).slice(0, 50)
   },
   setSettings: (categoryId: string, user: string) => {
     const current = db.select().from(investmentSettings).where(eq(investmentSettings.user, user)).get()
