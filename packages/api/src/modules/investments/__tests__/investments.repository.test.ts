@@ -98,8 +98,12 @@ describe('InvestmentsRepository', () => {
     const split = addTransaction('not_computable', categoryId)
     const linked = addTransaction('not_computable', categoryId, 200)
     const income = addTransaction('income', incomeCategoryId)
+    const exhausted = addTransaction('not_computable', categoryId)
+    const otherInvestment = repository.create({ name: 'Otro', type: 'deposit', startDate: 1, user })
     db.insert(transactionSplits).values({ id: generateId(), transactionId: split, categoryId, amount: 100, user }).run()
     repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: linked, user })
+    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
+    repository.addOperation({ investmentId: otherInvestment.id, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
     repository.setSettings(categoryId, user)
 
     const contributions = repository.matchingTransactions(investmentId, 'contribution', user)
@@ -107,11 +111,13 @@ describe('InvestmentsRepository', () => {
     expect(contributions.map(row => row.id)).not.toContain(wrongCategory)
     expect(contributions.map(row => row.id)).not.toContain(split)
     expect(contributions.find(row => row.id === linked)?.amount).toBe(100)
+    expect(contributions.map(row => row.id)).not.toContain(exhausted)
 
     const returns = repository.matchingTransactions(investmentId, 'return_collected', user)
     expect(returns.map(row => row.id)).toContain(income)
     expect(returns.find(row => row.id === linked)?.amount).toBe(100)
-    expect(returns.map(row => row.id)).not.toContain(candidate)
+    expect(returns.map(row => row.id)).not.toContain(exhausted)
+    expect(returns.map(row => row.id)).toContain(candidate)
   })
 
   it('returns no capital candidates until a category is configured', () => {

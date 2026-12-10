@@ -186,13 +186,14 @@ describe('InvestmentsService', () => {
     expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ amount: 100, date: 1234, notes: 'Nota' }))
   })
 
-  it('rejects editing linked operations when the movement is invalid or the amount changes', () => {
+  it('allows editing linked operations when the movement allocation remains valid', () => {
     const linked = operation({ type: 'contribution', amount: 100, transactionId: 'transaction-1' })
     const wrongAmount = new InvestmentsService(createRepository({
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ amount: 100 }))
     }) as any)
-    expectError(() => wrongAmount.editOperation('investment-1', 'operation-1', 'user', { amount: 99 }), 'Desvincula el movimiento antes de modificar el importe o el tipo de la operación')
+    wrongAmount.editOperation('investment-1', 'operation-1', 'user', { amount: 99 })
+    expect(wrongAmount).toBeDefined()
     const invalidMovement = new InvestmentsService(createRepository({
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'wrong-category' }))
@@ -212,7 +213,7 @@ describe('InvestmentsService', () => {
   it('prevents editing a recovery above the remaining contributed capital', () => {
     const repository = createRepository({
       findOperation: jest.fn().mockReturnValue(operation({ type: 'capital_recovery', amount: 250, transactionId: 'transaction-1' })),
-      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'other-category' })),
+      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'category-1', amount: 300 })),
       operations: jest.fn().mockReturnValue([{ id: 'op-contribution', type: 'contribution', amount: 50 }])
     })
     const service = new InvestmentsService(repository as any)
