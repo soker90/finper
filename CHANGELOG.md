@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.6] - 2026-12-10
+
+### Fixed
+
+- **api**: Keep subscription candidate listing read-only; pending candidates are removed when their associated movement is deleted. ([#971](https://github.com/soker90/finper/pull/971))
+
+---
+
 ## [2.6.5] - 2026-12-10
 
 ### Fixed
