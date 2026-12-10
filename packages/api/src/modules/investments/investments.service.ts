@@ -42,7 +42,8 @@ export class InvestmentsService {
 
   public addOperation (data: { investmentId: string, type: string, amount: number, date: number, notes?: string | null, transactionId?: string | null, user: string }) {
     if (!this.repository.find(data.investmentId, data.user)) throw Boom.notFound('Inversión no encontrada').output
-    if (!operationTypes.includes(data.type) || !Number.isFinite(data.amount) || data.amount <= 0 || !Number.isFinite(data.date)) throw Boom.badRequest('Operación no válida').output
+    const amount = fromCents(data.amount)
+    if (!operationTypes.includes(data.type) || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(data.date)) throw Boom.badRequest('Operación no válida').output
     if (data.type === 'return_generated') {
       if (data.transactionId) throw Boom.badRequest('El rendimiento generado no se vincula a movimientos bancarios').output
     } else if (typeof data.transactionId !== 'string' || !data.transactionId) {
@@ -59,21 +60,21 @@ export class InvestmentsService {
         : transaction?.type === 'not_computable' && Boolean(settings) && transaction?.categoryId === settings!.categoryId
       if (!transaction || transaction.yieldId !== null || this.repository.hasSplits(data.transactionId, data.user) || linkedOperations.length > 0) throw Boom.badData('El movimiento no está disponible para vincular').output
       if (!validTransaction) throw Boom.badData('El tipo o la categoría del movimiento no coincide con la operación').output
-      if (toCents(data.amount) !== toCents(transaction.amount)) throw Boom.badData('El importe debe coincidir con el movimiento bancario').output
+      if (toCents(amount) !== toCents(transaction.amount)) throw Boom.badData('El importe debe coincidir con el movimiento bancario').output
       transactionDate = transaction.date
     }
 
     const detail = this.detail(data.investmentId, data.user)
     if (!detail) throw Boom.notFound('Inversión no encontrada').output
-    if (data.type === 'capital_recovery' && toCents(data.amount) > toCents(detail.outstanding)) throw Boom.badData('La recuperación supera el capital pendiente').output
-    return serializeInvestmentOperation(this.repository.addOperation({ ...data, date: transactionDate }))
+    if (data.type === 'capital_recovery' && toCents(amount) > toCents(detail.outstanding)) throw Boom.badData('La recuperación supera el capital pendiente').output
+    return serializeInvestmentOperation(this.repository.addOperation({ ...data, amount, date: transactionDate }))
   }
 
   public editOperation (investmentId: string, operationId: string, user: string, data: { type?: string, amount?: number, date?: number, notes?: string | null }) {
     const current = this.repository.findOperation(operationId, investmentId, user)
     if (!current) throw Boom.notFound('Operación no encontrada').output
     const type = data.type ?? current.type
-    const amount = data.amount ?? current.amount
+    const amount = fromCents(data.amount ?? current.amount)
     if (!operationTypes.includes(type) || !Number.isFinite(amount) || amount <= 0 || (data.date !== undefined && !Number.isFinite(data.date))) throw Boom.badRequest('Operación no válida').output
 
     let date = data.date ?? current.date
