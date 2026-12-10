@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **api**: Keep subscription candidate listing read-only; pending candidates are removed when their associated movement is deleted. ([#971](https://github.com/soker90/finper/pull/971))
+- **api**: Keep subscription candidate listing read-only; pending candidates are removed when their associated movement is deleted. ([#972](https://github.com/soker90/finper/pull/972))
 
 ---
 
