@@ -35,6 +35,7 @@ describe('Transactions Service', () => {
   afterEach(() => {
     sqliteDb.delete(subscriptionCandidates).where(eq(subscriptionCandidates.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
+    sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
     sqliteDb.delete(accounts).where(eq(accounts.user, username)).run()
   })
 
@@ -146,5 +147,4 @@ describe('Transactions Service', () => {
         .toEqual([remaining._id])
     })
   })
-
 })
