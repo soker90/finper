@@ -140,7 +140,8 @@ describe('InvestmentsService', () => {
   })
 
   it('does not allow recovering more capital than outstanding', () => {
-    const service = new InvestmentsService(createRepository() as any)
+    const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ amount: 751 })) })
+    const service = new InvestmentsService(repository as any)
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'capital_recovery', amount: 751, date: 200, transactionId: 'transaction-1', user: 'user' }), 'La recuperación supera el capital pendiente')
   })
 
