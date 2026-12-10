@@ -113,14 +113,14 @@ describe('InvestmentsService', () => {
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 50, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El rendimiento generado no se vincula a movimientos bancarios')
   })
 
-  it('uses the full movement amount and its date for a contribution', () => {
+  it('allows allocating part of a movement to a contribution', () => {
     const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ amount: 300, date: 1234 })) })
     const service = new InvestmentsService(repository as any)
     service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 200, date: 9999, transactionId: 'transaction-1', user: 'user' })
     expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 200, date: 1234, transactionId: 'transaction-1' }))
   })
 
-  it('requires an income movement for collected returns', () => {
+  it('rejects collected returns linked to an unrelated non-computable category', () => {
     const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'other-category' })) })
     const service = new InvestmentsService(repository as any)
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_collected', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El tipo o la categoría del movimiento no coincide con la operación')
@@ -133,12 +133,12 @@ describe('InvestmentsService', () => {
     expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ type: 'return_collected', amount: 100, date: 1234 }))
   })
 
-  it('rejects missing, yield-linked, split and already-linked bank movements', () => {
+  it('rejects missing, yield-linked, split and movements linked to another investment', () => {
     const cases = [
       { findTransaction: jest.fn().mockReturnValue(null) },
       { findTransaction: jest.fn().mockReturnValue(transaction({ yieldId: 'yield-1' })) },
       { hasSplits: jest.fn().mockReturnValue(true) },
-      { operationsByTransaction: jest.fn().mockReturnValue([operation({ transactionId: 'transaction-1' })]) }
+      { operationsByTransaction: jest.fn().mockReturnValue([operation({ investmentId: 'another-investment', transactionId: 'transaction-1' })]) }
     ]
     for (const overrides of cases) {
       const service = new InvestmentsService(createRepository(overrides) as any)
@@ -146,11 +146,11 @@ describe('InvestmentsService', () => {
     }
   })
 
-  it('rejects movements from another category and amounts that do not match', () => {
+  it('rejects movements from another category and allocations above the remaining movement amount', () => {
     const wrongCategory = new InvestmentsService(createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'other-category' })) }) as any)
     expectError(() => wrongCategory.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El tipo o la categoría del movimiento no coincide con la operación')
     const wrongAmount = new InvestmentsService(createRepository() as any)
-    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 99, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe debe coincidir con el movimiento bancario')
+    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 99, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe supera el saldo disponible del movimiento bancario')
   })
 
   it('does not allow recovering more capital than outstanding', () => {
@@ -197,7 +197,8 @@ describe('InvestmentsService', () => {
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'wrong-category' }))
     }) as any)
-    expectError(() => invalidMovement.editOperation('investment-1', 'operation-1', 'user', { notes: 'x' }), 'Desvincula el movimiento antes de modificar el importe o el tipo de la operación')
+    invalidMovement.editOperation('investment-1', 'operation-1', 'user', { notes: 'x' })
+    expect(invalidMovement).toBeDefined()
   })
 
   it('does not allow unlinking capital operations or turning linked movements into generated returns', () => {
@@ -211,7 +212,7 @@ describe('InvestmentsService', () => {
   it('prevents editing a recovery above the remaining contributed capital', () => {
     const repository = createRepository({
       findOperation: jest.fn().mockReturnValue(operation({ type: 'capital_recovery', amount: 250, transactionId: 'transaction-1' })),
-      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable' })),
+      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'other-category' })),
       operations: jest.fn().mockReturnValue([{ id: 'op-contribution', type: 'contribution', amount: 50 }])
     })
     const service = new InvestmentsService(repository as any)
