@@ -40,21 +40,22 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
       >
         <Box>
           {tx
-            ? <>
-              <Typography
-                variant='body2' sx={{
-                  fontWeight: 600
-                }}
-              >
-                {format.euro(tx.amount)} · {format.date(tx.date)}
+            ? (
+              <>
+                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                  {format.euro(tx.amount)} · {format.date(tx.date)}
+                </Typography>
+                <Typography variant='caption' color='textSecondary'>
+                  {tx.category?.name} · {tx.account?.name}
+                </Typography>
+              </>
+              )
+            : (
+              <Typography variant='body2' color='textSecondary'>
+                Movimiento eliminado
               </Typography>
-              <Typography variant='caption' color='textSecondary'>
-                {tx.category?.name} · {tx.account?.name}
-              </Typography>
-            </>
-            : <Typography variant='body2' color='textSecondary'>
-              Movimiento eliminado
-            </Typography>}
+              )}
+
         </Box>
         <DismissButton disabled={loading} onClick={handleDismiss} />
       </Box>
