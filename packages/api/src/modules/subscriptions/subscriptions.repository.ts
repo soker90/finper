@@ -1,4 +1,4 @@
-import { eq, and, asc, desc, isNull, inArray, gte, lte, or, notExists } from 'drizzle-orm'
+import { eq, and, asc, desc, isNull, inArray, gte, lte, or } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 const { subscriptions, transactions, categories, accounts, stores, subscriptionCandidates, transactionSplits } = schema
 
@@ -168,18 +168,6 @@ export const createSubscriptionsRepository = (db: DB) => ({
       user: data.user,
       createdAt: Date.now()
     }).run()
-  },
-
-  deleteOrphanedCandidates: (user: string): void => {
-    db.delete(subscriptionCandidates)
-      .where(and(
-        eq(subscriptionCandidates.user, user),
-        notExists(db.select({ id: transactions.id }).from(transactions).where(and(
-          eq(transactions.id, subscriptionCandidates.transactionId),
-          eq(transactions.user, user)
-        )))
-      ))
-      .run()
   },
 
   findCandidatesByUser: (user: string): CandidateRow[] =>
