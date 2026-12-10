@@ -26,4 +26,8 @@ investmentsRoutes.get('/', investmentsRateLimit, authMiddleware, controller.list
 investmentsRoutes.post('/', investmentsRateLimit, authMiddleware, controller.create.bind(controller))
 investmentsRoutes.get('/:id/matching-transactions', investmentsRateLimit, authMiddleware, controller.matchingTransactions.bind(controller))
 investmentsRoutes.get('/:id', investmentsRateLimit, authMiddleware, controller.detail.bind(controller))
+investmentsRoutes.patch('/:id', investmentsRateLimit, authMiddleware, controller.edit.bind(controller))
+investmentsRoutes.delete('/:id', investmentsRateLimit, authMiddleware, controller.delete.bind(controller))
 investmentsRoutes.post('/:id/operations', investmentsRateLimit, authMiddleware, controller.addOperation.bind(controller))
+investmentsRoutes.patch('/:id/operations/:operationId', investmentsRateLimit, authMiddleware, controller.editOperation.bind(controller))
+investmentsRoutes.delete('/:id/operations/:operationId', investmentsRateLimit, authMiddleware, controller.deleteOperation.bind(controller))

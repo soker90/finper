@@ -4,7 +4,7 @@
 
 ### Added
 
-- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets, separating contributed/recovered capital from generated/collected returns. Existing bank movements can be linked without creating duplicate transactions, including explicit partial allocations of a movement.
+- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets. Capital contributions and recoveries require a full, exclusive link to a non-computable movement in the configured investment category; collected returns link to income movements, while generated returns can be recorded without a movement.
 
 ---
 
