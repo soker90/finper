@@ -121,7 +121,7 @@ describe('InvestmentsService', () => {
   })
 
   it('requires an income movement for collected returns', () => {
-    const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable' })) })
+    const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'other-category' })) })
     const service = new InvestmentsService(repository as any)
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_collected', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El tipo o la categoría del movimiento no coincide con la operación')
   })
