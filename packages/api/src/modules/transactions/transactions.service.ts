@@ -8,7 +8,7 @@ import { serializeTransaction, serializeTransactionPopulated } from './transacti
 import { loadSplitsByTransactionIds } from './effective-category-rows'
 import type { TransactionFilters } from './transactions.repository'
 
-const { transactions, accounts, transactionSplits } = schema
+const { transactions, accounts, transactionSplits, subscriptionCandidates } = schema
 
 const amountOf = (transaction: { type: string, amount: number }): number =>
   getTransactionAmount(transaction as unknown as Parameters<typeof getTransactionAmount>[0])
@@ -210,6 +210,9 @@ export class TransactionsService {
     const amount = amountOf(transaction)
 
     sqliteDb.transaction((tx) => {
+      tx.delete(subscriptionCandidates)
+        .where(and(eq(subscriptionCandidates.transactionId, id), eq(subscriptionCandidates.user, user)))
+        .run()
       tx.delete(transactions).where(and(eq(transactions.id, id), eq(transactions.user, user))).run()
       if (amount !== 0) {
         tx.update(accounts)
