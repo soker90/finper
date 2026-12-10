@@ -39,43 +39,34 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
         }}
       >
         <Box>
-          {tx
-            ? (
-              <>
-                <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                  {format.euro(tx.amount)} · {format.date(tx.date)}
-                </Typography>
-                <Typography variant='caption' color='textSecondary'>
-                  {tx.category?.name} · {tx.account?.name}
-                </Typography>
-              </>
-              )
-            : (
-              <Typography variant='body2' color='textSecondary'>
-                Movimiento eliminado
-              </Typography>
-              )}
-
+          <Typography
+            variant='body2' sx={{
+              fontWeight: 600
+            }}
+          >
+            {format.euro(tx.amount)} · {format.date(tx.date)}
+          </Typography>
+          <Typography variant='caption' color='textSecondary'>
+            {tx.category?.name} · {tx.account?.name}
+          </Typography>
         </Box>
         <DismissButton disabled={loading} onClick={handleDismiss} />
       </Box>
       {/* Suscripciones candidatas */}
-      {tx && (
-        <Stack
-          direction='row' spacing={1} sx={{
-            flexWrap: 'wrap'
-          }}
-        >
-          {candidate.subscriptionIds.map((sub) => (
-            <SubscriptionChip
-              key={sub._id}
-              sub={sub}
-              disabled={loading}
-              onAssign={() => handleAssign(sub._id)}
-            />
-          ))}
-        </Stack>
-      )}
+      <Stack
+        direction='row' spacing={1} sx={{
+          flexWrap: 'wrap'
+        }}
+      >
+        {candidate.subscriptionIds.map((sub) => (
+          <SubscriptionChip
+            key={sub._id}
+            sub={sub}
+            disabled={loading}
+            onAssign={() => handleAssign(sub._id)}
+          />
+        ))}
+      </Stack>
     </Box>
   )
 }
