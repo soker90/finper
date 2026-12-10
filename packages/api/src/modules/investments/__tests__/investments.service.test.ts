@@ -40,6 +40,20 @@ describe('InvestmentsService', () => {
     expect(result[0]).toMatchObject({ _id: 'investment-1', outstanding: 750 })
   })
 
+  it('normalizes monetary values to cents without floating-point drift', () => {
+    const repository = createRepository({
+      operations: jest.fn().mockReturnValue([
+        { id: 'one', type: 'contribution', amount: 0.1 },
+        { id: 'two', type: 'contribution', amount: 0.2 }
+      ]),
+      findTransaction: jest.fn().mockReturnValue(transaction({ amount: 0.3 }))
+    })
+    const service = new InvestmentsService(repository as any)
+    expect(service.detail('investment-1', 'user')).toMatchObject({ contributed: 0.3, outstanding: 0.3 })
+    service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 0.1 + 0.2, date: 1, transactionId: 'transaction-1', user: 'user' })
+    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 0.3 }))
+  })
+
   it('calculates contributed, recovered, outstanding and returns separately', () => {
     const service = new InvestmentsService(createRepository() as any)
     expect(service.detail('investment-1', 'user')).toMatchObject({ contributed: 1000, recovered: 250, outstanding: 750, returnGenerated: 80, returnCollected: 50 })

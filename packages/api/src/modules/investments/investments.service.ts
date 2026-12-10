@@ -5,7 +5,7 @@ type Repository = ReturnType<typeof import('./investments.repository').createInv
 const operationTypes = ['contribution', 'capital_recovery', 'return_generated', 'return_collected']
 const investmentTypes = ['private_loan', 'deposit', 'treasury_bill', 'fund', 'other']
 const toCents = (amount: number) => Math.round(amount * 100)
-const fromCents = (amount: number) => toCents(amount) / 100
+const fromCents = (cents: number) => cents / 100
 
 export class InvestmentsService {
   constructor (private repository: Repository) {}
@@ -42,7 +42,7 @@ export class InvestmentsService {
 
   public addOperation (data: { investmentId: string, type: string, amount: number, date: number, notes?: string | null, transactionId?: string | null, user: string }) {
     if (!this.repository.find(data.investmentId, data.user)) throw Boom.notFound('Inversión no encontrada').output
-    const amount = fromCents(data.amount)
+    const amount = fromCents(toCents(data.amount))
     if (!operationTypes.includes(data.type) || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(data.date)) throw Boom.badRequest('Operación no válida').output
     if (data.type === 'return_generated') {
       if (data.transactionId) throw Boom.badRequest('El rendimiento generado no se vincula a movimientos bancarios').output
@@ -74,7 +74,7 @@ export class InvestmentsService {
     const current = this.repository.findOperation(operationId, investmentId, user)
     if (!current) throw Boom.notFound('Operación no encontrada').output
     const type = data.type ?? current.type
-    const amount = fromCents(data.amount ?? current.amount)
+    const amount = fromCents(toCents(data.amount ?? current.amount))
     if (!operationTypes.includes(type) || !Number.isFinite(amount) || amount <= 0 || (data.date !== undefined && !Number.isFinite(data.date))) throw Boom.badRequest('Operación no válida').output
 
     let date = data.date ?? current.date
