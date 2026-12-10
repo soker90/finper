@@ -96,7 +96,7 @@ describe('InvestmentsRepository', () => {
     const candidate = addTransaction('not_computable', categoryId)
     const wrongCategory = addTransaction('not_computable', incomeCategoryId)
     const split = addTransaction('not_computable', categoryId)
-    const linked = addTransaction('not_computable', categoryId)
+    const linked = addTransaction('not_computable', categoryId, 200)
     const income = addTransaction('income', incomeCategoryId)
     db.insert(transactionSplits).values({ id: generateId(), transactionId: split, categoryId, amount: 100, user }).run()
     repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: linked, user })

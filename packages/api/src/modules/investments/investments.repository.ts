@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, isNotNull, notInArray } from 'drizzle-orm'
+import { and, desc, eq, isNull, notInArray } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 
 const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits } = schema

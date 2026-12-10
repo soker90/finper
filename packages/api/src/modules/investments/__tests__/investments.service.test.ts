@@ -116,8 +116,8 @@ describe('InvestmentsService', () => {
   it('uses the full movement amount and its date for a contribution', () => {
     const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ amount: 300, date: 1234 })) })
     const service = new InvestmentsService(repository as any)
-    service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 300, date: 9999, transactionId: 'transaction-1', user: 'user' })
-    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 300, date: 1234, transactionId: 'transaction-1' }))
+    service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 200, date: 9999, transactionId: 'transaction-1', user: 'user' })
+    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 200, date: 1234, transactionId: 'transaction-1' }))
   })
 
   it('requires an income movement for collected returns', () => {
