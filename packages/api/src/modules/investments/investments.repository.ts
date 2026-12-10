@@ -39,13 +39,15 @@ export const createInvestmentsRepository = (db: DB) => ({
       current.push(operation)
       allocationsByTransaction.set(operation.transactionId, current)
     }
-    return candidates.filter((transaction) => {
+    return candidates.flatMap((transaction) => {
+      if (transaction.amount <= 0) return []
       if (type === 'return_collected' && transaction.type !== 'income' &&
-        !(transaction.type === 'not_computable' && settings && transaction.categoryId === settings.categoryId)) return false
+        !(transaction.type === 'not_computable' && settings && transaction.categoryId === settings.categoryId)) return []
       const linked = allocationsByTransaction.get(transaction.id) ?? []
-      if (linked.some((operation) => operation.investmentId !== investmentId)) return false
+      if (linked.some((operation) => operation.investmentId !== investmentId)) return []
       const allocated = linked.reduce((sum, operation) => sum + Math.round(operation.amount * 100), 0)
-      return allocated < Math.round(transaction.amount * 100)
+      const remaining = Math.round(transaction.amount * 100) - allocated
+      return remaining > 0 ? [{ ...transaction, amount: remaining / 100 }] : []
     }).slice(0, 50)
   },
   setSettings: (categoryId: string, user: string) => {
