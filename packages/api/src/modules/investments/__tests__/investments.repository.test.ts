@@ -1,0 +1,127 @@
+import { eq } from 'drizzle-orm'
+import { schema, generateId, type DB } from '@soker90/finper-db'
+import { createTestDb, closeTestDb } from '../../../../test/helpers/db'
+import { generateUsername } from '../../../../test/generate-values'
+import { createInvestmentsRepository } from '../investments.repository'
+
+const { users, accounts, categories, transactions, transactionSplits, investments, investmentTransactions, investmentSettings } = schema
+
+describe('InvestmentsRepository', () => {
+  let db: DB
+  let repository: ReturnType<typeof createInvestmentsRepository>
+  let user: string
+  let accountId: string
+  let investmentId: string
+  let categoryId: string
+  let incomeCategoryId: string
+
+  const addTransaction = (type: string, categoryIdValue: string, amount = 100) => {
+    const id = generateId()
+    db.insert(transactions).values({ id, date: 1000, categoryId: categoryIdValue, amount, type, accountId, note: null, storeId: null, subscriptionId: null, tags: [], user }).run()
+    return id
+  }
+
+  beforeEach(() => {
+    db = createTestDb()
+    repository = createInvestmentsRepository(db)
+    user = generateUsername()
+    db.insert(users).values({ id: generateId(), username: user, password: 'pwd', createdAt: new Date() }).run()
+    accountId = generateId()
+    db.insert(accounts).values({ id: accountId, name: 'Cuenta', bank: 'Banco', balance: 0, user }).run()
+    categoryId = generateId()
+    incomeCategoryId = generateId()
+    db.insert(categories).values([
+      { id: categoryId, name: 'Inversiones', type: 'not_computable', budgetRuleClass: 'none', user },
+      { id: incomeCategoryId, name: 'Intereses', type: 'income', budgetRuleClass: 'none', user }
+    ]).run()
+    const investment = repository.create({ name: 'Depósito', type: 'deposit', startDate: 1, user })
+    investmentId = investment.id
+  })
+
+  afterEach(() => {
+    db.delete(investmentTransactions).where(eq(investmentTransactions.user, user)).run()
+    db.delete(investments).where(eq(investments.user, user)).run()
+    db.delete(investmentSettings).where(eq(investmentSettings.user, user)).run()
+    db.delete(transactionSplits).where(eq(transactionSplits.user, user)).run()
+    db.delete(transactions).where(eq(transactions.user, user)).run()
+    db.delete(categories).where(eq(categories.user, user)).run()
+    db.delete(accounts).where(eq(accounts.user, user)).run()
+    db.delete(users).where(eq(users.username, user)).run()
+    closeTestDb(db)
+  })
+
+  it('creates, finds, lists, updates and deletes investments', () => {
+    expect(repository.find(investmentId, user)?.name).toBe('Depósito')
+    expect(repository.list(user)).toHaveLength(1)
+    expect(repository.find(investmentId, 'another-user')).toBeUndefined()
+    const updated = repository.updateInvestment(investmentId, user, { name: 'Fondo' })
+    expect(updated?.name).toBe('Fondo')
+    repository.deleteInvestment(investmentId, user)
+    expect(repository.find(investmentId, user)).toBeUndefined()
+  })
+
+  it('stores, reads, updates and deletes investment operations', () => {
+    const created = repository.addOperation({ investmentId, type: 'return_generated', amount: 20, date: 100, user })
+    expect(repository.findOperation(created.id, investmentId, user)?.amount).toBe(20)
+    expect(repository.operations(investmentId, user)).toHaveLength(1)
+    expect(repository.findOperation(created.id, investmentId, 'other-user')).toBeUndefined()
+    expect(repository.updateOperation(created.id, investmentId, user, { amount: 30 })?.amount).toBe(30)
+    repository.deleteOperation(created.id, investmentId, user)
+    expect(repository.findOperation(created.id, investmentId, user)).toBeUndefined()
+  })
+
+  it('stores settings and updates an existing setting', () => {
+    expect(repository.getSettings(user)).toBeUndefined()
+    expect(repository.findCategory(categoryId, user)?.type).toBe('not_computable')
+    expect(repository.findCategory(categoryId, 'another-user')).toBeUndefined()
+    expect(repository.setSettings(categoryId, user)?.categoryId).toBe(categoryId)
+    const replacement = generateId()
+    db.insert(categories).values({ id: replacement, name: 'Otra', type: 'not_computable', budgetRuleClass: 'none', user }).run()
+    expect(repository.setSettings(replacement, user)?.categoryId).toBe(replacement)
+    expect(repository.getSettings(user)?.categoryId).toBe(replacement)
+  })
+
+  it('finds transactions and identifies split and linked movements', () => {
+    const tx = addTransaction('not_computable', categoryId)
+    expect(repository.findTransaction(tx, user)?.amount).toBe(100)
+    expect(repository.findTransaction(tx, 'another-user')).toBeUndefined()
+    expect(repository.hasSplits(tx, user)).toBe(false)
+    db.insert(transactionSplits).values({ id: generateId(), transactionId: tx, categoryId, amount: 100, user }).run()
+    expect(repository.hasSplits(tx, user)).toBe(true)
+    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: tx, user })
+    expect(repository.operationsByTransaction(tx, user)).toHaveLength(1)
+  })
+
+  it('returns available movement balances and supports allocations within the same investment', () => {
+    const candidate = addTransaction('not_computable', categoryId)
+    const wrongCategory = addTransaction('not_computable', incomeCategoryId)
+    const split = addTransaction('not_computable', categoryId)
+    const linked = addTransaction('not_computable', categoryId, 200)
+    const income = addTransaction('income', incomeCategoryId)
+    const exhausted = addTransaction('not_computable', categoryId)
+    const otherInvestment = repository.create({ name: 'Otro', type: 'deposit', startDate: 1, user })
+    db.insert(transactionSplits).values({ id: generateId(), transactionId: split, categoryId, amount: 100, user }).run()
+    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: linked, user })
+    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
+    repository.addOperation({ investmentId: otherInvestment.id, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
+    repository.setSettings(categoryId, user)
+
+    const contributions = repository.matchingTransactions(investmentId, 'contribution', user)
+    expect(contributions.map(row => row.id)).toContain(candidate)
+    expect(contributions.map(row => row.id)).not.toContain(wrongCategory)
+    expect(contributions.map(row => row.id)).not.toContain(split)
+    expect(contributions.find(row => row.id === linked)?.amount).toBe(100)
+    expect(contributions.map(row => row.id)).not.toContain(exhausted)
+
+    const returns = repository.matchingTransactions(investmentId, 'return_collected', user)
+    expect(returns.map(row => row.id)).toContain(income)
+    expect(returns.find(row => row.id === linked)?.amount).toBe(100)
+    expect(returns.map(row => row.id)).not.toContain(exhausted)
+    expect(returns.map(row => row.id)).toContain(candidate)
+  })
+
+  it('returns no capital candidates until a category is configured', () => {
+    addTransaction('not_computable', categoryId)
+    expect(repository.matchingTransactions(investmentId, 'contribution', user)).toEqual([])
+  })
+})
