@@ -150,7 +150,7 @@ describe('InvestmentsService', () => {
     const wrongCategory = new InvestmentsService(createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'other-category' })) }) as any)
     expectError(() => wrongCategory.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El tipo o la categoría del movimiento no coincide con la operación')
     const wrongAmount = new InvestmentsService(createRepository() as any)
-    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 99, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe supera el saldo disponible del movimiento bancario')
+    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 101, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe supera el saldo disponible del movimiento bancario')
   })
 
   it('does not allow recovering more capital than outstanding', () => {
