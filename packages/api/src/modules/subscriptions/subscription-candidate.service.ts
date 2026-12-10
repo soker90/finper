@@ -48,7 +48,6 @@ export class SubscriptionCandidateService {
   }
 
   public getCandidates (user: string) {
-    this.repository.deleteOrphanedCandidates(user)
     const candidates = this.repository.findCandidatesByUser(user)
     if (candidates.length === 0) return []
 
