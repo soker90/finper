@@ -61,14 +61,25 @@ export default function Investments () {
   }
   const create = async () => {
     setSaving(true)
-    try { await finish(await addInvestment({ name, type, startDate: Date.now() })) }
-    catch { setError('No se pudo crear la inversión.') } finally { setSaving(false) }
+    try {
+      await finish(await addInvestment({ name, type, startDate: Date.now() }))
+    } catch {
+      setError('No se pudo crear la inversión.')
+    } finally {
+      setSaving(false)
+    }
   }
+
   const addOp = async () => {
     if (!target) return
     setSaving(true)
-    try { await finish(await addInvestmentOperation(target._id, { type: op, amount: Number(amount), date: Date.now(), transactionId: transactionId || undefined })) }
-    catch { setError('No se pudo registrar la operación.') } finally { setSaving(false) }
+    try {
+      await finish(await addInvestmentOperation(target._id, { type: op, amount: Number(amount), date: Date.now(), transactionId: transactionId || undefined }))
+    } catch {
+      setError('No se pudo registrar la operación.')
+    } finally {
+      setSaving(false)
+    }
   }
   const saveSettings = async (categoryId: string) => { const result = await saveInvestmentSettings(categoryId); setSettingsError(result.error ?? ''); if (!result.error) await mutateSettings() }
   const saveInvestment = async () => {
