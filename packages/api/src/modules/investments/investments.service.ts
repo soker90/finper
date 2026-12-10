@@ -41,6 +41,7 @@ export class InvestmentsService {
   }
 
   private isValidMovement (type: string, transaction: ReturnType<Repository['findTransaction']>, categoryId?: string) {
+    if (type === 'return_generated') return false
     if (type === 'return_collected') {
       return transaction?.type === 'income' ||
         (transaction?.type === 'not_computable' && Boolean(categoryId) && transaction.categoryId === categoryId)
