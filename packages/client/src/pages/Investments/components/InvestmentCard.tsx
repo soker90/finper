@@ -16,11 +16,6 @@ type Props = {
   onAddOperation: (item: Investment) => void
 }
 
-const dateInputValue = (date: number) => {
-  const value = new Date(date)
-  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-')
-}
-
 export default function InvestmentCard ({ item, labels, saving, onEdit, onDelete, onEditOperation, onDeleteOperation, onAddOperation }: Props) {
   const totals = [
     ['Aportado', item.contributed],
