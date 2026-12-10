@@ -61,62 +61,53 @@ export default function Investments () {
   }
   const create = async () => {
     setSaving(true)
-    try {
-      await finish(await addInvestment({ name, type, startDate: Date.now() }))
-    } catch {
-      setError('No se pudo crear la inversión.')
-    } finally {
-      setSaving(false)
-    }
+    const result = await addInvestment({ name, type, startDate: Date.now() }).finally(() => setSaving(false))
+    await finish(result)
   }
 
   const addOp = async () => {
     if (!target) return
     setSaving(true)
-    try {
-      await finish(await addInvestmentOperation(target._id, { type: op, amount: Number(amount), date: Date.now(), transactionId: transactionId || undefined }))
-    } catch {
-      setError('No se pudo registrar la operación.')
-    } finally {
-      setSaving(false)
-    }
+    const result = await addInvestmentOperation(target._id, { type: op, amount: Number(amount), date: Date.now(), transactionId: transactionId || undefined }).finally(() => setSaving(false))
+    await finish(result)
   }
-  const saveSettings = async (categoryId: string) => { const result = await saveInvestmentSettings(categoryId); setSettingsError(result.error ?? ''); if (!result.error) await mutateSettings() }
+
+  const saveSettings = async (categoryId: string) => {
+    const result = await saveInvestmentSettings(categoryId)
+    setSettingsError(result.error ?? '')
+    if (!result.error) await mutateSettings()
+  }
+
   const saveInvestment = async () => {
     if (!editingInvestment) return
     setSaving(true)
-    try {
-      const result = await editInvestmentApi(editingInvestment._id, { name: editName, type: editType })
-      if (result.error) setError(result.error)
-      else { setEditingInvestment(null); await mutate() }
-    } catch { setError('No se pudo guardar la inversión.') } finally { setSaving(false) }
+    const result = await editInvestmentApi(editingInvestment._id, { name: editName, type: editType }).finally(() => setSaving(false))
+    if (result.error) setError(result.error)
+    else { setEditingInvestment(null); await mutate() }
   }
+
   const saveOperation = async () => {
     if (!editingOperation) return
     setSaving(true)
-    try {
-      const result = await editInvestmentOperation(editingOperation.investment._id, editingOperation.operation._id, { amount: Number(editAmount), date: editDate ? new Date(editDate).getTime() : undefined, notes: editNotes })
-      if (result.error) setError(result.error)
-      else { setEditingOperation(null); await mutate() }
-    } catch { setError('No se pudo guardar la operación.') } finally { setSaving(false) }
+    const result = await editInvestmentOperation(editingOperation.investment._id, editingOperation.operation._id, { amount: Number(editAmount), date: editDate ? new Date(editDate).getTime() : undefined, notes: editNotes }).finally(() => setSaving(false))
+    if (result.error) setError(result.error)
+    else { setEditingOperation(null); await mutate() }
   }
+
   const removeInvestment = async () => {
     if (!deletingInvestment) return
     setSaving(true)
-    try {
-      const result = await deleteInvestmentApi(deletingInvestment._id)
-      if (result.error) setError(result.error)
-      else { setDeletingInvestment(null); await mutate() }
-    } catch { setError('No se pudo eliminar la inversión.') } finally { setSaving(false) }
+    const result = await deleteInvestmentApi(deletingInvestment._id).finally(() => setSaving(false))
+    if (result.error) setError(result.error)
+    else { setDeletingInvestment(null); await mutate() }
   }
+
   const removeOperation = async () => {
     if (!deletingOperation) return
     setSaving(true)
-    try {
-      const result = await deleteInvestmentOperation(deletingOperation.investment._id, deletingOperation.operation._id)
-      if (result.error) setError(result.error)
-      else { setDeletingOperation(null); await mutate() }
-    } catch { setError('No se pudo eliminar la operación.') } finally { setSaving(false) }
+    const result = await deleteInvestmentOperation(deletingOperation.investment._id, deletingOperation.operation._id).finally(() => setSaving(false))
+    if (result.error) setError(result.error)
+    else { setDeletingOperation(null); await mutate() }
   }
   if (isLoading) return <LoadingList />
   if (loadError) return <Alert severity='error' action={<Button onClick={() => mutate()}>Reintentar</Button>}>No se pudieron cargar las inversiones.</Alert>
