@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.5] - 2026-12-10
+
+### Fixed
+
+- **api**: Remove legacy subscription candidates whose movements no longer exist when listing suggestions, and delete pending candidates atomically with their movement. ([#971](https://github.com/soker90/finper/pull/971))
+
+---
+
 ## [2.6.4] - 2026-12-03
 
 ### Fixed
