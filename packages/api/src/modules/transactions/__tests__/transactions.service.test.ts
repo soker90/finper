@@ -3,13 +3,17 @@ import { schema, generateId, TRANSACTION } from '@soker90/finper-db'
 import { eq } from 'drizzle-orm'
 import { createTransactionsRepository } from '../transactions.repository'
 import { TransactionsService } from '../transactions.service'
+import { createSubscriptionsRepository } from '../../subscriptions/subscriptions.repository'
+import { SubscriptionsService } from '../../subscriptions/subscriptions.service'
 import { generateUsername } from '../../../../test/generate-values'
 
-const { transactions, accounts, categories, stores, users } = schema
+const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions } = schema
 
 describe('Transactions Service', () => {
   const username = generateUsername()
   const repository = createTransactionsRepository(sqliteDb)
+  const subscriptionsRepository = createSubscriptionsRepository(sqliteDb)
+  const subscriptionsService = new SubscriptionsService(subscriptionsRepository)
 
   let categoryId: string
 
@@ -21,6 +25,7 @@ describe('Transactions Service', () => {
 
   afterAll(() => {
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
+    sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
     sqliteDb.delete(stores).where(eq(stores.user, username)).run()
     sqliteDb.delete(categories).where(eq(categories.user, username)).run()
     sqliteDb.delete(accounts).where(eq(accounts.user, username)).run()
@@ -28,7 +33,9 @@ describe('Transactions Service', () => {
   })
 
   afterEach(() => {
+    sqliteDb.delete(subscriptionCandidates).where(eq(subscriptionCandidates.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
+    sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
     sqliteDb.delete(accounts).where(eq(accounts.user, username)).run()
   })
 
@@ -59,6 +66,85 @@ describe('Transactions Service', () => {
       await service.deleteTransaction(created._id, username)
 
       expect(onTransactionDeleted).toHaveBeenCalledWith(null)
+    })
+    it('should delete candidates associated with the transaction', async () => {
+      const accountId = insertAccount(0)
+      const service = new TransactionsService(repository)
+      const created = await service.addTransaction(baseParams(accountId))
+      const candidateId = generateId()
+
+      sqliteDb.insert(subscriptionCandidates).values({
+        id: candidateId,
+        transactionId: created._id,
+        subscriptionIds: [],
+        user: username,
+        createdAt: Date.now()
+      }).run()
+
+      await service.deleteTransaction(created._id, username)
+
+      expect(sqliteDb.select().from(subscriptionCandidates)
+        .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
+    })
+  })
+
+  describe('deleteTransaction subscription recalculation', () => {
+    const createSubscription = (accountId: string): string => {
+      return subscriptionsRepository.create({
+        name: 'Monthly subscription',
+        amount: 10,
+        cycle: 1,
+        categoryId,
+        accountId,
+        user: username
+      }).id
+    }
+
+    const createService = () => new TransactionsService(repository, {
+      onTransactionDeleted: subscriptionId => {
+        if (subscriptionId) subscriptionsService.recalculateNextPaymentDate(subscriptionId)
+      }
+    })
+
+    it('should clear the next payment date when deleting the last linked transaction', async () => {
+      const accountId = insertAccount(0)
+      const subscriptionId = createSubscription(accountId)
+      const transactionDate = new Date(2025, 0, 15).getTime()
+      const created = await createService().addTransaction(baseParams(accountId, {
+        date: transactionDate,
+        subscriptionId
+      }))
+
+      subscriptionsService.recalculateNextPaymentDate(subscriptionId)
+      expect(subscriptionsRepository.findByIdAny(subscriptionId)?.nextPaymentDate)
+        .toBe(new Date(2025, 1, 15).getTime())
+
+      await createService().deleteTransaction(created._id, username)
+
+      expect(subscriptionsRepository.findByIdAny(subscriptionId)?.nextPaymentDate).toBeNull()
+    })
+
+    it('should recalculate from the latest remaining linked transaction', async () => {
+      const accountId = insertAccount(0)
+      const subscriptionId = createSubscription(accountId)
+      const earlierDate = new Date(2025, 0, 15).getTime()
+      const laterDate = new Date(2025, 0, 20).getTime()
+      const service = createService()
+      const remaining = await service.addTransaction(baseParams(accountId, {
+        date: earlierDate,
+        subscriptionId
+      }))
+      const deleted = await service.addTransaction(baseParams(accountId, {
+        date: laterDate,
+        subscriptionId
+      }))
+
+      await service.deleteTransaction(deleted._id, username)
+
+      expect(subscriptionsRepository.findByIdAny(subscriptionId)?.nextPaymentDate)
+        .toBe(new Date(2025, 1, 15).getTime())
+      expect(subscriptionsRepository.findTransactionsBySubscription(subscriptionId, username).map(transaction => transaction.id))
+        .toEqual([remaining._id])
     })
   })
 })

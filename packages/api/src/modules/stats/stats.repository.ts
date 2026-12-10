@@ -12,6 +12,8 @@ export interface ExpenseRow {
   tags: string[]
   categoryId: string
   categoryName: string | null
+  categoryType: string | null
+  type: string
 }
 
 export interface ExpenseDetailRow extends ExpenseRow {
@@ -36,13 +38,15 @@ export const createStatsRepository = (db: DB) => ({
       to: range?.to,
       toInclusive: true
     })
-    return rows.filter(row => row.categoryType === TRANSACTION.Expense && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income)).map(row => ({
+    return rows.filter(row => row.categoryType === TRANSACTION.Expense || row.categoryType === TRANSACTION.Income).filter(row => row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable).map(row => ({
       id: row.transactionId,
       date: row.date,
-      amount: getCategoryAccountingAmount({ categoryType: row.categoryType, type: row.type, amount: row.amount }),
+      amount: row.type === TRANSACTION.NotComputable ? 0 : row.type === TRANSACTION.Income ? -Math.abs(row.amount) : Math.abs(row.amount),
       tags: row.tags ?? [],
       categoryId: row.categoryId,
-      categoryName: row.categoryName ?? null
+      categoryName: row.categoryName ?? null,
+      categoryType: row.categoryType ?? null,
+      type: row.type
     }))
   },
 
@@ -97,6 +101,6 @@ export const createStatsRepository = (db: DB) => ({
       }
     }
 
-    return rows.filter(row => row.categoryType === TRANSACTION.Expense && (row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income))
+    return rows.filter(row => row.categoryType === TRANSACTION.Expense || row.categoryType === TRANSACTION.Income).filter(row => row.type === TRANSACTION.Expense || row.type === TRANSACTION.Income || row.type === TRANSACTION.NotComputable)
   }
 })

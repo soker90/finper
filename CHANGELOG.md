@@ -8,6 +8,40 @@
 
 ---
 
+## [2.6.6] - 2026-12-10
+
+### Fixed
+
+- **api**: Keep subscription candidate listing read-only; pending candidates are removed when their associated movement is deleted. ([#972](https://github.com/soker90/finper/pull/972))
+
+---
+
+## [2.6.5] - 2026-12-10
+
+### Fixed
+
+- **api**: Remove legacy subscription candidates whose movements no longer exist when listing suggestions, and delete pending candidates atomically with their movement. ([#971](https://github.com/soker90/finper/pull/971))
+
+---
+
+## [2.6.4] - 2026-12-03
+
+### Fixed
+
+- **api/client**: Calculate tracking totals by subtracting all tagged income from tagged expenses, while keeping category breakdowns and percentages based only on expenses. Show gross expenses and income separately in the detail. ([#969](https://github.com/soker90/finper/pull/969))
+
+---
+
+## [2.6.3] - 2026-12-03
+
+### Fixed
+
+- **api**: Include income and non-computable movements in tracking tags. Non-computable movements remain visible in details but contribute zero to totals. ([#966](https://github.com/soker90/finper/pull/966))
+
+---
+
+---
+
 ## [2.6.2] - 2026-11-27
 
 ### Fixed
@@ -270,4 +304,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Full migration from MongoDB/Mongoose to **Drizzle ORM + SQLite**. See
 [#802](https://github.com/soker90/finper/pull/802) for the complete changeset.
-

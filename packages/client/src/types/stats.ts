@@ -30,6 +30,8 @@ export interface TagDetail {
   tag: string
   year: number
   totalAmount: number
+  expenseAmount: number
+  incomeAmount: number
   transactionCount: number
   byCategory: TagCategoryBreakdown[]
   transactions: Transaction[]

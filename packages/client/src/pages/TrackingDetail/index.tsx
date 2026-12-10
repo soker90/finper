@@ -26,6 +26,7 @@ const TrackingDetail = () => {
   const historicCount = tagHistoric?.years.reduce((sum, year) => sum + year.transactionCount, 0)
   const detailTotal = tagDetail?.totalAmount ?? 0
   const detailCount = tagDetail?.transactionCount
+  const categoryTotal = tagDetail?.byCategory.reduce((sum, category) => sum + category.amount, 0) ?? 0
 
   return (
     <Stack spacing={3}>
@@ -38,6 +39,8 @@ const TrackingDetail = () => {
         transactionCount={isYearRoute ? detailCount : historicCount}
         isHistoric={!isYearRoute}
         loading={isLoading}
+        expenseAmount={isYearRoute ? tagDetail?.expenseAmount : undefined}
+        incomeAmount={isYearRoute ? tagDetail?.incomeAmount : undefined}
       />
 
       {isLoading && <Loader />}
@@ -55,7 +58,7 @@ const TrackingDetail = () => {
         <>
           <CategoryBreakdownTable
             categories={tagDetail.byCategory}
-            totalAmount={tagDetail.totalAmount}
+            totalAmount={categoryTotal}
           />
 
           <TagTransactionList transactions={tagDetail.transactions} />
