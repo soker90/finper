@@ -4,7 +4,7 @@ import { Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent,
 import { PlusOutlined } from '@ant-design/icons'
 import { HeaderButtons, LoadingList } from 'components'
 import { INVESTMENTS } from 'constants/api-paths'
-import { addInvestment, addInvestmentOperation, saveInvestmentSettings } from 'services/apiService'
+import { addInvestment, addInvestmentOperation, saveInvestmentSettings, editInvestmentApi, deleteInvestmentApi, editInvestmentOperation, deleteInvestmentOperation } from 'services/apiService'
 import { format } from 'utils'
 import { useCategories } from 'hooks/useCategories'
 type Op = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
