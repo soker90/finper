@@ -197,10 +197,10 @@ describe('InvestmentsService', () => {
     const repository = createRepository({
       findOperation: jest.fn().mockReturnValue(operation({ type: 'capital_recovery', amount: 250, transactionId: 'transaction-1' })),
       findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable' })),
-      operations: jest.fn().mockReturnValue([{ id: 'op-contribution', type: 'contribution', amount: 100 }])
+      operations: jest.fn().mockReturnValue([{ id: 'op-contribution', type: 'contribution', amount: 50 }])
     })
     const service = new InvestmentsService(repository as any)
-    expectError(() => service.editOperation('investment-1', 'operation-1', 'user', { amount: 100 }), 'Desvincula el movimiento antes de modificar el importe o el tipo de la operación')
+    expectError(() => service.editOperation('investment-1', 'operation-1', 'user', { amount: 100 }), 'La recuperación supera el capital pendiente')
   })
 
   it('deletes operations without deleting their bank movements and protects recovered capital', () => {
