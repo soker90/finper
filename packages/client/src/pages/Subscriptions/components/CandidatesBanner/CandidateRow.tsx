@@ -59,20 +59,22 @@ const CandidateRow = ({ candidate, onAssign, onDismiss }: Props) => {
         <DismissButton disabled={loading} onClick={handleDismiss} />
       </Box>
       {/* Suscripciones candidatas */}
-      {tx && <Stack
-        direction='row' spacing={1} sx={{
-          flexWrap: 'wrap'
-        }}
-      >
-        {candidate.subscriptionIds.map((sub) => (
-          <SubscriptionChip
-            key={sub._id}
-            sub={sub}
-            disabled={loading}
-            onAssign={() => handleAssign(sub._id)}
-          />
-        ))}
-      </Stack>}
+      {tx && (
+        <Stack
+          direction='row' spacing={1} sx={{
+            flexWrap: 'wrap'
+          }}
+        >
+          {candidate.subscriptionIds.map((sub) => (
+            <SubscriptionChip
+              key={sub._id}
+              sub={sub}
+              disabled={loading}
+              onAssign={() => handleAssign(sub._id)}
+            />
+          ))}
+        </Stack>
+      )}
     </Box>
   )
 }
