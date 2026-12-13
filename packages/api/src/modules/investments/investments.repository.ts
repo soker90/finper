@@ -50,6 +50,7 @@ export const createInvestmentsRepository = (db: DB) => ({
       return remaining > 0 ? [{ ...transaction, amount: remaining / 100 }] : []
     })
   },
+  deleteSettings: (user: string) => db.delete(investmentSettings).where(eq(investmentSettings.user, user)).run(),
   setSettings: (categoryId: string, user: string) => {
     const current = db.select().from(investmentSettings).where(eq(investmentSettings.user, user)).get()
     return current ? db.update(investmentSettings).set({ categoryId }).where(eq(investmentSettings.user, user)).returning().get() : db.insert(investmentSettings).values({ id: generateId(), categoryId, user }).returning().get()
