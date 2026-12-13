@@ -11,6 +11,7 @@ const controller = new InvestmentsController(service)
 
 investmentsRoutes.get('/settings', authMiddleware, controller.settings.bind(controller))
 investmentsRoutes.put('/settings', authMiddleware, controller.setSettings.bind(controller))
+investmentsRoutes.delete('/settings', authMiddleware, controller.clearSettings.bind(controller))
 investmentsRoutes.get('/', authMiddleware, controller.list.bind(controller))
 investmentsRoutes.post('/', authMiddleware, controller.create.bind(controller))
 investmentsRoutes.get('/:id/matching-transactions', authMiddleware, controller.matchingTransactions.bind(controller))
