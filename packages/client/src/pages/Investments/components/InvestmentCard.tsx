@@ -86,8 +86,8 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
                   <Stack spacing={0.25} sx={{ alignItems: 'flex-end' }}>
                     <Typography variant='body2' sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{format.euro(operation.amount)}</Typography>
                     <Stack direction='row' spacing={0}>
-                      <Tooltip title='Editar operación'><span><IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}><EditOutlined /></IconButton></span></Tooltip>
-                      <Tooltip title='Eliminar operación'><span><IconButton size='small' color='error' aria-label={`Eliminar ${labels[operation.type]}`} disabled={saving} onClick={() => onDeleteOperation(item, operation)}><DeleteOutlined /></IconButton></span></Tooltip>
+                      {item.status === 'active' && <Tooltip title='Editar operación'><span><IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}><EditOutlined /></IconButton></span></Tooltip>}
+                      {item.status === 'active' && <Tooltip title='Eliminar operación'><span><IconButton size='small' color='error' aria-label={`Eliminar ${labels[operation.type]}`} disabled={saving} onClick={() => onDeleteOperation(item, operation)}><DeleteOutlined /></IconButton></span></Tooltip>}
                     </Stack>
                   </Stack>
                 </Stack>
