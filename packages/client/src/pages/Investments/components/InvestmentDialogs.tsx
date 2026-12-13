@@ -1,15 +1,11 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { RefObject } from 'react'
 import { format } from 'utils'
-
-type Op = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
-type Operation = { _id: string, type: Op, amount: number, date: number, notes: string | null, transaction: string | null }
-type Investment = { _id: string, name: string, type: string, status: 'active' | 'completed', contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Operation[] }
-type MatchingTransaction = { _id: string, date: number, amount: number, note: string | null }
-type OperationTarget = { investment: Investment, operation: Operation }
+import { investmentTypes } from '../constants'
+import type { Investment, InvestmentInvestmentOperationTypeerationTarget, InvestmentOperationType, MatchingTransaction } from '../types'
 
 type Props = {
-  labels: Record<Op, string>
+  labels: Record<InvestmentOperationType, string>
   saving: boolean
   error: string
   createOpen: boolean
@@ -46,7 +42,7 @@ type Props = {
   editType: string
   setEditType: (value: string) => void
   saveInvestment: () => void
-  editingOperation: OperationTarget | null
+  editingOperation: InvestmentOperationTarget | null
   setEditingOperation: (value: OperationTarget | null) => void
   editAmount: string
   setEditAmount: (value: string) => void
@@ -65,14 +61,6 @@ type Props = {
   setCompletingInvestment: (value: Investment | null) => void
   completeInvestment: () => void
 }
-
-const investmentTypes = [
-  ['private_loan', 'Préstamo privado'],
-  ['deposit', 'Depósito'],
-  ['treasury_bill', 'Letra del Tesoro'],
-  ['fund', 'Fondo / inversión a largo plazo'],
-  ['other', 'Otro']
-]
 
 type CompleteProps = Pick<Props, 'completingInvestment' | 'setCompletingInvestment' | 'saving' | 'error' | 'completeInvestment'>
 const CompleteInvestmentDialog = ({ completingInvestment, setCompletingInvestment, saving, error, completeInvestment }: CompleteProps) => (
