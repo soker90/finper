@@ -13,6 +13,8 @@ describe('Investment validators', () => {
     expect(() => validateInvestmentCreateParams({ name: '', type: 'fund', startDate: 1 })).toThrow()
     expect(() => validateInvestmentCreateParams({ name: 'Fondo', type: 'invalid', startDate: 1 })).toThrow()
     expect(validateInvestmentEditParams({ notes: null })).toEqual({ notes: null })
+    expect(validateInvestmentEditParams({ status: 'completed' })).toEqual({ status: 'completed' })
+    expect(() => validateInvestmentEditParams({ status: 'active' })).toThrow()
     expect(() => validateInvestmentEditParams({})).toThrow()
     expect(() => validateInvestmentEditParams({ name: '' })).toThrow()
     expect(() => validateInvestmentEditParams({ type: 'invalid' })).toThrow()
