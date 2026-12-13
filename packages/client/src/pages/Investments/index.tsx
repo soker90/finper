@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import useSWR from 'swr'
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Grid, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { PlusOutlined } from '@ant-design/icons'
 import { HeaderButtons, LoadingList, MainCard } from 'components'
 import { INVESTMENTS } from 'constants/api-paths'
 import { addInvestment, addInvestmentOperation, saveInvestmentSettings, clearInvestmentSettings, editInvestmentApi, deleteInvestmentApi, editInvestmentOperation, deleteInvestmentOperation } from 'services/apiService'
-import { format } from 'utils'
 import { useCategories } from 'hooks/useCategories'
 import { InvestmentCard, InvestmentsSummary } from './components'
+import InvestmentDialogs from './components/InvestmentDialogs'
 type Op = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
 type Investment = { _id: string, name: string, type: string, status: 'active' | 'completed', contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Array<{ _id: string, type: Op, amount: number, date: number, notes: string | null, transaction: string | null }> }
 const labels: Record<Op, string> = { contribution: 'Aportación', capital_recovery: 'Recuperación de capital', return_generated: 'Rendimiento generado', return_collected: 'Rendimiento cobrado' }
@@ -202,12 +202,64 @@ export default function Investments () {
             ))}
           </Grid>
           )}
-      <Dialog fullWidth maxWidth='sm' open={Boolean(completingInvestment)} onClose={() => { if (!saving) setCompletingInvestment(null) }}><DialogTitle>Finalizar inversión</DialogTitle><DialogContent><Stack spacing={1} sx={{ pt: 1 }}><Typography>Se marcará «{completingInvestment?.name}» como finalizada. El histórico de operaciones se conservará.</Typography>{completingInvestment && completingInvestment.returnGenerated > completingInvestment.returnCollected && <Alert severity='warning'>Hay {format.euro(completingInvestment.returnGenerated - completingInvestment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.</Alert>}{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setCompletingInvestment(null)}>Cancelar</Button><Button disabled={saving} onClick={completeInvestment}>Finalizar inversión</Button></DialogActions></Dialog>
-      <Dialog fullWidth maxWidth='sm' open={Boolean(editingInvestment)} onClose={() => { if (!saving) setEditingInvestment(null) }}><DialogTitle>Editar inversión</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><TextField label='Nombre' value={editName} onChange={(e) => setEditName(e.target.value)} /><TextField select label='Tipo' value={editType} onChange={(e) => setEditType(e.target.value)}><MenuItem value='private_loan'>Préstamo privado</MenuItem><MenuItem value='deposit'>Depósito</MenuItem><MenuItem value='treasury_bill'>Letra del Tesoro</MenuItem><MenuItem value='fund'>Fondo / inversión a largo plazo</MenuItem><MenuItem value='other'>Otro</MenuItem></TextField>{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setEditingInvestment(null)}>Cancelar</Button><Button disabled={!editName.trim() || saving} onClick={saveInvestment}>Guardar</Button></DialogActions></Dialog>
-      <Dialog fullWidth maxWidth='sm' open={Boolean(editingOperation)} onClose={() => { if (!saving) setEditingOperation(null) }}><DialogTitle>Editar operación</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><TextField label='Importe' type='number' value={editAmount} disabled={Boolean(editingOperation?.operation.transaction)} onChange={(e) => setEditAmount(e.target.value)} helperText={editingOperation?.operation.transaction ? 'El importe procede del movimiento bancario vinculado.' : 'Solo se pueden editar importes de rendimientos generados.'} /><TextField label='Fecha' type='date' value={editDate} disabled={Boolean(editingOperation?.operation.transaction)} onChange={(e) => setEditDate(e.target.value)} /><TextField label='Notas' value={editNotes} onChange={(e) => setEditNotes(e.target.value)} />{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setEditingOperation(null)}>Cancelar</Button><Button disabled={!Number(editAmount) || Number(editAmount) <= 0 || saving} onClick={saveOperation}>Guardar</Button></DialogActions></Dialog>
-      <Dialog fullWidth maxWidth='sm' open={Boolean(deletingInvestment || deletingOperation)} onClose={() => { if (!saving) { setDeletingInvestment(null); setDeletingOperation(null) } }}><DialogTitle>Confirmar eliminación</DialogTitle><DialogContent><Typography>{deletingInvestment ? `Se eliminará la inversión «${deletingInvestment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.` : `Se eliminará la operación «${deletingOperation ? labels[deletingOperation.operation.type] : ''}». El movimiento bancario vinculado permanecerá intacto.`}</Typography>{error && <Alert severity='error' sx={{ mt: 1 }}>{error}</Alert>}</DialogContent><DialogActions><Button disabled={saving} onClick={() => { setDeletingInvestment(null); setDeletingOperation(null) }}>Cancelar</Button><Button color='error' disabled={saving} onClick={deletingInvestment ? removeInvestment : removeOperation}>Eliminar</Button></DialogActions></Dialog>
-      <Dialog fullWidth maxWidth='sm' open={createOpen} onClose={() => { if (!saving) setCreateOpen(false) }}><DialogTitle>Nueva inversión</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><TextField label='Nombre' value={name} onChange={(e) => setName(e.target.value)} /><TextField select label='Tipo' value={type} onChange={(e) => setType(e.target.value)}><MenuItem value='private_loan'>Préstamo privado</MenuItem><MenuItem value='deposit'>Depósito</MenuItem><MenuItem value='treasury_bill'>Letra del Tesoro</MenuItem><MenuItem value='fund'>Fondo / inversión a largo plazo</MenuItem><MenuItem value='other'>Otro</MenuItem></TextField>{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setCreateOpen(false)}>Cancelar</Button><Button disabled={!name.trim() || saving} onClick={create}>Crear</Button></DialogActions></Dialog>
-      <Dialog fullWidth maxWidth='sm' open={Boolean(target)} onClose={() => { if (!saving) setTarget(null) }}><DialogTitle>Registrar operación</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><Typography>{target?.name}</Typography><TextField select label='Operación' value={op} onChange={(e) => { setOp(e.target.value as Op); setTransactionId(''); setAmount(''); setAmountError(''); setMovementError('') }}>{Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</TextField>{matchingKey && matchingError && <Alert severity='error' action={<Button color='inherit' size='small' onClick={() => retryMatching()}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>}{matchingKey && !matchingError && !matchingLoading && matchingTransactions.length === 0 && <Alert severity='info'>No hay movimientos disponibles para esta operación.</Alert>}{matchingKey && <TextField inputRef={movementInputRef} select required label='Movimiento bancario' value={transactionId} error={Boolean(movementError)} helperText={movementError || (matchingLoading ? 'Cargando movimientos…' : undefined)} onChange={(e) => { setTransactionId(e.target.value); setMovementError(''); setAmountError(''); const selected = matchingTransactions.find((item) => item._id === e.target.value); if (selected) setAmount(String(selected.amount)) }}><MenuItem value='' disabled>Selecciona un movimiento</MenuItem>{matchingTransactions.map((item) => <MenuItem key={item._id} value={item._id}>{new Date(item.date).toLocaleDateString()} · {format.euro(item.amount)} {item.note ?? ''}</MenuItem>)}</TextField>}<TextField inputRef={amountInputRef} label='Importe' type='number' value={amount} error={Boolean(amountError)} onChange={(e) => { setAmount(e.target.value); setAmountError('') }} helperText={amountError || (transactionId ? 'Importe asignado de este movimiento; puedes repartirlo entre varias operaciones de la inversión.' : 'Introduce el importe del rendimiento generado.')} />{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setTarget(null)}>Cancelar</Button><Button disabled={!Number(amount) || Number(amount) <= 0 || (op !== 'return_generated' && !transactionId) || saving} onClick={addOp}>Guardar</Button></DialogActions></Dialog>
+      <InvestmentDialogs
+        labels={labels}
+        saving={saving}
+        error={error}
+        setError={setError}
+        createOpen={createOpen}
+        setCreateOpen={setCreateOpen}
+        name={name}
+        setName={setName}
+        type={type}
+        setType={setType}
+        create={create}
+        target={target}
+        setTarget={setTarget}
+        op={op}
+        setOp={setOp}
+        amount={amount}
+        setAmount={setAmount}
+        transactionId={transactionId}
+        setTransactionId={setTransactionId}
+        matchingKey={matchingKey}
+        matchingTransactions={matchingTransactions}
+        matchingError={matchingError}
+        matchingLoading={matchingLoading}
+        retryMatching={retryMatching}
+        amountError={amountError}
+        setAmountError={setAmountError}
+        movementError={movementError}
+        setMovementError={setMovementError}
+        amountInputRef={amountInputRef}
+        movementInputRef={movementInputRef}
+        addOp={addOp}
+        editingInvestment={editingInvestment}
+        setEditingInvestment={setEditingInvestment}
+        editName={editName}
+        setEditName={setEditName}
+        editType={editType}
+        setEditType={setEditType}
+        saveInvestment={saveInvestment}
+        editingOperation={editingOperation}
+        setEditingOperation={setEditingOperation}
+        editAmount={editAmount}
+        setEditAmount={setEditAmount}
+        editDate={editDate}
+        setEditDate={setEditDate}
+        editNotes={editNotes}
+        setEditNotes={setEditNotes}
+        saveOperation={saveOperation}
+        deletingInvestment={deletingInvestment}
+        setDeletingInvestment={setDeletingInvestment}
+        deletingOperation={deletingOperation}
+        setDeletingOperation={setDeletingOperation}
+        removeInvestment={removeInvestment}
+        removeOperation={removeOperation}
+        completingInvestment={completingInvestment}
+        setCompletingInvestment={setCompletingInvestment}
+        completeInvestment={completeInvestment}
+      />
     </>
   )
 }
