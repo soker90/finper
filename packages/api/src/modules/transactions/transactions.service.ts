@@ -8,7 +8,7 @@ import { serializeTransaction, serializeTransactionPopulated } from './transacti
 import { loadSplitsByTransactionIds } from './effective-category-rows'
 import type { TransactionFilters } from './transactions.repository'
 
-const { transactions, accounts, transactionSplits, subscriptionCandidates } = schema
+const { transactions, accounts, transactionSplits, subscriptionCandidates, investmentTransactions } = schema
 
 const amountOf = (transaction: { type: string, amount: number }): number =>
   getTransactionAmount(transaction as unknown as Parameters<typeof getTransactionAmount>[0])
@@ -208,6 +208,14 @@ export class TransactionsService {
     if (!transaction) throw Boom.notFound(ERROR_MESSAGE.TRANSACTION.NOT_FOUND).output
 
     const amount = amountOf(transaction)
+
+    const linkedInvestmentOperation = sqliteDb.select({ id: investmentTransactions.id })
+      .from(investmentTransactions)
+      .where(and(eq(investmentTransactions.transactionId, id), eq(investmentTransactions.user, user)))
+      .get()
+    if (linkedInvestmentOperation) {
+      throw Boom.conflict('No se puede eliminar un movimiento vinculado a una operación de inversión').output
+    }
 
     sqliteDb.transaction((tx) => {
       tx.delete(subscriptionCandidates)
