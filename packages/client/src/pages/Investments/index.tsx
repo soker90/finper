@@ -206,7 +206,6 @@ export default function Investments () {
         labels={labels}
         saving={saving}
         error={error}
-        setError={setError}
         createOpen={createOpen}
         setCreateOpen={setCreateOpen}
         name={name}
