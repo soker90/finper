@@ -1,62 +1,70 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material'
 import { format } from 'utils'
-import type { InvestmentDialogsProps } from './types'
+import type { Investment, InvestmentOperationTarget, InvestmentOperationType } from 'types'
 
-type CompleteProps = Pick<InvestmentDialogsProps,
-  'completingInvestment' | 'setCompletingInvestment' | 'saving' | 'error' | 'completeInvestment'
->
+type CompleteProps = {
+  investment: Investment | null
+  onClose: () => void
+  saving: boolean
+  error: string
+  onComplete: () => void
+}
 
 export const CompleteInvestmentDialog = ({
-  completingInvestment,
-  setCompletingInvestment,
+  investment,
+  onClose,
   saving,
   error,
-  completeInvestment
+  onComplete
 }: CompleteProps) => (
-  <Dialog fullWidth maxWidth='sm' open={Boolean(completingInvestment)} onClose={() => { if (!saving) setCompletingInvestment(null) }}>
+  <Dialog fullWidth maxWidth='sm' open={Boolean(investment)} onClose={() => { if (!saving) onClose() }}>
     <DialogTitle>Finalizar inversión</DialogTitle>
     <DialogContent>
       <Stack spacing={1} sx={{ pt: 1 }}>
-        <Typography>Se marcará «{completingInvestment?.name}» como finalizada. El histórico de operaciones se conservará.</Typography>
-        {completingInvestment && completingInvestment.returnGenerated > completingInvestment.returnCollected && (
+        <Typography>Se marcará «{investment?.name}» como finalizada. El histórico de operaciones se conservará.</Typography>
+        {investment && investment.returnGenerated > investment.returnCollected && (
           <Alert severity='warning'>
-            Hay {format.euro(completingInvestment.returnGenerated - completingInvestment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.
+            Hay {format.euro(investment.returnGenerated - investment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.
           </Alert>
         )}
         {error && <Alert severity='error'>{error}</Alert>}
       </Stack>
     </DialogContent>
     <DialogActions>
-      <Button disabled={saving} onClick={() => setCompletingInvestment(null)}>Cancelar</Button>
-      <Button disabled={saving} onClick={completeInvestment}>Finalizar inversión</Button>
+      <Button disabled={saving} onClick={onClose}>Cancelar</Button>
+      <Button disabled={saving} onClick={onComplete}>Finalizar inversión</Button>
     </DialogActions>
   </Dialog>
 )
 
-type DeleteProps = Pick<InvestmentDialogsProps,
-  'deletingInvestment' | 'setDeletingInvestment' | 'deletingOperation' | 'setDeletingOperation' |
-  'saving' | 'labels' | 'error' | 'removeInvestment' | 'removeOperation'
->
+type DeleteProps = {
+  investment: Investment | null
+  operation: InvestmentOperationTarget | null
+  onClose: () => void
+  saving: boolean
+  labels: Record<InvestmentOperationType, string>
+  error: string
+  onDeleteInvestment: () => void
+  onDeleteOperation: () => void
+}
 
 export const DeleteInvestmentDialog = ({
-  deletingInvestment,
-  setDeletingInvestment,
-  deletingOperation,
-  setDeletingOperation,
+  investment,
+  operation,
+  onClose,
   saving,
   labels,
   error,
-  removeInvestment,
-  removeOperation
+  onDeleteInvestment,
+  onDeleteOperation
 }: DeleteProps) => {
-  const isInvestmentDeletion = Boolean(deletingInvestment)
-  const dialogOpen = isInvestmentDeletion || Boolean(deletingOperation)
-  const operationLabel = deletingOperation ? labels[deletingOperation.operation.type] : ''
+  const isInvestmentDeletion = Boolean(investment)
+  const dialogOpen = isInvestmentDeletion || Boolean(operation)
+  const operationLabel = operation ? labels[operation.operation.type] : ''
 
   const closeDialog = () => {
     if (saving) return
-    setDeletingInvestment(null)
-    setDeletingOperation(null)
+    onClose()
   }
 
   return (
@@ -64,15 +72,15 @@ export const DeleteInvestmentDialog = ({
       <DialogTitle>Confirmar eliminación</DialogTitle>
       <DialogContent>
         <Typography>
-          {deletingInvestment
-            ? `Se eliminará la inversión «${deletingInvestment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.`
+          {investment
+            ? `Se eliminará la inversión «${investment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.`
             : `Se eliminará la operación «${operationLabel}». El movimiento bancario vinculado permanecerá intacto.`}
         </Typography>
         {error && <Alert severity='error' sx={{ mt: 1 }}>{error}</Alert>}
       </DialogContent>
       <DialogActions>
         <Button disabled={saving} onClick={closeDialog}>Cancelar</Button>
-        <Button color='error' disabled={saving} onClick={isInvestmentDeletion ? removeInvestment : removeOperation}>Eliminar</Button>
+        <Button color='error' disabled={saving} onClick={isInvestmentDeletion ? onDeleteInvestment : onDeleteOperation}>Eliminar</Button>
       </DialogActions>
     </Dialog>
   )

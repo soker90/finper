@@ -9,6 +9,7 @@
 ### Fixed
 
 - **api/client/db**: Allow finalizing investments only after all capital has been recovered, warn about generated returns that remain uncollected, and preserve the linked movement and operation history. Prevent deletion of linked bank movements, expose failures when loading eligible movements, and allow clearing the configured non-computable category.
+- **client**: Explain when a non-computable category must be configured and why movements may not be eligible. Clarify that linked movement amounts are filled from the available balance and can be reduced for partial allocation.
 
 ## [2.6.7] - 2026-12-13
 

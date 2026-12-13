@@ -1,38 +1,47 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField } from '@mui/material'
-import type { InvestmentDialogsProps } from './types'
+import type { InvestmentOperationTarget } from 'types'
 
-type Props = Pick<InvestmentDialogsProps,
-  'editingOperation' | 'setEditingOperation' | 'saving' | 'editAmount' | 'setEditAmount' |
-  'editDate' | 'setEditDate' | 'editNotes' | 'setEditNotes' | 'error' | 'saveOperation'
->
+type Props = {
+  operation: InvestmentOperationTarget | null
+  onClose: () => void
+  saving: boolean
+  amount: string
+  setAmount: (amount: string) => void
+  date: string
+  setDate: (date: string) => void
+  notes: string
+  setNotes: (notes: string) => void
+  error: string
+  onSave: () => void
+}
 
 const InvestmentOperationEditDialog = ({
-  editingOperation,
-  setEditingOperation,
+  operation,
+  onClose,
   saving,
-  editAmount,
-  setEditAmount,
-  editDate,
-  setEditDate,
-  editNotes,
-  setEditNotes,
+  amount,
+  setAmount,
+  date,
+  setDate,
+  notes,
+  setNotes,
   error,
-  saveOperation
+  onSave
 }: Props) => {
-  const isLinked = Boolean(editingOperation?.operation.transaction)
-  const isAmountValid = Number(editAmount) > 0
+  const isLinked = Boolean(operation?.operation.transaction)
+  const isAmountValid = Number(amount) > 0
 
   return (
-    <Dialog fullWidth maxWidth='sm' open={Boolean(editingOperation)} onClose={() => { if (!saving) setEditingOperation(null) }}>
+    <Dialog fullWidth maxWidth='sm' open={Boolean(operation)} onClose={() => { if (!saving) onClose() }}>
       <DialogTitle>Editar operación</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <TextField
             label='Importe'
             type='number'
-            value={editAmount}
+            value={amount}
             disabled={isLinked}
-            onChange={(event) => setEditAmount(event.target.value)}
+            onChange={(event) => setAmount(event.target.value)}
             helperText={isLinked
               ? 'El importe procede del movimiento bancario vinculado.'
               : 'Solo se pueden editar importes de rendimientos generados.'}
@@ -40,17 +49,17 @@ const InvestmentOperationEditDialog = ({
           <TextField
             label='Fecha'
             type='date'
-            value={editDate}
+            value={date}
             disabled={isLinked}
-            onChange={(event) => setEditDate(event.target.value)}
+            onChange={(event) => setDate(event.target.value)}
           />
-          <TextField label='Notas' value={editNotes} onChange={(event) => setEditNotes(event.target.value)} />
+          <TextField label='Notas' value={notes} onChange={(event) => setNotes(event.target.value)} />
           {error && <Alert severity='error'>{error}</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button disabled={saving} onClick={() => setEditingOperation(null)}>Cancelar</Button>
-        <Button disabled={!isAmountValid || !editDate || saving} onClick={saveOperation}>Guardar</Button>
+        <Button disabled={saving} onClick={onClose}>Cancelar</Button>
+        <Button disabled={!isAmountValid || !date || saving} onClick={onSave}>Guardar</Button>
       </DialogActions>
     </Dialog>
   )

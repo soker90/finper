@@ -1,9 +1,8 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField } from '@mui/material'
 import { investmentTypes } from '../../constants'
-import type { InvestmentDialogsProps } from './types'
 import type { InvestmentType } from 'types'
 
-type InvestmentFieldsProps = Pick<InvestmentDialogsProps, 'name' | 'setName' | 'type' | 'setType'>
+type InvestmentFieldsProps = { name: string; setName: (name: string) => void; type: InvestmentType; setType: (type: InvestmentType) => void }
 
 const InvestmentFields = ({ name, setName, type, setType }: InvestmentFieldsProps) => (
   <>
@@ -16,23 +15,30 @@ const InvestmentFields = ({ name, setName, type, setType }: InvestmentFieldsProp
   </>
 )
 
-type EditInvestmentProps = Pick<InvestmentDialogsProps,
-  'editingInvestment' | 'setEditingInvestment' | 'saving' | 'error' | 'saveInvestment' |
-  'editName' | 'setEditName' | 'editType' | 'setEditType'
->
+type EditInvestmentProps = {
+  open: boolean
+  onClose: () => void
+  saving: boolean
+  error: string
+  onSave: () => void
+  editName: string
+  setEditName: (name: string) => void
+  editType: InvestmentType
+  setEditType: (type: InvestmentType) => void
+}
 
 export const EditInvestmentDialog = ({
-  editingInvestment,
-  setEditingInvestment,
+  open,
+  onClose,
   saving,
   error,
-  saveInvestment,
+  onSave,
   editName,
   setEditName,
   editType,
   setEditType
 }: EditInvestmentProps) => (
-  <Dialog fullWidth maxWidth='sm' open={Boolean(editingInvestment)} onClose={() => { if (!saving) setEditingInvestment(null) }}>
+  <Dialog fullWidth maxWidth='sm' open={open} onClose={() => { if (!saving) onClose() }}>
     <DialogTitle>Editar inversión</DialogTitle>
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
@@ -41,28 +47,32 @@ export const EditInvestmentDialog = ({
       </Stack>
     </DialogContent>
     <DialogActions>
-      <Button disabled={saving} onClick={() => setEditingInvestment(null)}>Cancelar</Button>
-      <Button disabled={!editName.trim() || saving} onClick={saveInvestment}>Guardar</Button>
+      <Button disabled={saving} onClick={onClose}>Cancelar</Button>
+      <Button disabled={!editName.trim() || saving} onClick={onSave}>Guardar</Button>
     </DialogActions>
   </Dialog>
 )
 
-type CreateInvestmentProps = Pick<InvestmentDialogsProps,
-  'createOpen' | 'setCreateOpen' | 'saving' | 'name' | 'setName' | 'type' | 'setType' | 'error' | 'create'
->
+type CreateInvestmentProps = InvestmentFieldsProps & {
+  open: boolean
+  onClose: () => void
+  saving: boolean
+  error: string
+  onCreate: () => void
+}
 
 export const CreateInvestmentDialog = ({
-  createOpen,
-  setCreateOpen,
+  open,
+  onClose,
   saving,
   name,
   setName,
   type,
   setType,
   error,
-  create
+  onCreate
 }: CreateInvestmentProps) => (
-  <Dialog fullWidth maxWidth='sm' open={createOpen} onClose={() => { if (!saving) setCreateOpen(false) }}>
+  <Dialog fullWidth maxWidth='sm' open={open} onClose={() => { if (!saving) onClose() }}>
     <DialogTitle>Nueva inversión</DialogTitle>
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
@@ -71,8 +81,8 @@ export const CreateInvestmentDialog = ({
       </Stack>
     </DialogContent>
     <DialogActions>
-      <Button disabled={saving} onClick={() => setCreateOpen(false)}>Cancelar</Button>
-      <Button disabled={!name.trim() || saving} onClick={create}>Crear</Button>
+      <Button disabled={saving} onClick={onClose}>Cancelar</Button>
+      <Button disabled={!name.trim() || saving} onClick={onCreate}>Crear</Button>
     </DialogActions>
   </Dialog>
 )

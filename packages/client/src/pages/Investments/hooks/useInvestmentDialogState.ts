@@ -6,6 +6,7 @@ import type {
   InvestmentOperation,
   InvestmentOperationTarget,
   InvestmentOperationType,
+  InvestmentSettings,
   InvestmentType,
   MatchingTransaction
 } from 'types'
@@ -19,6 +20,7 @@ const useInvestmentDialogState = () => {
   const [operationType, setOperationType] = useState<InvestmentOperationType>('contribution')
   const [amount, setAmount] = useState('')
   const [transactionId, setTransactionId] = useState('')
+  const { data: investmentSettings, isLoading: settingsLoading } = useSWR<InvestmentSettings | null>(`${INVESTMENTS}/settings`)
   const matchingKey = target && operationType !== 'return_generated'
     ? `${INVESTMENTS}/${target._id}/matching-transactions?type=${operationType}`
     : null
@@ -91,6 +93,8 @@ const useInvestmentDialogState = () => {
     transactionId,
     setTransactionId,
     matchingKey,
+    hasMovementCategory: Boolean(investmentSettings?.categoryId),
+    settingsLoading,
     matchingTransactions,
     matchingError,
     matchingLoading,

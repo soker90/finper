@@ -3,7 +3,6 @@ import { CreateInvestmentDialog, EditInvestmentDialog } from './dialogs/Investme
 import InvestmentOperationDialog from './dialogs/InvestmentOperationDialog'
 import InvestmentOperationEditDialog from './dialogs/InvestmentOperationEditDialog'
 import { operationLabels } from '../constants'
-import type { InvestmentDialogsProps as DialogViewProps } from './dialogs/types'
 import type useInvestmentActions from '../hooks/useInvestmentActions'
 import type useInvestmentDialogState from '../hooks/useInvestmentDialogState'
 
@@ -13,72 +12,98 @@ type Props = {
 }
 
 const InvestmentDialogs = ({ state, actions }: Props) => {
-  const dialogProps: DialogViewProps = {
-    labels: operationLabels,
-    saving: state.saving,
-    error: state.error,
-    createOpen: state.createOpen,
-    setCreateOpen: state.setCreateOpen,
-    name: state.name,
-    setName: state.setName,
-    type: state.type,
-    setType: state.setType,
-    create: actions.createInvestment,
-    target: state.target,
-    setTarget: state.setTarget,
-    op: state.operationType,
-    setOp: state.setOperationType,
-    amount: state.amount,
-    setAmount: state.setAmount,
-    transactionId: state.transactionId,
-    setTransactionId: state.setTransactionId,
-    matchingKey: state.matchingKey,
-    matchingTransactions: state.matchingTransactions,
-    matchingError: state.matchingError,
-    matchingLoading: state.matchingLoading,
-    retryMatching: state.retryMatching,
-    amountError: state.amountError,
-    setAmountError: state.setAmountError,
-    movementError: state.movementError,
-    setMovementError: state.setMovementError,
-    amountInputRef: state.amountInputRef,
-    movementInputRef: state.movementInputRef,
-    addOp: actions.addOperation,
-    editingInvestment: state.editingInvestment,
-    setEditingInvestment: state.setEditingInvestment,
-    editName: state.editName,
-    setEditName: state.setEditName,
-    editType: state.editType,
-    setEditType: state.setEditType,
-    saveInvestment: actions.saveInvestment,
-    editingOperation: state.editingOperation,
-    setEditingOperation: state.setEditingOperation,
-    editAmount: state.editAmount,
-    setEditAmount: state.setEditAmount,
-    editDate: state.editDate,
-    setEditDate: state.setEditDate,
-    editNotes: state.editNotes,
-    setEditNotes: state.setEditNotes,
-    saveOperation: actions.saveOperation,
-    deletingInvestment: state.deletingInvestment,
-    setDeletingInvestment: state.setDeletingInvestment,
-    deletingOperation: state.deletingOperation,
-    setDeletingOperation: state.setDeletingOperation,
-    removeInvestment: actions.removeInvestment,
-    removeOperation: actions.removeOperation,
-    completingInvestment: state.completingInvestment,
-    setCompletingInvestment: state.setCompletingInvestment,
-    completeInvestment: actions.completeInvestment
-  }
+  const handleCompleteInvestment = actions.completeInvestment
+  const handleSaveInvestment = actions.saveInvestment
+  const handleSaveOperation = actions.saveOperation
+  const handleDeleteInvestment = actions.removeInvestment
+  const handleDeleteOperation = actions.removeOperation
+  const handleCreateInvestment = actions.createInvestment
+  const handleAddOperation = actions.addOperation
 
   return (
     <>
-      <CompleteInvestmentDialog {...dialogProps} />
-      <EditInvestmentDialog {...dialogProps} />
-      <InvestmentOperationEditDialog {...dialogProps} />
-      <DeleteInvestmentDialog {...dialogProps} />
-      <CreateInvestmentDialog {...dialogProps} />
-      <InvestmentOperationDialog {...dialogProps} />
+      <CompleteInvestmentDialog
+        investment={state.completingInvestment}
+        onClose={() => state.setCompletingInvestment(null)}
+        saving={state.saving}
+        error={state.error}
+        onComplete={handleCompleteInvestment}
+      />
+      <EditInvestmentDialog
+        open={Boolean(state.editingInvestment)}
+        onClose={() => state.setEditingInvestment(null)}
+        saving={state.saving}
+        error={state.error}
+        onSave={handleSaveInvestment}
+        editName={state.editName}
+        setEditName={state.setEditName}
+        editType={state.editType}
+        setEditType={state.setEditType}
+      />
+      <InvestmentOperationEditDialog
+        operation={state.editingOperation}
+        onClose={() => state.setEditingOperation(null)}
+        saving={state.saving}
+        amount={state.editAmount}
+        setAmount={state.setEditAmount}
+        date={state.editDate}
+        setDate={state.setEditDate}
+        notes={state.editNotes}
+        setNotes={state.setEditNotes}
+        error={state.error}
+        onSave={handleSaveOperation}
+      />
+      <DeleteInvestmentDialog
+        investment={state.deletingInvestment}
+        operation={state.deletingOperation}
+        onClose={() => {
+          state.setDeletingInvestment(null)
+          state.setDeletingOperation(null)
+        }}
+        saving={state.saving}
+        labels={operationLabels}
+        error={state.error}
+        onDeleteInvestment={handleDeleteInvestment}
+        onDeleteOperation={handleDeleteOperation}
+      />
+      <CreateInvestmentDialog
+        open={state.createOpen}
+        onClose={() => state.setCreateOpen(false)}
+        saving={state.saving}
+        name={state.name}
+        setName={state.setName}
+        type={state.type}
+        setType={state.setType}
+        error={state.error}
+        onCreate={handleCreateInvestment}
+      />
+      <InvestmentOperationDialog
+        target={state.target}
+        onClose={() => state.setTarget(null)}
+        saving={state.saving}
+        labels={operationLabels}
+        op={state.operationType}
+        setOp={state.setOperationType}
+        transactionId={state.transactionId}
+        setTransactionId={state.setTransactionId}
+        amount={state.amount}
+        setAmount={state.setAmount}
+        matchingKey={state.matchingKey}
+        matchingError={state.matchingError}
+        matchingLoading={state.matchingLoading}
+        settingsLoading={state.settingsLoading}
+        hasMovementCategory={state.hasMovementCategory}
+        matchingTransactions={state.matchingTransactions}
+        retryMatching={state.retryMatching}
+        movementError={state.movementError}
+        setMovementError={state.setMovementError}
+        amountError={state.amountError}
+        setAmountError={state.setAmountError}
+        error={state.error}
+        onAdd={handleAddOperation}
+        amountInputRef={state.amountInputRef}
+        movementInputRef={state.movementInputRef}
+      />
     </>
   )
 }
