@@ -8,6 +8,7 @@ describe('InvestmentsController', () => {
     edit: jest.fn().mockReturnValue({ _id: 'investment-1' }),
     delete: jest.fn(),
     settings: jest.fn().mockReturnValue(null),
+    clearSettings: jest.fn(),
     setSettings: jest.fn().mockReturnValue({ categoryId: 'category-1' }),
     matchingTransactions: jest.fn().mockReturnValue([]),
     detail: jest.fn().mockReturnValue({ _id: 'investment-1' }),
@@ -55,6 +56,9 @@ describe('InvestmentsController', () => {
     controller.settings(request(), res)
     expect(service.settings).toHaveBeenCalledWith('user')
     controller.setSettings(request({ body: { categoryId: 'category-1' } }), res)
+    controller.clearSettings(request(), res)
+    expect(service.clearSettings).toHaveBeenCalledWith('user')
+    expect(res.status).toHaveBeenCalledWith(204)
     expect(service.setSettings).toHaveBeenCalledWith('category-1', 'user')
   })
 
