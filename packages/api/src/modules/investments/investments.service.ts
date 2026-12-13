@@ -86,7 +86,8 @@ export class InvestmentsService {
     const amount = fromCents(toCents(data.amount ?? current.amount))
     if (!operationTypes.includes(type) || !Number.isFinite(amount) || amount <= 0 || (data.date !== undefined && !isValidDate(data.date))) throw Boom.badRequest('Operación no válida').output
 
-    const date = data.date ?? current.date
+    let date = data.date ?? current.date
+    const notesOnly = data.date === undefined && data.type === undefined && data.amount === undefined
     if (current.transactionId) {
       const transaction = this.repository.findTransaction(current.transactionId, user)
       const settings = this.repository.getSettings(user)
@@ -99,6 +100,7 @@ export class InvestmentsService {
         (movementChanged && (!validMovement || toCents(amount) + otherAllocations > toCents(transaction.amount)))) {
         throw Boom.badData('Desvincula el movimiento antes de modificar el importe o el tipo de la operación').output
       }
+      if (!notesOnly) date = transaction.date
     } else if (type !== 'return_generated') {
       throw Boom.badData('Esta operación necesita un movimiento bancario vinculado').output
     }
