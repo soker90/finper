@@ -29,6 +29,11 @@ export class InvestmentsController {
     res.send(this.service.settings(req.user) ?? null)
   }
 
+  public clearSettings (req: Request, res: Response): void {
+    this.service.clearSettings(req.user)
+    res.status(204).end()
+  }
+
   public setSettings (req: Request, res: Response): void {
     const { categoryId } = validateInvestmentSettingsParams(req.body)
     res.send(this.service.setSettings(categoryId, req.user))
