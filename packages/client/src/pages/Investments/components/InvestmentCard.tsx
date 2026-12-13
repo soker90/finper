@@ -14,12 +14,12 @@ type Props = {
   onEdit: (item: Investment) => void
   onDelete: (item: Investment) => void
   onEditOperation: (item: Investment, operation: InvestmentOperation) => void
-  onDeleteOperation: (item: Investment, operation: Operation) => void
+  onDeleteOperation: (item: Investment, operation: InvestmentOperation) => void
   onAddOperation: (item: Investment) => void
   onComplete: (item: Investment) => void
 }
 
-const operationColors: Record<OperationType, 'primary' | 'success' | 'info' | 'warning'> = {
+const operationColors: Record<InvestmentOperationType, 'primary' | 'success' | 'info' | 'warning'> = {
   contribution: 'primary',
   capital_recovery: 'success',
   return_generated: 'info',
