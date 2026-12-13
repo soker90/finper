@@ -24,7 +24,7 @@ export class InvestmentsService {
   }
 
   public create (data: { name: string, type: string, startDate: number, notes?: string | null, user: string }) {
-    if (typeof data.name !== 'string' || !data.name.trim() || !investmentTypes.includes(data.type) || !Number.isFinite(data.startDate)) throw Boom.badRequest('Datos de inversión no válidos').output
+    if (typeof data.name !== 'string' || !data.name.trim() || !investmentTypes.includes(data.type) || !isValidDate(data.startDate)) throw Boom.badRequest('Datos de inversión no válidos').output
     return serializeInvestment(this.repository.create(data))
   }
 
