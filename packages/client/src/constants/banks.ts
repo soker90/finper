@@ -11,6 +11,7 @@ const BANK_LABELS: Record<string, string> = {
   n26: 'N26',
   imagin: 'Imagin',
   revolut: 'Revolut',
+  tradeRepublic: 'Trade Republic',
   paypal: 'PayPal',
   amazon: 'Amazon',
   waylet: 'Waylet',
