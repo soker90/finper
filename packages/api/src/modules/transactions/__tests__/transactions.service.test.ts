@@ -93,7 +93,6 @@ describe('Transactions Service', () => {
   })
 
   describe('deleteTransaction investment integrity', () => {
-
     it('prevents deleting a bank movement linked to an investment operation', async () => {
       const accountId = insertAccount(0)
       const service = new TransactionsService(repository)
