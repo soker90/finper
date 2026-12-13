@@ -13,7 +13,8 @@ import {
   StockOutlined,
   TrophyOutlined,
   TagsOutlined,
-  RiseOutlined
+  RiseOutlined,
+  FundOutlined
 } from '@ant-design/icons'
 import { BeachIcon } from 'components'
 
@@ -103,6 +104,14 @@ const dashboard = {
       type: 'item',
       url: '/pensiones',
       icon: BeachIcon,
+      breadcrumbs: true
+    },
+    {
+      id: 'investments',
+      title: 'Inversiones',
+      type: 'item',
+      url: '/inversiones',
+      icon: FundOutlined,
       breadcrumbs: true
     },
     {

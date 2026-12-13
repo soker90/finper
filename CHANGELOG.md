@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.7.0] - 2026-12-13
+
+### Added
+
+- **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets. Capital contributions and recoveries link to movements in the configured non-computable category; a movement can be allocated across multiple operations of the same investment up to its full amount, but cannot be shared across investments. Collected returns can link to income movements or movements in that configured category, while generated returns can be recorded without a movement.
+
+### Fixed
+
+- **api/client/db**: Allow finalizing investments only after all capital has been recovered, warn about generated returns that remain uncollected, and preserve the linked movement and operation history. Prevent deletion of linked bank movements, expose failures when loading eligible movements, and allow clearing the configured non-computable category.
+- **client**: Explain when a non-computable category must be configured and why movements may not be eligible. Clarify that linked movement amounts are filled from the available balance and can be reduced for partial allocation.
+
 ## [2.6.7] - 2026-12-13
 
 ### Changed
@@ -302,4 +313,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Full migration from MongoDB/Mongoose to **Drizzle ORM + SQLite**. See
 [#802](https://github.com/soker90/finper/pull/802) for the complete changeset.
-

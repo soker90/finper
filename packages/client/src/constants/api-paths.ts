@@ -25,6 +25,7 @@ export const STOCKS = 'stocks'
 export const STOCKS_SUMMARY = 'stocks/summary'
 export const GOALS = 'goals'
 export const YIELDS = 'yields'
+export const INVESTMENTS = 'investments'
 export const YIELD_DETAIL = (id: string) => `${YIELDS}/${id}`
 export const YIELD_MATCHING_TRANSACTIONS = (id: string) => `${YIELD_DETAIL(id)}/matching-transactions`
 export const STATS_TAGS_BY_YEAR = (year: number) => `stats/tags?year=${year}`

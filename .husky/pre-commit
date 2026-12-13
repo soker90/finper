@@ -1,2 +1,5 @@
+eval "$(fnm env --shell bash)"
+fnm use --silent-if-unchanged 24
+
 pnpm -r lint
 pnpm -r test

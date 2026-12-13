@@ -8,7 +8,7 @@ import { serializeTransaction, serializeTransactionPopulated } from './transacti
 import { loadSplitsByTransactionIds } from './effective-category-rows'
 import type { TransactionFilters } from './transactions.repository'
 
-const { transactions, accounts, transactionSplits, subscriptionCandidates } = schema
+const { transactions, accounts, transactionSplits, subscriptionCandidates, investmentTransactions } = schema
 
 const amountOf = (transaction: { type: string, amount: number }): number =>
   getTransactionAmount(transaction as unknown as Parameters<typeof getTransactionAmount>[0])
@@ -93,6 +93,15 @@ export class TransactionsService {
     const oldTransaction = this.repository.findById(id, value.user)
     /* v8 ignore next — validateTransactionExist runs before via route */
     if (!oldTransaction) throw Boom.notFound(ERROR_MESSAGE.TRANSACTION.NOT_FOUND).output
+
+    const linkedInvestmentOperation = sqliteDb.select({ id: investmentTransactions.id })
+      .from(investmentTransactions)
+      .where(and(eq(investmentTransactions.transactionId, id), eq(investmentTransactions.user, value.user)))
+      .get()
+    const investmentSensitiveFields = ['amount', 'category', 'date', 'splits', 'type']
+    if (linkedInvestmentOperation && investmentSensitiveFields.some((field) => value[field] !== undefined)) {
+      throw Boom.conflict('Desvincula el movimiento de la inversión antes de modificar su importe, categoría, fecha o tipo').output
+    }
 
     const existingSplits = loadSplitsByTransactionIds(sqliteDb, [id], value.user).get(id) ?? []
     const normalizedValue = {
@@ -208,6 +217,14 @@ export class TransactionsService {
     if (!transaction) throw Boom.notFound(ERROR_MESSAGE.TRANSACTION.NOT_FOUND).output
 
     const amount = amountOf(transaction)
+
+    const linkedInvestmentOperation = sqliteDb.select({ id: investmentTransactions.id })
+      .from(investmentTransactions)
+      .where(and(eq(investmentTransactions.transactionId, id), eq(investmentTransactions.user, user)))
+      .get()
+    if (linkedInvestmentOperation) {
+      throw Boom.conflict('No se puede eliminar un movimiento vinculado a una operación de inversión').output
+    }
 
     sqliteDb.transaction((tx) => {
       tx.delete(subscriptionCandidates)

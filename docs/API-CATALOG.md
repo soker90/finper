@@ -68,11 +68,35 @@ Routes: `category.routes.ts`. Modelo: `Category`.
 | POST | `/` | Crear (auto-crea `Store` si no existe). Acepta `splits[]` opcional. |
 | GET | `/` | Listar con filtros (query params). El filtro `category` también busca en splits. |
 | PUT | `/:id` | Editar (reemplazo). `splits` sustituye el desglose; omitirlos lo elimina. |
-| DELETE | `/:id` | Eliminar (CASCADE de splits). |
+| PATCH | `/:id` | Editar parcialmente. Los campos que afectan al importe, categoría, fecha o tipo no se pueden cambiar mientras el movimiento esté vinculado a una operación de inversión. |
+| DELETE | `/:id` | Eliminar (CASCADE de splits). Devuelve `409` si el movimiento está vinculado a una operación de inversión. |
 
 `splits`: `{ category, amount, tags? }[]` (mínimo 2, máximo 5). La suma debe coincidir con `amount`. Todas las categorías del mismo `type` que el padre (se permiten categorías repetidas con distintos o mismos tags); una categoría inexistente devuelve `404`. No se puede dividir un movimiento con `yieldId` (el GET expone `yieldId` para que el cliente oculte la opción). Nota solo en el padre. Con splits, las tags viven en las líneas (el padre se guarda con `tags: []`).
 
 Routes: `transactions.routes.ts`. Schema: `transactions` + `transaction_splits`.
+
+---
+
+## Investments — `/api/investments`
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/` | Listar inversiones con operaciones y totales calculados. |
+| POST | `/` | Crear inversión (`private_loan`, `deposit`, `treasury_bill`, `fund`, `other`). |
+| GET | `/settings` | Obtener la categoría no computable configurada para movimientos de capital. |
+| PUT | `/settings` | Configurar o reemplazar la categoría de movimientos. |
+| DELETE | `/settings` | Quitar la configuración. |
+| GET | `/:id` | Obtener detalle, operaciones y totales de una inversión. |
+| PATCH | `/:id` | Editar nombre, tipo, fecha, notas o finalizar una inversión sin capital pendiente. |
+| DELETE | `/:id` | Eliminar inversión e histórico de operaciones. Los movimientos bancarios no se eliminan. |
+| GET | `/:id/matching-transactions?type=...` | Listar movimientos disponibles para `contribution`, `capital_recovery` o `return_collected`. |
+| POST | `/:id/operations` | Registrar operación; aportaciones y recuperaciones requieren movimiento bancario. |
+| PATCH | `/:id/operations/:operationId` | Editar operación. |
+| DELETE | `/:id/operations/:operationId` | Eliminar operación. |
+
+Los movimientos de capital usan la categoría configurada y no pueden estar divididos ni vinculados a un rendimiento. Los rendimientos cobrados pueden asociarse a ingresos o a movimientos de la categoría configurada. Un movimiento puede repartirse entre varias operaciones de la misma inversión hasta agotar su importe.
+
+Routes: `investments.routes.ts`. Schema: `investments`, `investment_transactions` e `investment_settings`.
 
 ---
 
@@ -161,7 +185,7 @@ Routes: `loan.routes.ts`. Modelos: `Loan`, `LoanPayment`, `LoanEvent`. Detalle a
 | POST | `/candidates/:id/assign` | Confirmar candidato → enlaza transacción. |
 | POST | `/candidates/:id/dismiss` | Descartar candidato. |
 | GET | `/:id/transactions` | Transacciones ya enlazadas a la suscripción. |
-| GET | `/:id/matching-transactions` | Transacciones que matchean (sin enlazar aún). |
+| GET | `/:id/matching-transactions` | Transacciones que matchean (sin enlazar aún ni asociar a una inversión). |
 | POST | `/:id/link-transactions` | Enlazar batch de transacciones. |
 | DELETE | `/:id/unlink-transactions/:transactionId` | Desvincular una transacción. |
 | PUT | `/:id` | Editar. |
@@ -280,7 +304,7 @@ Routes: `dashboard.routes.ts`. Sin modelo propio; agrega de `Account`, `Transact
 
 Documentadas para no propagar al añadir endpoints nuevos:
 
-- **Verbo de edición**: PATCH (`accounts`, `categories`, `tickets`, `budgets`) vs PUT (`debts`, `goals`, `loans`, `subscriptions`, `transactions`, `pensions`, `properties`, `supplies`, `supply-readings`). **Para código nuevo**: PATCH si la edición es parcial, PUT si reemplaza el documento.
+- **Verbo de edición**: PATCH (`accounts`, `categories`, `tickets`, `budgets`, `investments`) vs PUT (`debts`, `goals`, `loans`, `subscriptions`, `transactions`, `pensions`, `properties`, `supplies`, `supply-readings`). **Para código nuevo**: PATCH si la edición es parcial, PUT si reemplaza el documento.
 - **Status creación**: ver `packages/api/AGENTS.md` (algunos POST devuelven 200, otros 201).
 - **Naming sub-recursos**: `/loans/:id/pay` vs `/loans/:id/amortize` (verbos) vs `/goals/:id/fund` y `/subscriptions/:id/link-transactions`. No hay un único estilo.
 - **Sin DELETE**: `Pension` no se puede borrar vía API actual.

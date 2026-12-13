@@ -24,6 +24,7 @@ const Goals = lazy(() => import('../pages/Goals'))
 const Trackings = lazy(() => import('../pages/Trackings'))
 const TrackingDetail = lazy(() => import('../pages/TrackingDetail'))
 const Yields = lazy(() => import('../pages/Yields'))
+const Investments = lazy(() => import('../pages/Investments'))
 const YieldDetail = lazy(() => import('../pages/YieldDetail'))
 const CreditCards = lazy(() => import('../pages/CreditCards'))
 const CreditCardDetail = lazy(() => import('../pages/CreditCards/CreditCardDetail'))
@@ -89,6 +90,10 @@ const MainRoutes = {
     {
       path: 'pensiones/:id',
       element: <PensionPlanDetail />
+    },
+    {
+      path: 'inversiones',
+      element: <Investments />
     },
     {
       path: 'acciones',

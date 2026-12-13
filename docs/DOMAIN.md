@@ -25,6 +25,9 @@ Modelo de dominio de Finper. Mapa de entidades, relaciones y vocabulario.
 | `LoanEvent` | `loan-events.ts:13` | `loan` | `user` | Cambio de tipo de interés / cuota mensual con efecto desde `date`. |
 | `Subscription` | `subscriptions.ts:13` | `categoryId`, `accountId` | `user` | Pago recurrente. `cycle` en meses (1..60). `nextPaymentDate` calculado. Detalle: [`subscription-module.md`](./subscription-module.md). |
 | `SubscriptionCandidate` | `subscription-candidates.ts:13` | `transactionId`, `subscriptionIds[]` | `user` | Sugerencia de vinculación tx ↔ subscription. `timestamps.createdAt: true`. |
+| `Investment` | `investments.ts` | — | `user` | Cartera de inversión con tipo, fecha de inicio y estado `active`/`completed`. Los totales se calculan desde las operaciones. |
+| `InvestmentOperation` | `investments.ts` | `investmentId`, `transactionId?` | `user` | Aportación, recuperación de capital o rendimiento. Puede vincularse a un movimiento; un movimiento se puede repartir dentro de la misma inversión. |
+| `InvestmentSettings` | `investments.ts` | `categoryId` | `user` (único) | Categoría no computable usada para identificar movimientos de capital. |
 | `Stock` | `stocks.ts:21` | — | `user` | Movimiento de cartera. `type ∈ {buy, sell, dividend}`. Sin agregación persistida; el resumen se calcula en `/stocks/summary`. |
 | `Pension` | `pensions.ts:18` | — | `user` | Snapshot mensual del plan de pensiones (aportaciones + valoración). |
 | `Property` | `properties.ts:11` | — | `user` | Inmueble (vivienda). Padre de `Supply`. |
@@ -53,6 +56,10 @@ User (tenant, identificado por username)
  │
  ├── Subscription ──→ Account, Category
  │    └── SubscriptionCandidate (1:N por transacción detectada)
+ │
+ ├── Investment
+ │    └── InvestmentOperation ──→ Transaction (opcional)
+ ├── InvestmentSettings ──→ Category
  │
  ├── Stock
  ├── Pension
@@ -87,6 +94,8 @@ User (tenant, identificado por username)
 | `SUPPLY_TYPE` | `electricity`, `water`, `gas`, `other` | `supplies.ts:3` |
 | `GOAL_COLORS` | 10 hex literales | `goals.ts:3` |
 | `GOAL_ICONS` | 10 nombres Ant Design | `goals.ts:17` |
+| `Investment.type` | `private_loan`, `deposit`, `treasury_bill`, `fund`, `other` | `investments.validators.ts` |
+| `InvestmentOperation.type` | `contribution`, `capital_recovery`, `return_generated`, `return_collected` | `investments.validators.ts` |
 
 `Category.type` reutiliza `TransactionType` (`categories.ts:5`) — un cambio en `TRANSACTION` impacta a `Category` y a `Transaction` simultáneamente.
 
@@ -100,6 +109,7 @@ User (tenant, identificado por username)
 - **Candidate**: transacción que el detector cree que podría corresponder a una o varias suscripciones. El usuario confirma (`assign`) o descarta (`dismiss`). Ver `subscription-module.md`.
 - **Tariff comparison** (`/api/supplies/:id/tariffs-comparison`): proyecta lecturas existentes contra tarifas alternativas para estimar ahorro.
 - **Pension snapshot**: una entrada `Pension` no es una aportación atómica sino la foto del plan en un momento (`employeeUnits`, `companyUnits`, `value`).
+- **Investment operation**: registro de capital aportado/recuperado o rendimiento generado/cobrado. Los totales se calculan en céntimos para evitar errores de coma flotante.
 - **`not_computable`**: tipo de transacción que no entra en cálculos de income/expense (ej. traspasos internos, regularizaciones).
 - **Transfer**: `POST /api/accounts/transfer` mueve saldo entre dos `Account` del mismo usuario. Implementación en `account.controller`/`account.service`.
 - **Split**: desglose de una transacción (o de un movimiento pending de tarjeta) en varias categorías. El saldo / la deuda usan el `amount` del padre; presupuestos y stats usan las líneas de la transacción. Store, nota y yield viven solo en el padre. Con splits, las tags van en cada línea (el padre queda sin tags). `payDebt` copia las líneas del movimiento a `transaction_splits`.

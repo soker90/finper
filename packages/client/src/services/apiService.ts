@@ -1,10 +1,11 @@
 import axios from 'axios'
-import { ACCOUNTS, BUDGETS, CATEGORIES, DEBTS, LOANS, LOAN_DETAIL, LOAN_SIMULATE, PENSION_PLANS, PENSION_PLAN_DETAIL, PENSION_PLAN_MOVEMENTS, PENSION_PLAN_TRANSFER, TICKETS, TRANSACTIONS, SUBSCRIPTIONS, SUBSCRIPTION_CANDIDATES, SUPPLIES, SUPPLIES_PROPERTIES, SUPPLIES_READINGS, STOCKS, GOALS, YIELDS, YIELD_DETAIL, CREDIT_CARDS } from 'constants/api-paths'
+import { ACCOUNTS, BUDGETS, CATEGORIES, DEBTS, LOANS, LOAN_DETAIL, LOAN_SIMULATE, PENSION_PLANS, PENSION_PLAN_DETAIL, PENSION_PLAN_MOVEMENTS, PENSION_PLAN_TRANSFER, TICKETS, TRANSACTIONS, SUBSCRIPTIONS, SUBSCRIPTION_CANDIDATES, SUPPLIES, SUPPLIES_PROPERTIES, SUPPLIES_READINGS, STOCKS, GOALS, YIELDS, YIELD_DETAIL, CREDIT_CARDS, INVESTMENTS } from 'constants/api-paths'
 
 import type { TransactionType } from '@soker90/finper-types'
-import type { Category, Transaction, Account, PensionTransaction, Debt, Loan, SubscriptionInput, SupplyReadingInput, StockPurchase, Goal, SimulationResult, YieldInput } from 'types'
+import type { Category, Transaction, Account, PensionTransaction, Debt, Loan, SubscriptionInput, SupplyReadingInput, StockPurchase, Goal, SimulationResult, YieldInput, InvestmentCreateInput, InvestmentEditInput, InvestmentOperation, InvestmentOperationCreateInput, InvestmentOperationEditInput, InvestmentRecord } from 'types'
 
 const extractError = (error: any) => error.response?.data?.message || error.message
+type ApiResult<T> = { data?: T, error?: string }
 
 export const editAccount = (id: string, params: {
   name?: string,
@@ -351,3 +352,31 @@ export const transferPensionAssets = ({
     destinationValue,
     ...(date !== undefined ? { date } : {})
   }).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+
+// Investments
+export const addInvestment = (params: InvestmentCreateInput): Promise<ApiResult<InvestmentRecord>> =>
+  axios.post<InvestmentRecord>(INVESTMENTS, params)
+    .then(({ data }) => ({ data }))
+    .catch((error: any) => ({ error: extractError(error) }))
+
+export const addInvestmentOperation = (id: string, params: InvestmentOperationCreateInput): Promise<ApiResult<InvestmentOperation>> =>
+  axios.post<InvestmentOperation>(`${INVESTMENTS}/${id}/operations`, params)
+    .then(({ data }) => ({ data }))
+    .catch((error: any) => ({ error: extractError(error) }))
+
+export const saveInvestmentSettings = (categoryId: string): Promise<{ error?: string }> => axios.put(`${INVESTMENTS}/settings`, { categoryId }).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+export const clearInvestmentSettings = (): Promise<{ error?: string }> => axios.delete(`${INVESTMENTS}/settings`).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+
+export const editInvestmentApi = (id: string, params: InvestmentEditInput): Promise<ApiResult<InvestmentRecord>> =>
+  axios.patch<InvestmentRecord>(`${INVESTMENTS}/${id}`, params)
+    .then(({ data }) => ({ data }))
+    .catch((error: any) => ({ error: extractError(error) }))
+
+export const deleteInvestmentApi = (id: string): Promise<{ error?: string }> => axios.delete(`${INVESTMENTS}/${id}`).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+
+export const editInvestmentOperation = (id: string, operationId: string, params: InvestmentOperationEditInput): Promise<ApiResult<InvestmentOperation>> =>
+  axios.patch<InvestmentOperation>(`${INVESTMENTS}/${id}/operations/${operationId}`, params)
+    .then(({ data }) => ({ data }))
+    .catch((error: any) => ({ error: extractError(error) }))
+
+export const deleteInvestmentOperation = (id: string, operationId: string): Promise<{ error?: string }> => axios.delete(`${INVESTMENTS}/${id}/operations/${operationId}`).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
