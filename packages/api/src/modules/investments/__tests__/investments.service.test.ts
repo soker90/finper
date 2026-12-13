@@ -287,5 +287,4 @@ describe('InvestmentsService', () => {
     new InvestmentsService(repository as any).editOperation('investment-1', 'operation-1', 'user', { notes: 'Nota actualizada' })
     expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ date: 1234, notes: 'Nota actualizada' }))
   })
-
 })
