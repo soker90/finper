@@ -6,6 +6,10 @@
 
 - **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets. Capital contributions and recoveries link to movements in the configured non-computable category; a movement can be allocated across multiple operations of the same investment up to its full amount, but cannot be shared across investments. Collected returns can link to income movements or movements in that configured category, while generated returns can be recorded without a movement.
 
+### Fixed
+
+- **api/client/db**: Allow finalizing investments only after all capital has been recovered, warn about generated returns that remain uncollected, and preserve the linked movement and operation history. Prevent deletion of linked bank movements, expose failures when loading eligible movements, and allow clearing the configured non-computable category.
+
 ## [2.6.7] - 2026-12-13
 
 ### Changed
