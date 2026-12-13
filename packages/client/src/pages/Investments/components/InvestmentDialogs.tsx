@@ -2,7 +2,7 @@ import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuI
 import type { RefObject } from 'react'
 import { format } from 'utils'
 import { investmentTypes } from '../constants'
-import type { Investment, InvestmentInvestmentOperationTypeerationTarget, InvestmentOperationType, MatchingTransaction } from '../types'
+import type { Investment, InvestmentOperationTarget, InvestmentOperationType, MatchingTransaction } from '../types'
 
 type Props = {
   labels: Record<InvestmentOperationType, string>
@@ -17,8 +17,8 @@ type Props = {
   create: () => void
   target: Investment | null
   setTarget: (value: Investment | null) => void
-  op: Op
-  setOp: (value: Op) => void
+  op: InvestmentOperationType
+  setOp: (value: InvestmentOperationType) => void
   amount: string
   setAmount: (value: string) => void
   transactionId: string
@@ -43,7 +43,7 @@ type Props = {
   setEditType: (value: string) => void
   saveInvestment: () => void
   editingOperation: InvestmentOperationTarget | null
-  setEditingOperation: (value: OperationTarget | null) => void
+  setEditingOperation: (value: InvestmentOperationTarget | null) => void
   editAmount: string
   setEditAmount: (value: string) => void
   editDate: string
@@ -53,8 +53,8 @@ type Props = {
   saveOperation: () => void
   deletingInvestment: Investment | null
   setDeletingInvestment: (value: Investment | null) => void
-  deletingOperation: OperationTarget | null
-  setDeletingOperation: (value: OperationTarget | null) => void
+  deletingOperation: InvestmentOperationTarget | null
+  setDeletingOperation: (value: InvestmentOperationTarget | null) => void
   removeInvestment: () => void
   removeOperation: () => void
   completingInvestment: Investment | null
@@ -161,7 +161,7 @@ const InvestmentOperationDialog = ({ target, setTarget, saving, labels, op, setO
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Typography>{target?.name}</Typography>
-        <TextField select label='Operación' value={op} onChange={(e) => { setOp(e.target.value as Op); setTransactionId(''); setAmount(''); setAmountError(''); setMovementError('') }}>
+        <TextField select label='Operación' value={op} onChange={(e) => { setOp(e.target.value as InvestmentOperationType); setTransactionId(''); setAmount(''); setAmountError(''); setMovementError('') }}>
           {Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
         </TextField>
         {matchingKey && Boolean(matchingError) && <Alert severity='error' action={<Button color='inherit' size='small' onClick={retryMatching}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>}
