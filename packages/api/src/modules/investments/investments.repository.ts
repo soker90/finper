@@ -48,7 +48,7 @@ export const createInvestmentsRepository = (db: DB) => ({
       const allocated = linked.reduce((sum, operation) => sum + Math.round(operation.amount * 100), 0)
       const remaining = Math.round(transaction.amount * 100) - allocated
       return remaining > 0 ? [{ ...transaction, amount: remaining / 100 }] : []
-    }).slice(0, 50)
+    })
   },
   setSettings: (categoryId: string, user: string) => {
     const current = db.select().from(investmentSettings).where(eq(investmentSettings.user, user)).get()
