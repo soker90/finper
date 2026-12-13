@@ -7,11 +7,10 @@ import { INVESTMENTS } from 'constants/api-paths'
 import { addInvestment, addInvestmentOperation, saveInvestmentSettings, clearInvestmentSettings, editInvestmentApi, deleteInvestmentApi, editInvestmentOperation, deleteInvestmentOperation } from 'services/apiService'
 import { useCategories } from 'hooks/useCategories'
 import { InvestmentCard, InvestmentsSummary } from './components'
+import { investmentTypeLabels, operationLabels } from './constants'
+import type { Investment, InvestmentOperationType, InvestmentOperationTarget, MatchingTransaction } from './types'
+import { toDateInputValue, toOptionalTimestamp } from './utils'
 import InvestmentDialogs from './components/InvestmentDialogs'
-type Op = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
-type Investment = { _id: string, name: string, type: string, status: 'active' | 'completed', contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Array<{ _id: string, type: Op, amount: number, date: number, notes: string | null, transaction: string | null }> }
-const labels: Record<Op, string> = { contribution: 'Aportación', capital_recovery: 'Recuperación de capital', return_generated: 'Rendimiento generado', return_collected: 'Rendimiento cobrado' }
-const typeLabels: Record<string, string> = { private_loan: 'Préstamo privado', deposit: 'Depósito', treasury_bill: 'Letra del Tesoro', fund: 'Fondo / inversión a largo plazo', other: 'Otro' }
 export default function Investments () {
   const { data = [], error: loadError, isLoading, mutate } = useSWR<Investment[]>(INVESTMENTS)
   const { categories } = useCategories()
@@ -20,16 +19,16 @@ export default function Investments () {
   const [target, setTarget] = useState<Investment | null>(null)
   const [name, setName] = useState('')
   const [type, setType] = useState('other')
-  const [op, setOp] = useState<Op>('contribution')
+  const [op, setOp] = useState<InvestmentOperationType>('contribution')
   const [amount, setAmount] = useState('')
   const [transactionId, setTransactionId] = useState('')
   const matchingKey = target && ['contribution', 'capital_recovery', 'return_collected'].includes(op) ? `${INVESTMENTS}/${target._id}/matching-transactions?type=${op}` : null
-  const { data: matchingTransactions = [], error: matchingError, isLoading: matchingLoading, mutate: retryMatching } = useSWR<Array<{ _id: string, date: number, amount: number, note: string | null }>>(matchingKey)
+  const { data: matchingTransactions = [], error: matchingError, isLoading: matchingLoading, mutate: retryMatching } = useSWR<MatchingTransaction[]>(matchingKey)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [settingsError, setSettingsError] = useState('')
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null)
-  const [editingOperation, setEditingOperation] = useState<{ investment: Investment, operation: Investment['operations'][number] } | null>(null)
+  const [editingOperation, setEditingOperation] = useState<InvestmentOperationTarget | null>(null)
   const [deletingInvestment, setDeletingInvestment] = useState<Investment | null>(null)
   const [deletingOperation, setDeletingOperation] = useState<{ investment: Investment, operation: Investment['operations'][number] } | null>(null)
   const [completingInvestment, setCompletingInvestment] = useState<Investment | null>(null)
@@ -95,7 +94,7 @@ export default function Investments () {
   const saveOperation = async () => {
     if (!editingOperation) return
     setSaving(true)
-    const result = await editInvestmentOperation(editingOperation.investment._id, editingOperation.operation._id, { amount: Number(editAmount), date: editDate !== [new Date(editingOperation.operation.date).getFullYear(), String(new Date(editingOperation.operation.date).getMonth() + 1).padStart(2, '0'), String(new Date(editingOperation.operation.date).getDate()).padStart(2, '0')].join('-') ? new Date(editDate).getTime() : undefined, notes: editNotes }).finally(() => setSaving(false))
+    const result = await editInvestmentOperation(editingOperation.investment._id, editingOperation.operation._id, { amount: Number(editAmount), date: toOptionalTimestamp(editDate, editingOperation.operation.date), notes: editNotes }).finally(() => setSaving(false))
     if (result.error) setError(result.error)
     else { setEditingOperation(null); await mutate() }
   }
@@ -164,8 +163,8 @@ export default function Investments () {
               <Grid key={item._id} size={{ xs: 12, md: 6 }}>
                 <InvestmentCard
                   item={item}
-                  labels={labels}
-                  typeLabels={typeLabels}
+                  labels={operationLabels}
+                  typeLabels={investmentTypeLabels}
                   saving={saving}
                   onEdit={(investment) => {
                     setError('')
@@ -180,7 +179,7 @@ export default function Investments () {
                   onEditOperation={(investment, operation) => {
                     setError('')
                     setEditAmount(String(operation.amount))
-                    setEditDate([new Date(operation.date).getFullYear(), String(new Date(operation.date).getMonth() + 1).padStart(2, '0'), String(new Date(operation.date).getDate())].join('-'))
+                    setEditDate(toDateInputValue(operation.date))
                     setEditNotes(operation.notes ?? '')
                     setEditingOperation({ investment, operation })
                   }}
