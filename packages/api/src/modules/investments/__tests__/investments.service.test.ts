@@ -305,6 +305,13 @@ describe('InvestmentsService', () => {
     expectError(() => completed.edit('investment-1', 'user', { status: 'completed' }), 'Transición de estado no válida')
   })
 
+  it('prevents deleting operations from completed investments', () => {
+    const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'completed' }) })
+    const service = new InvestmentsService(repository as any)
+    expectError(() => service.deleteOperation('investment-1', 'operation-1', 'user'), 'No se pueden modificar operaciones de una inversión finalizada')
+    expect(repository.deleteOperation).not.toHaveBeenCalled()
+  })
+
   it('prevents new operations on completed investments', () => {
     const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'completed' }) })
     const service = new InvestmentsService(repository as any)
