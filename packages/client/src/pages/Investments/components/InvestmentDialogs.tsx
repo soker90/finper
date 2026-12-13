@@ -80,22 +80,29 @@ const CompleteInvestmentDialog = ({ completingInvestment, setCompletingInvestmen
   </Dialog>
 )
 
-type EditInvestmentProps = Pick<Props, 'editingInvestment' | 'setEditingInvestment' | 'saving' | 'editName' | 'setEditName' | 'editType' | 'setEditType' | 'error' | 'saveInvestment'>
-const EditInvestmentDialog = ({ editingInvestment, setEditingInvestment, saving, editName, setEditName, editType, setEditType, error, saveInvestment }: EditInvestmentProps) => (
+type InvestmentFieldsProps = Pick<Props, 'name' | 'setName' | 'type' | 'setType'>
+const InvestmentFields = ({ name, setName, type, setType }: InvestmentFieldsProps) => (
+  <>
+    <TextField label='Nombre' value={name} onChange={(e) => setName(e.target.value)} />
+    <TextField select label='Tipo' value={type} onChange={(e) => setType(e.target.value)}>
+      {investmentTypes.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+    </TextField>
+  </>
+)
+
+type EditInvestmentProps = Pick<Props, 'editingInvestment' | 'setEditingInvestment' | 'saving' | 'error' | 'saveInvestment'> & { name: string, setName: (value: string) => void, type: string, setType: (value: string) => void }
+const EditInvestmentDialog = ({ editingInvestment, setEditingInvestment, saving, name, setName, type, setType, error, saveInvestment }: EditInvestmentProps) => (
   <Dialog fullWidth maxWidth='sm' open={Boolean(editingInvestment)} onClose={() => { if (!saving) setEditingInvestment(null) }}>
     <DialogTitle>Editar inversión</DialogTitle>
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <TextField label='Nombre' value={editName} onChange={(e) => setEditName(e.target.value)} />
-        <TextField select label='Tipo' value={editType} onChange={(e) => setEditType(e.target.value)}>
-          {investmentTypes.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
-        </TextField>
+        <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
         {error && <Alert severity='error'>{error}</Alert>}
       </Stack>
     </DialogContent>
     <DialogActions>
       <Button disabled={saving} onClick={() => setEditingInvestment(null)}>Cancelar</Button>
-      <Button disabled={!editName.trim() || saving} onClick={saveInvestment}>Guardar</Button>
+      <Button disabled={!name.trim() || saving} onClick={saveInvestment}>Guardar</Button>
     </DialogActions>
   </Dialog>
 )
@@ -140,10 +147,7 @@ const CreateInvestmentDialog = ({ createOpen, setCreateOpen, saving, name, setNa
     <DialogTitle>Nueva inversión</DialogTitle>
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <TextField label='Nombre' value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField select label='Tipo' value={type} onChange={(e) => setType(e.target.value)}>
-          {investmentTypes.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
-        </TextField>
+        <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
         {error && <Alert severity='error'>{error}</Alert>}
       </Stack>
     </DialogContent>
@@ -154,6 +158,55 @@ const CreateInvestmentDialog = ({ createOpen, setCreateOpen, saving, name, setNa
   </Dialog>
 )
 
+type OperationTypeFieldProps = Pick<Props, 'labels' | 'op' | 'setOp' | 'setTransactionId' | 'setAmount' | 'setAmountError' | 'setMovementError'>
+const OperationTypeField = ({ labels, op, setOp, setTransactionId, setAmount, setAmountError, setMovementError }: OperationTypeFieldProps) => (
+  <TextField select label='Operación' value={op} onChange={(e) => {
+    setOp(e.target.value as InvestmentOperationType)
+    setTransactionId('')
+    setAmount('')
+    setAmountError('')
+    setMovementError('')
+  }}>
+    {Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+  </TextField>
+)
+
+type MatchingFeedbackProps = Pick<Props, 'matchingKey' | 'matchingError' | 'matchingLoading' | 'matchingTransactions' | 'retryMatching'>
+const MatchingTransactionsFeedback = ({ matchingKey, matchingError, matchingLoading, matchingTransactions, retryMatching }: MatchingFeedbackProps) => {
+  if (!matchingKey) return null
+  if (matchingError) return <Alert severity='error' action={<Button color='inherit' size='small' onClick={retryMatching}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>
+  if (!matchingLoading && matchingTransactions.length === 0) return <Alert severity='info'>No hay movimientos disponibles para esta operación.</Alert>
+  return null
+}
+
+type MatchingSelectProps = Pick<Props, 'matchingKey' | 'matchingTransactions' | 'movementInputRef' | 'transactionId' | 'setTransactionId' | 'movementError' | 'setMovementError' | 'setAmountError' | 'setAmount'>
+const MatchingTransactionField = ({ matchingKey, matchingTransactions, movementInputRef, transactionId, setTransactionId, movementError, setMovementError, setAmountError, setAmount }: MatchingSelectProps) => {
+  if (!matchingKey) return null
+  const handleChange = (value: string) => {
+    setTransactionId(value)
+    setMovementError('')
+    setAmountError('')
+    const selected = matchingTransactions.find((item) => item._id === value)
+    if (selected) setAmount(String(selected.amount))
+  }
+
+  return (
+    <TextField inputRef={movementInputRef} select required label='Movimiento bancario' value={transactionId} error={Boolean(movementError)} helperText={movementError} onChange={(e) => handleChange(e.target.value)}>
+      <MenuItem value='' disabled>Selecciona un movimiento</MenuItem>
+      {matchingTransactions.map((item) => (
+        <MenuItem key={item._id} value={item._id}>
+          {new Date(item.date).toLocaleDateString()} · {format.euro(item.amount)} {item.note ?? ''}
+        </MenuItem>
+      ))}
+    </TextField>
+  )
+}
+
+type AmountFieldProps = Pick<Props, 'amount' | 'setAmount' | 'amountError' | 'setAmountError' | 'transactionId' | 'amountInputRef'>
+const OperationAmountField = ({ amount, setAmount, amountError, setAmountError, transactionId, amountInputRef }: AmountFieldProps) => (
+  <TextField inputRef={amountInputRef} label='Importe' type='number' value={amount} error={Boolean(amountError)} onChange={(e) => { setAmount(e.target.value); setAmountError('') }} helperText={amountError || (transactionId ? 'Importe asignado de este movimiento; puedes repartirlo entre varias operaciones de la inversión.' : 'Introduce el importe del rendimiento generado.')} />
+)
+
 type OperationDialogProps = Pick<Props, 'target' | 'setTarget' | 'saving' | 'labels' | 'op' | 'setOp' | 'transactionId' | 'setTransactionId' | 'amount' | 'setAmount' | 'matchingKey' | 'matchingError' | 'matchingLoading' | 'matchingTransactions' | 'retryMatching' | 'movementError' | 'setMovementError' | 'amountError' | 'setAmountError' | 'movementInputRef' | 'amountInputRef' | 'error' | 'addOp'>
 const InvestmentOperationDialog = ({ target, setTarget, saving, labels, op, setOp, transactionId, setTransactionId, amount, setAmount, matchingKey, matchingError, matchingLoading, matchingTransactions, retryMatching, movementError, setMovementError, amountError, setAmountError, movementInputRef, amountInputRef, error, addOp }: OperationDialogProps) => (
   <Dialog fullWidth maxWidth='sm' open={Boolean(target)} onClose={() => { if (!saving) setTarget(null) }}>
@@ -161,37 +214,10 @@ const InvestmentOperationDialog = ({ target, setTarget, saving, labels, op, setO
     <DialogContent>
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Typography>{target?.name}</Typography>
-        <TextField select label='Operación' value={op} onChange={(e) => { setOp(e.target.value as InvestmentOperationType); setTransactionId(''); setAmount(''); setAmountError(''); setMovementError('') }}>
-          {Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
-        </TextField>
-        {matchingKey && Boolean(matchingError) && <Alert severity='error' action={<Button color='inherit' size='small' onClick={retryMatching}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>}
-        {matchingKey && !matchingError && !matchingLoading && matchingTransactions.length === 0 && <Alert severity='info'>No hay movimientos disponibles para esta operación.</Alert>}
-        {matchingKey && (
-          <TextField
-            inputRef={movementInputRef}
-            select
-            required
-            label='Movimiento bancario'
-            value={transactionId}
-            error={Boolean(movementError)}
-            helperText={movementError || (matchingLoading ? 'Cargando movimientos…' : undefined)}
-            onChange={(e) => {
-              setTransactionId(e.target.value)
-              setMovementError('')
-              setAmountError('')
-              const selected = matchingTransactions.find((item) => item._id === e.target.value)
-              if (selected) setAmount(String(selected.amount))
-            }}
-          >
-            <MenuItem value='' disabled>Selecciona un movimiento</MenuItem>
-            {matchingTransactions.map((item) => (
-              <MenuItem key={item._id} value={item._id}>
-                {new Date(item.date).toLocaleDateString()} · {format.euro(item.amount)} {item.note ?? ''}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-        <TextField inputRef={amountInputRef} label='Importe' type='number' value={amount} error={Boolean(amountError)} onChange={(e) => { setAmount(e.target.value); setAmountError('') }} helperText={amountError || (transactionId ? 'Importe asignado de este movimiento; puedes repartirlo entre varias operaciones de la inversión.' : 'Introduce el importe del rendimiento generado.')} />
+        <OperationTypeField labels={labels} op={op} setOp={setOp} setTransactionId={setTransactionId} setAmount={setAmount} setAmountError={setAmountError} setMovementError={setMovementError} />
+        <MatchingTransactionsFeedback matchingKey={matchingKey} matchingError={matchingError} matchingLoading={matchingLoading} matchingTransactions={matchingTransactions} retryMatching={retryMatching} />
+        <MatchingTransactionField matchingKey={matchingKey} matchingTransactions={matchingTransactions} movementInputRef={movementInputRef} transactionId={transactionId} setTransactionId={setTransactionId} movementError={movementError} setMovementError={setMovementError} setAmountError={setAmountError} setAmount={setAmount} />
+        <OperationAmountField amount={amount} setAmount={setAmount} amountError={amountError} setAmountError={setAmountError} transactionId={transactionId} amountInputRef={amountInputRef} />
         {error && <Alert severity='error'>{error}</Alert>}
       </Stack>
     </DialogContent>
