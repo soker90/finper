@@ -73,6 +73,7 @@ describe('InvestmentsService', () => {
     expectError(() => service.create({ name: ' ', type: 'fund', startDate: 100, user: 'user' }), 'Datos de inversión no válidos')
     expectError(() => service.create({ name: 'Fondo', type: 'unknown', startDate: 100, user: 'user' }), 'Datos de inversión no válidos')
     expectError(() => service.create({ name: 'Fondo', type: 'fund', startDate: Number.NaN, user: 'user' }), 'Datos de inversión no válidos')
+    expectError(() => service.create({ name: 'Fondo', type: 'fund', startDate: 8640000000000001, user: 'user' }), 'Datos de inversión no válidos')
   })
 
   it('edits investment details and validates ownership and fields', () => {
