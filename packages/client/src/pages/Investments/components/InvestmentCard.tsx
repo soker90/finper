@@ -4,18 +4,16 @@ import { MainCard } from 'components'
 import { format } from 'utils'
 import { hoverCardSx } from '../../Dashboard/components/shared'
 
-type OperationType = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
-type Operation = { _id: string, type: OperationType, amount: number, date: number, notes: string | null, transaction: string | null }
-type Investment = { _id: string, name: string, type: string, status: 'active' | 'completed', contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Operation[] }
+import type { Investment, InvestmentOperation, InvestmentOperationType } from '../types'
 
 type Props = {
   item: Investment
-  labels: Record<OperationType, string>
+  labels: Record<InvestmentOperationType, string>
   typeLabels: Record<string, string>
   saving: boolean
   onEdit: (item: Investment) => void
   onDelete: (item: Investment) => void
-  onEditOperation: (item: Investment, operation: Operation) => void
+  onEditOperation: (item: Investment, operation: InvestmentOperation) => void
   onDeleteOperation: (item: Investment, operation: Operation) => void
   onAddOperation: (item: Investment) => void
   onComplete: (item: Investment) => void
