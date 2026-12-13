@@ -27,31 +27,6 @@ const createRepository = (overrides = {}) => ({
   operationsByTransaction: jest.fn().mockReturnValue([]),
   matchingTransactions: jest.fn().mockReturnValue([transaction()]),
   ...overrides
-  it('calculates outstanding capital in cents before converting to euros', () => {
-    const repository = createRepository({
-      operations: jest.fn().mockReturnValue([
-        { id: 'contribution', type: 'contribution', amount: 0.3 },
-        { id: 'recovery', type: 'capital_recovery', amount: 0.1 }
-      ])
-    })
-    expect(new InvestmentsService(repository as any).detail('investment-1', 'user')?.outstanding).toBe(0.2)
-  })
-
-  it('rejects dates outside the JavaScript Date range', () => {
-    const service = new InvestmentsService(createRepository() as any)
-    expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 10, date: 8640000000000001, user: 'user' }), 'Operación no válida')
-  })
-
-  it('preserves the operation date when editing only notes on a linked movement', () => {
-    const linked = operation({ type: 'contribution', amount: 100, date: 1234, transactionId: 'transaction-1' })
-    const repository = createRepository({
-      findOperation: jest.fn().mockReturnValue(linked),
-      findTransaction: jest.fn().mockReturnValue(transaction({ date: 9999 }))
-    })
-    new InvestmentsService(repository as any).editOperation('investment-1', 'operation-1', 'user', { notes: 'Nota actualizada' })
-    expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ date: 1234, notes: 'Nota actualizada' }))
-  })
-
 })
 const expectError = (callback: () => unknown, message: string) => {
   expect(callback).toThrow(expect.objectContaining({ payload: expect.objectContaining({ message }) }))
@@ -287,4 +262,30 @@ describe('InvestmentsService', () => {
     service.setSettings('category-1', 'user')
     expect(repository.setSettings).toHaveBeenCalledWith('category-1', 'user')
   })
+
+  it('calculates outstanding capital in cents before converting to euros', () => {
+    const repository = createRepository({
+      operations: jest.fn().mockReturnValue([
+        { id: 'contribution', type: 'contribution', amount: 0.3 },
+        { id: 'recovery', type: 'capital_recovery', amount: 0.1 }
+      ])
+    })
+    expect(new InvestmentsService(repository as any).detail('investment-1', 'user')?.outstanding).toBe(0.2)
+  })
+
+  it('rejects dates outside the JavaScript Date range', () => {
+    const service = new InvestmentsService(createRepository() as any)
+    expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 10, date: 8640000000000001, user: 'user' }), 'Operación no válida')
+  })
+
+  it('preserves the operation date when editing only notes on a linked movement', () => {
+    const linked = operation({ type: 'contribution', amount: 100, date: 1234, transactionId: 'transaction-1' })
+    const repository = createRepository({
+      findOperation: jest.fn().mockReturnValue(linked),
+      findTransaction: jest.fn().mockReturnValue(transaction({ date: 9999 }))
+    })
+    new InvestmentsService(repository as any).editOperation('investment-1', 'operation-1', 'user', { notes: 'Nota actualizada' })
+    expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ date: 1234, notes: 'Nota actualizada' }))
+  })
+
 })
