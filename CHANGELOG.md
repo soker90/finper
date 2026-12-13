@@ -1,10 +1,16 @@
 # Changelog
 
-## [2.7.0] - 2026-12-03
+## [2.7.0] - 2026-12-13
 
 ### Added
 
 - **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets. Capital contributions and recoveries link to movements in the configured non-computable category; a movement can be allocated across multiple operations of the same investment up to its full amount, but cannot be shared across investments. Collected returns can link to income movements or movements in that configured category, while generated returns can be recorded without a movement.
+
+## [2.6.7] - 2026-12-13
+
+### Changed
+
+- **api/db**: Remove the pension-transfer rate limiter and its dedicated SQLite storage. Transfers remain authenticated and validated without an arbitrary per-minute request quota.
 
 ---
 
