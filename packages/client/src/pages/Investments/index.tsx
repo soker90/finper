@@ -124,7 +124,7 @@ export default function Investments () {
           {settingsError && <Alert severity='error'>{settingsError}</Alert>}
         </Stack>
       </MainCard>
-      <InvestmentsSummary totals={totals} />
+      {data.length > 0 && <InvestmentsSummary totals={totals} />}
       {data.length === 0
         ? <MainCard contentSX={{ p: { xs: 2.5, sm: 4 } }}><Stack spacing={1.5} alignItems='center' textAlign='center'>
             <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color: 'primary.main' }}><PlusOutlined style={{ fontSize: 22 }} /></Box>
