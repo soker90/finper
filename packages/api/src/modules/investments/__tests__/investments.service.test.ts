@@ -261,6 +261,8 @@ describe('InvestmentsService', () => {
     expectError(() => wrongCategory.setSettings('category-1', 'user'), 'Selecciona una categoría no computable')
     service.setSettings('category-1', 'user')
     expect(repository.setSettings).toHaveBeenCalledWith('category-1', 'user')
+    service.clearSettings('user')
+    expect(repository.deleteSettings).toHaveBeenCalledWith('user')
   })
 
   it('calculates outstanding capital in cents before converting to euros', () => {
