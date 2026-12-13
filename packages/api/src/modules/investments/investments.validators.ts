@@ -21,7 +21,8 @@ export const validateInvestmentEditParams = (data: Record<string, unknown>) => v
   name: Joi.string().trim().min(1).optional(),
   type: Joi.string().valid(...investmentTypes).optional(),
   startDate: Joi.number().optional(),
-  notes: Joi.string().allow('', null).optional()
+  notes: Joi.string().allow('', null).optional(),
+  status: Joi.string().valid('completed').optional()
 }).min(1), data)
 
 export const validateInvestmentOperationParams = (data: Record<string, unknown>) => validate(Joi.object({
