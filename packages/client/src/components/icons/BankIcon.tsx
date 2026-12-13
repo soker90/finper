@@ -9,6 +9,7 @@ const n26 = lazy(() => import('./N26Icon'))
 const imagin = lazy(() => import('./ImaginIcon'))
 const waylet = lazy(() => import('./WayletIcon'))
 const revolut = lazy(() => import('./RevolutIcon'))
+const tradeRepublic = lazy(() => import('./TradeRepublicIcon'))
 const bankinter = lazy(() => import('./BankinterIcon'))
 const bbva = lazy(() => import('./BBVAIcon'))
 const sabadell = lazy(() => import('./SabadellIcon'))
@@ -33,6 +34,7 @@ const Icons: Record<string, FC<any>> = {
   waylet,
   gourmet: (props) => <img src={gourmet} alt='goutmet' {...props} />,
   revolut,
+  tradeRepublic,
   bankinter,
   bbva,
   sabadell,
