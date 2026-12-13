@@ -75,7 +75,7 @@ const investmentTypes = [
 
 const InvestmentDialogs = (props: Props) => {
   const {
-    labels, saving, error, setError, createOpen, setCreateOpen, name, setName, type, setType, create,
+    labels, saving, error, createOpen, setCreateOpen, name, setName, type, setType, create,
     target, setTarget, op, setOp, amount, setAmount, transactionId, setTransactionId, matchingKey,
     matchingTransactions, matchingError, matchingLoading, retryMatching, amountError, setAmountError,
     movementError, setMovementError, amountInputRef, movementInputRef, addOp, editingInvestment,
@@ -172,12 +172,33 @@ const InvestmentDialogs = (props: Props) => {
             <TextField select label='Operación' value={op} onChange={(e) => { setOp(e.target.value as Op); setTransactionId(''); setAmount(''); setAmountError(''); setMovementError('') }}>
               {Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
             </TextField>
-            {matchingKey && matchingError && <Alert severity='error' action={<Button color='inherit' size='small' onClick={retryMatching}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>}
+            {matchingKey && Boolean(matchingError) && <Alert severity='error' action={<Button color='inherit' size='small' onClick={retryMatching}>Reintentar</Button>}>No se pudieron cargar los movimientos disponibles.</Alert>}
             {matchingKey && !matchingError && !matchingLoading && matchingTransactions.length === 0 && <Alert severity='info'>No hay movimientos disponibles para esta operación.</Alert>}
-            {matchingKey && <TextField inputRef={movementInputRef} select required label='Movimiento bancario' value={transactionId} error={Boolean(movementError)} helperText={movementError || (matchingLoading ? 'Cargando movimientos…' : undefined)} onChange={(e) => { setTransactionId(e.target.value); setMovementError(''); setAmountError(''); const selected = matchingTransactions.find((item) => item._id === e.target.value); if (selected) setAmount(String(selected.amount)) }}>
-              <MenuItem value='' disabled>Selecciona un movimiento</MenuItem>
-              {matchingTransactions.map((item) => <MenuItem key={item._id} value={item._id}>{new Date(item.date).toLocaleDateString()} · {format.euro(item.amount)} {item.note ?? ''}</MenuItem>)}
-            </TextField>}
+            {matchingKey && (
+              <TextField
+                inputRef={movementInputRef}
+                select
+                required
+                label='Movimiento bancario'
+                value={transactionId}
+                error={Boolean(movementError)}
+                helperText={movementError || (matchingLoading ? 'Cargando movimientos…' : undefined)}
+                onChange={(e) => {
+                  setTransactionId(e.target.value)
+                  setMovementError('')
+                  setAmountError('')
+                  const selected = matchingTransactions.find((item) => item._id === e.target.value)
+                  if (selected) setAmount(String(selected.amount))
+                }}
+              >
+                <MenuItem value='' disabled>Selecciona un movimiento</MenuItem>
+                {matchingTransactions.map((item) => (
+                  <MenuItem key={item._id} value={item._id}>
+                    {new Date(item.date).toLocaleDateString()} · {format.euro(item.amount)} {item.note ?? ''}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             <TextField inputRef={amountInputRef} label='Importe' type='number' value={amount} error={Boolean(amountError)} onChange={(e) => { setAmount(e.target.value); setAmountError('') }} helperText={amountError || (transactionId ? 'Importe asignado de este movimiento; puedes repartirlo entre varias operaciones de la inversión.' : 'Introduce el importe del rendimiento generado.')} />
             {error && <Alert severity='error'>{error}</Alert>}
           </Stack>
