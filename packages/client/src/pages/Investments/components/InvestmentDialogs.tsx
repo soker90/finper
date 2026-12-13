@@ -231,7 +231,13 @@ const InvestmentOperationDialog = ({ target, setTarget, saving, labels, op, setO
 const InvestmentDialogs = (props: Props) => (
   <>
     <CompleteInvestmentDialog {...props} />
-    <EditInvestmentDialog {...props} name={props.editName} setName={props.setEditName} type={props.editType} setType={props.setEditType} />
+    <EditInvestmentDialog
+      {...props}
+      name={props.editName}
+      setName={props.setEditName}
+      type={props.editType}
+      setType={props.setEditType}
+    />
     <EditOperationDialog {...props} />
     <DeleteInvestmentDialog {...props} />
     <CreateInvestmentDialog {...props} />
