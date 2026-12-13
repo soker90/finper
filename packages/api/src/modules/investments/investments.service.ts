@@ -143,6 +143,7 @@ export class InvestmentsService {
   }
 
   public settings (user: string) { return this.repository.getSettings(user) }
+  public clearSettings (user: string) { this.repository.deleteSettings(user) }
   public setSettings (categoryId: string, user: string) {
     if (typeof categoryId !== 'string' || !categoryId) throw Boom.badRequest('Categoría no válida').output
     const category = this.repository.findCategory(categoryId, user)
