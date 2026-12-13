@@ -4,7 +4,7 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import { PlusOutlined } from '@ant-design/icons'
 import { HeaderButtons, LoadingList, MainCard } from 'components'
 import { INVESTMENTS } from 'constants/api-paths'
-import { addInvestment, addInvestmentOperation, saveInvestmentSettings, editInvestmentApi, deleteInvestmentApi, editInvestmentOperation, deleteInvestmentOperation } from 'services/apiService'
+import { addInvestment, addInvestmentOperation, saveInvestmentSettings, clearInvestmentSettings, editInvestmentApi, deleteInvestmentApi, editInvestmentOperation, deleteInvestmentOperation } from 'services/apiService'
 import { format } from 'utils'
 import { useCategories } from 'hooks/useCategories'
 import { InvestmentCard, InvestmentsSummary } from './components'
@@ -72,6 +72,12 @@ export default function Investments () {
     await finish(result)
   }
 
+  const clearSettings = async () => {
+    const result = await clearInvestmentSettings()
+    setSettingsError(result.error ?? '')
+    if (!result.error) await mutateSettings()
+  }
+
   const saveSettings = async (categoryId: string) => {
     const result = await saveInvestmentSettings(categoryId)
     setSettingsError(result.error ?? '')
@@ -130,6 +136,7 @@ export default function Investments () {
             <MenuItem value='' disabled>Selecciona una categoría</MenuItem>
             {categories.filter((category) => category.type === 'not_computable' && category.parent).map((category) => <MenuItem key={category._id} value={category._id}>{category.name}</MenuItem>)}
           </TextField>
+          {settings?.categoryId && <Button size='small' color='inherit' sx={{ alignSelf: 'flex-start' }} disabled={saving} onClick={clearSettings}>Quitar configuración</Button>}
           {settingsError && <Alert severity='error'>{settingsError}</Alert>}
         </Stack>
       </MainCard>
