@@ -21,6 +21,7 @@ const createRepository = (overrides = {}) => ({
   deleteOperation: jest.fn(),
   getSettings: jest.fn().mockReturnValue({ categoryId: 'category-1' }),
   setSettings: jest.fn().mockReturnValue({ categoryId: 'category-1' }),
+  deleteSettings: jest.fn(),
   findCategory: jest.fn().mockReturnValue({ id: 'category-1', type: 'not_computable' }),
   findTransaction: jest.fn().mockReturnValue(transaction()),
   hasSplits: jest.fn().mockReturnValue(false),
@@ -291,7 +292,7 @@ describe('InvestmentsService', () => {
   })
 
   it('only finalizes active investments with no outstanding capital', () => {
-    const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'active' }) })
+    const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'active' }), operations: jest.fn().mockReturnValue([]) })
     const service = new InvestmentsService(repository as any)
     service.edit('investment-1', 'user', { status: 'completed' })
     expect(repository.updateInvestment).toHaveBeenCalledWith('investment-1', 'user', { status: 'completed' })
