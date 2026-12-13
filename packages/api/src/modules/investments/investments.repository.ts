@@ -4,7 +4,9 @@ import { type DB, schema, generateId } from '@soker90/finper-db'
 const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits } = schema
 
 type Investment = typeof investments.$inferSelect
+type NewInvestment = typeof investments.$inferInsert
 type InvestmentOperation = typeof investmentTransactions.$inferSelect
+type NewInvestmentOperation = typeof investmentTransactions.$inferInsert
 type InvestmentSettings = typeof investmentSettings.$inferSelect
 type Transaction = typeof transactions.$inferSelect
 
@@ -110,7 +112,7 @@ export const createInvestmentsRepository = (db: DB) => ({
   }): Investment =>
     db.insert(investments).values({ ...data, id: generateId() }).returning().get(),
 
-  updateInvestment: (id: string, user: string, data: Partial<Investment>): Investment | undefined =>
+  updateInvestment: (id: string, user: string, data: Partial<NewInvestment>): Investment | undefined =>
     db.update(investments).set(data)
       .where(and(eq(investments.id, id), eq(investments.user, user)))
       .returning()
@@ -146,7 +148,7 @@ export const createInvestmentsRepository = (db: DB) => ({
     id: string,
     investmentId: string,
     user: string,
-    data: Partial<InvestmentOperation>
+    data: Partial<NewInvestmentOperation>
   ): InvestmentOperation | undefined =>
     db.update(investmentTransactions).set(data)
       .where(and(
