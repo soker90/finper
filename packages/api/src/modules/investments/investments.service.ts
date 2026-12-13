@@ -32,7 +32,13 @@ export class InvestmentsService {
     if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
     if (data.name !== undefined && !data.name.trim()) throw Boom.badRequest('Nombre no válido').output
     if (data.type !== undefined && !investmentTypes.includes(data.type)) throw Boom.badRequest('Tipo de inversión no válido').output
-    if (data.startDate !== undefined && !Number.isFinite(data.startDate)) throw Boom.badRequest('Fecha no válida').output
+    if (data.startDate !== undefined && !isValidDate(data.startDate)) throw Boom.badRequest('Fecha no válida').output
+    if (data.status !== undefined) {
+      const current = this.repository.find(id, user)
+      if (data.status !== 'completed' || current.status !== 'active') throw Boom.badRequest('Transición de estado no válida').output
+      const detail = this.detail(id, user)
+      if (detail && toCents(detail.outstanding) !== 0) throw Boom.badData('No se puede finalizar una inversión con capital pendiente').output
+    }
     return serializeInvestment(this.repository.updateInvestment(id, user, data)!)
   }
 
@@ -51,7 +57,9 @@ export class InvestmentsService {
   }
 
   public addOperation (data: { investmentId: string, type: string, amount: number, date: number, notes?: string | null, transactionId?: string | null, user: string }) {
-    if (!this.repository.find(data.investmentId, data.user)) throw Boom.notFound('Inversión no encontrada').output
+    const investment = this.repository.find(data.investmentId, data.user)
+    if (!investment) throw Boom.notFound('Inversión no encontrada').output
+    if (investment.status !== 'active') throw Boom.badData('No se pueden registrar operaciones en una inversión finalizada').output
     const amount = fromCents(toCents(data.amount))
     if (!operationTypes.includes(data.type) || !Number.isFinite(amount) || amount <= 0 || !isValidDate(data.date)) throw Boom.badRequest('Operación no válida').output
     if (data.type === 'return_generated') {
@@ -80,6 +88,9 @@ export class InvestmentsService {
   }
 
   public editOperation (investmentId: string, operationId: string, user: string, data: { type?: string, amount?: number, date?: number, notes?: string | null }) {
+    const investment = this.repository.find(investmentId, user)
+    if (!investment) throw Boom.notFound('Inversión no encontrada').output
+    if (investment.status !== 'active') throw Boom.badData('No se pueden modificar operaciones de una inversión finalizada').output
     const current = this.repository.findOperation(operationId, investmentId, user)
     if (!current) throw Boom.notFound('Operación no encontrada').output
     const type = data.type ?? current.type
