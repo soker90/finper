@@ -70,7 +70,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
         {item.operations.length === 0
           ? (
             <Typography variant='body2' color='text.secondary'>Todavía no hay operaciones registradas.</Typography>
-          )
+            )
           : (
             <Stack divider={<Divider flexItem />} spacing={1.25}>
               {item.operations.map((operation) => (
@@ -92,7 +92,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
                 </Stack>
               ))}
             </Stack>
-          )}
+            )}
       </Stack>
     </MainCard>
   )

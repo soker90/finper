@@ -141,7 +141,7 @@ export default function Investments () {
               </Button>
             </Stack>
           </MainCard>
-        )
+          )
         : (
           <Grid container spacing={2}>
             {data.map((item) => (
@@ -184,7 +184,7 @@ export default function Investments () {
               </Grid>
             ))}
           </Grid>
-        )}
+          )}
       <Dialog fullWidth maxWidth='sm' open={Boolean(editingInvestment)} onClose={() => { if (!saving) setEditingInvestment(null) }}><DialogTitle>Editar inversión</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><TextField label='Nombre' value={editName} onChange={(e) => setEditName(e.target.value)} /><TextField select label='Tipo' value={editType} onChange={(e) => setEditType(e.target.value)}><MenuItem value='private_loan'>Préstamo privado</MenuItem><MenuItem value='deposit'>Depósito</MenuItem><MenuItem value='treasury_bill'>Letra del Tesoro</MenuItem><MenuItem value='fund'>Fondo / inversión a largo plazo</MenuItem><MenuItem value='other'>Otro</MenuItem></TextField>{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setEditingInvestment(null)}>Cancelar</Button><Button disabled={!editName.trim() || saving} onClick={saveInvestment}>Guardar</Button></DialogActions></Dialog>
       <Dialog fullWidth maxWidth='sm' open={Boolean(editingOperation)} onClose={() => { if (!saving) setEditingOperation(null) }}><DialogTitle>Editar operación</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}><TextField label='Importe' type='number' value={editAmount} disabled={Boolean(editingOperation?.operation.transaction)} onChange={(e) => setEditAmount(e.target.value)} helperText={editingOperation?.operation.transaction ? 'El importe procede del movimiento bancario vinculado.' : 'Solo se pueden editar importes de rendimientos generados.'} /><TextField label='Fecha' type='date' value={editDate} disabled={Boolean(editingOperation?.operation.transaction)} onChange={(e) => setEditDate(e.target.value)} /><TextField label='Notas' value={editNotes} onChange={(e) => setEditNotes(e.target.value)} />{error && <Alert severity='error'>{error}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={saving} onClick={() => setEditingOperation(null)}>Cancelar</Button><Button disabled={!Number(editAmount) || Number(editAmount) <= 0 || saving} onClick={saveOperation}>Guardar</Button></DialogActions></Dialog>
       <Dialog fullWidth maxWidth='sm' open={Boolean(deletingInvestment || deletingOperation)} onClose={() => { if (!saving) { setDeletingInvestment(null); setDeletingOperation(null) } }}><DialogTitle>Confirmar eliminación</DialogTitle><DialogContent><Typography>{deletingInvestment ? `Se eliminará la inversión «${deletingInvestment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.` : `Se eliminará la operación «${deletingOperation ? labels[deletingOperation.operation.type] : ''}». El movimiento bancario vinculado permanecerá intacto.`}</Typography>{error && <Alert severity='error' sx={{ mt: 1 }}>{error}</Alert>}</DialogContent><DialogActions><Button disabled={saving} onClick={() => { setDeletingInvestment(null); setDeletingOperation(null) }}>Cancelar</Button><Button color='error' disabled={saving} onClick={deletingInvestment ? removeInvestment : removeOperation}>Eliminar</Button></DialogActions></Dialog>
