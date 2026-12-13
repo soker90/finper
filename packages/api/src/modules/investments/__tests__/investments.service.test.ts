@@ -318,5 +318,4 @@ describe('InvestmentsService', () => {
     const service = new InvestmentsService(repository as any)
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 10, date: 1, user: 'user' }), 'No se pueden registrar operaciones en una inversión finalizada')
   })
-
 })
