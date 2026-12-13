@@ -200,13 +200,13 @@ describe('InvestmentsService', () => {
       findTransaction: jest.fn().mockReturnValue(transaction({ amount: 100 }))
     }) as any)
     wrongAmount.editOperation('investment-1', 'operation-1', 'user', { amount: 99 })
-    expect(wrongAmount).toBeDefined()
+    expect((wrongAmount as any).repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ amount: 99 }))
     const invalidMovement = new InvestmentsService(createRepository({
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'wrong-category' }))
     }) as any)
     invalidMovement.editOperation('investment-1', 'operation-1', 'user', { notes: 'x' })
-    expect(invalidMovement).toBeDefined()
+    expect((invalidMovement as any).repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ notes: 'x' }))
   })
 
   it('does not allow unlinking capital operations or turning linked movements into generated returns', () => {
@@ -287,4 +287,25 @@ describe('InvestmentsService', () => {
     new InvestmentsService(repository as any).editOperation('investment-1', 'operation-1', 'user', { notes: 'Nota actualizada' })
     expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ date: 1234, notes: 'Nota actualizada' }))
   })
+
+  it('only finalizes active investments with no outstanding capital', () => {
+    const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'active' }) })
+    const service = new InvestmentsService(repository as any)
+    service.edit('investment-1', 'user', { status: 'completed' })
+    expect(repository.updateInvestment).toHaveBeenCalledWith('investment-1', 'user', { status: 'completed' })
+    const outstanding = new InvestmentsService(createRepository({
+      find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'active' }),
+      operations: jest.fn().mockReturnValue([{ id: 'contribution', type: 'contribution', amount: 100 }])
+    }) as any)
+    expectError(() => outstanding.edit('investment-1', 'user', { status: 'completed' }), 'No se puede finalizar una inversión con capital pendiente')
+    const completed = new InvestmentsService(createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'completed' }) }) as any)
+    expectError(() => completed.edit('investment-1', 'user', { status: 'completed' }), 'Transición de estado no válida')
+  })
+
+  it('prevents new operations on completed investments', () => {
+    const repository = createRepository({ find: jest.fn().mockReturnValue({ id: 'investment-1', status: 'completed' }) })
+    const service = new InvestmentsService(repository as any)
+    expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 10, date: 1, user: 'user' }), 'No se pueden registrar operaciones en una inversión finalizada')
+  })
+
 })
