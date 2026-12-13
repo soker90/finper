@@ -16,7 +16,7 @@ export const investments = sqliteTable('investments', {
 export const investmentTransactions = sqliteTable('investment_transactions', {
   id: text('id').primaryKey(),
   investmentId: text('investment_id').notNull().references(() => investments.id, { onDelete: 'cascade' }),
-  transactionId: text('transaction_id').references(() => transactions.id, { onDelete: 'set null' }),
+  transactionId: text('transaction_id').references(() => transactions.id, { onDelete: 'restrict' }),
   type: text('type').notNull(),
   amount: real('amount').notNull(),
   date: integer('date').notNull(),
