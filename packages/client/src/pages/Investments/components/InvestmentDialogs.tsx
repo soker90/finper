@@ -1,4 +1,5 @@
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import type { RefObject } from 'react'
 import { format } from 'utils'
 
 type Op = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
@@ -10,7 +11,6 @@ type Props = {
   labels: Record<Op, string>
   saving: boolean
   error: string
-  setError: (value: string) => void
   createOpen: boolean
   setCreateOpen: (value: boolean) => void
   name: string
@@ -35,8 +35,8 @@ type Props = {
   setAmountError: (value: string) => void
   movementError: string
   setMovementError: (value: string) => void
-  amountInputRef: React.RefObject<HTMLInputElement | null>
-  movementInputRef: React.RefObject<HTMLInputElement | null>
+  amountInputRef: RefObject<HTMLInputElement | null>
+  movementInputRef: RefObject<HTMLInputElement | null>
   addOp: () => void
   editingInvestment: Investment | null
   setEditingInvestment: (value: Investment | null) => void
