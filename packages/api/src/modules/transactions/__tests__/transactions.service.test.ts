@@ -7,7 +7,7 @@ import { createSubscriptionsRepository } from '../../subscriptions/subscriptions
 import { SubscriptionsService } from '../../subscriptions/subscriptions.service'
 import { generateUsername } from '../../../../test/generate-values'
 
-const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions } = schema
+const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions, investments, investmentTransactions } = schema
 
 describe('Transactions Service', () => {
   const username = generateUsername()
@@ -24,6 +24,8 @@ describe('Transactions Service', () => {
   })
 
   afterAll(() => {
+    sqliteDb.delete(investmentTransactions).where(eq(investmentTransactions.user, username)).run()
+    sqliteDb.delete(investments).where(eq(investments.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
     sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
     sqliteDb.delete(stores).where(eq(stores.user, username)).run()
@@ -34,6 +36,8 @@ describe('Transactions Service', () => {
 
   afterEach(() => {
     sqliteDb.delete(subscriptionCandidates).where(eq(subscriptionCandidates.user, username)).run()
+    sqliteDb.delete(investmentTransactions).where(eq(investmentTransactions.user, username)).run()
+    sqliteDb.delete(investments).where(eq(investments.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
     sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
     sqliteDb.delete(accounts).where(eq(accounts.user, username)).run()
@@ -85,6 +89,40 @@ describe('Transactions Service', () => {
 
       expect(sqliteDb.select().from(subscriptionCandidates)
         .where(eq(subscriptionCandidates.id, candidateId)).get()).toBeUndefined()
+    })
+  })
+
+  describe('deleteTransaction investment integrity', () => {
+
+    it('prevents deleting a bank movement linked to an investment operation', async () => {
+      const accountId = insertAccount(0)
+      const service = new TransactionsService(repository)
+      const created = await service.addTransaction(baseParams(accountId))
+      const investmentId = generateId()
+      sqliteDb.insert(investments).values({
+        id: investmentId,
+        name: 'Depósito',
+        type: 'deposit',
+        startDate: 1000,
+        status: 'active',
+        notes: null,
+        user: username
+      }).run()
+      sqliteDb.insert(investmentTransactions).values({
+        id: generateId(),
+        investmentId,
+        transactionId: created._id,
+        type: 'contribution',
+        amount: 10,
+        date: 1000,
+        notes: null,
+        user: username
+      }).run()
+
+      expect(() => service.deleteTransaction(created._id, username)).toThrow(
+        expect.objectContaining({ payload: expect.objectContaining({ message: 'No se puede eliminar un movimiento vinculado a una operación de inversión' }) })
+      )
+      expect(sqliteDb.select().from(transactions).where(eq(transactions.id, created._id)).get()).toBeDefined()
     })
   })
 
