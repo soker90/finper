@@ -67,30 +67,32 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
           <Button size='small' startIcon={<PlusOutlined />} disabled={saving} onClick={() => onAddOperation(item)}>Registrar</Button>
         </Stack>
 
-        {item.operations.length === 0 ? (
-          <Typography variant='body2' color='text.secondary'>Todavía no hay operaciones registradas.</Typography>
-        ) : (
-          <Stack divider={<Divider flexItem />} spacing={1.25}>
-            {item.operations.map((operation) => (
-              <Stack key={operation._id} direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
-                  <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                    <Chip size='small' variant='outlined' color={operationColors[operation.type]} label={labels[operation.type]} />
-                    <Typography variant='caption' color='text.secondary'>{new Date(operation.date).toLocaleDateString()}</Typography>
+        {item.operations.length === 0
+          ? (
+            <Typography variant='body2' color='text.secondary'>Todavía no hay operaciones registradas.</Typography>
+          )
+          : (
+            <Stack divider={<Divider flexItem />} spacing={1.25}>
+              {item.operations.map((operation) => (
+                <Stack key={operation._id} direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
+                    <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                      <Chip size='small' variant='outlined' color={operationColors[operation.type]} label={labels[operation.type]} />
+                      <Typography variant='caption' color='text.secondary'>{new Date(operation.date).toLocaleDateString()}</Typography>
+                    </Stack>
+                    {operation.notes && <Typography variant='caption' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>{operation.notes}</Typography>}
                   </Stack>
-                  {operation.notes && <Typography variant='caption' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>{operation.notes}</Typography>}
-                </Stack>
-                <Stack spacing={0.25} sx={{ alignItems: 'flex-end' }}>
-                  <Typography variant='body2' sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{format.euro(operation.amount)}</Typography>
-                  <Stack direction='row' spacing={0}>
-                    <Tooltip title='Editar operación'><span><IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}><EditOutlined /></IconButton></span></Tooltip>
-                    <Tooltip title='Eliminar operación'><span><IconButton size='small' color='error' aria-label={`Eliminar ${labels[operation.type]}`} disabled={saving} onClick={() => onDeleteOperation(item, operation)}><DeleteOutlined /></IconButton></span></Tooltip>
+                  <Stack spacing={0.25} sx={{ alignItems: 'flex-end' }}>
+                    <Typography variant='body2' sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{format.euro(operation.amount)}</Typography>
+                    <Stack direction='row' spacing={0}>
+                      <Tooltip title='Editar operación'><span><IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}><EditOutlined /></IconButton></span></Tooltip>
+                      <Tooltip title='Eliminar operación'><span><IconButton size='small' color='error' aria-label={`Eliminar ${labels[operation.type]}`} disabled={saving} onClick={() => onDeleteOperation(item, operation)}><DeleteOutlined /></IconButton></span></Tooltip>
+                    </Stack>
                   </Stack>
                 </Stack>
-              </Stack>
-            ))}
-          </Stack>
-        )}
+              ))}
+            </Stack>
+          )}
       </Stack>
     </MainCard>
   )
