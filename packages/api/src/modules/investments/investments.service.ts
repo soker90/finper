@@ -124,6 +124,9 @@ export class InvestmentsService {
   }
 
   public deleteOperation (investmentId: string, operationId: string, user: string) {
+    const investment = this.repository.find(investmentId, user)
+    if (!investment) throw Boom.notFound('Inversión no encontrada').output
+    if (investment.status !== 'active') throw Boom.badData('No se pueden modificar operaciones de una inversión finalizada').output
     const current = this.repository.findOperation(operationId, investmentId, user)
     if (!current) throw Boom.notFound('Operación no encontrada').output
     if (current.type === 'contribution') {
