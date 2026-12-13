@@ -30,7 +30,7 @@ export default function Investments () {
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null)
   const [editingOperation, setEditingOperation] = useState<InvestmentOperationTarget | null>(null)
   const [deletingInvestment, setDeletingInvestment] = useState<Investment | null>(null)
-  const [deletingOperation, setDeletingOperation] = useState<{ investment: Investment, operation: Investment['operations'][number] } | null>(null)
+  const [deletingOperation, setDeletingOperation] = useState<InvestmentOperationTarget | null>(null)
   const [completingInvestment, setCompletingInvestment] = useState<Investment | null>(null)
   const [editName, setEditName] = useState('')
   const [editType, setEditType] = useState('other')
