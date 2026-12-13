@@ -202,7 +202,7 @@ export default function Investments () {
           </Grid>
           )}
       <InvestmentDialogs
-        labels={labels}
+        labels={operationLabels}
         saving={saving}
         error={error}
         createOpen={createOpen}
