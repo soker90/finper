@@ -126,7 +126,7 @@ export default function Investments () {
       </MainCard>
       {data.length > 0 && <InvestmentsSummary totals={totals} />}
       {data.length === 0
-        ? <MainCard contentSX={{ p: { xs: 2.5, sm: 4 } }}><Stack spacing={1.5} alignItems='center' textAlign='center'>
+        ? <MainCard contentSX={{ p: { xs: 2.5, sm: 4 } }}><Stack spacing={1.5} sx={{ alignItems: 'center', textAlign: 'center' }}>
             <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color: 'primary.main' }}><PlusOutlined style={{ fontSize: 22 }} /></Box>
             <Typography variant='h5'>Todavía no tienes inversiones</Typography>
             <Typography variant='body2' color='text.secondary' sx={{ maxWidth: 420 }}>Registra una inversión para llevar el seguimiento del capital aportado, las recuperaciones y los rendimientos.</Typography>

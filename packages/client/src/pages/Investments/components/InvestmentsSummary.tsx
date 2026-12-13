@@ -22,7 +22,7 @@ const InvestmentsSummary = ({ totals }: Props) => {
 
   return (
     <MainCard title='Resumen de cartera' contentSX={{ p: 2.25 }} sx={{ mb: 2 }}>
-      <Grid container spacing={2} alignItems='center'>
+      <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid size={{ xs: 12, md: 4 }}>
           <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'action.hover', height: '100%' }}>
             <Typography variant='body2' color='text.secondary'>Capital pendiente</Typography>

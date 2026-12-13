@@ -33,7 +33,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
   return (
     <MainCard contentSX={{ p: 2.25 }} sx={hoverCardSx}>
       <Stack spacing={2}>
-        <Stack direction='row' alignItems='flex-start' justifyContent='space-between' spacing={1}>
+        <Stack direction='row' spacing={1} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
           <Box sx={{ minWidth: 0 }}>
             <Typography variant='h5' sx={{ overflowWrap: 'anywhere' }}>{item.name}</Typography>
             <Chip size='small' variant='outlined' color='primary' label={typeLabels[item.type] ?? item.type} sx={{ mt: 0.75 }} />
@@ -47,7 +47,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
         <Box sx={{ p: 1.75, borderRadius: 1.5, bgcolor: 'action.hover' }}>
           <Typography variant='body2' color='text.secondary'>Capital pendiente</Typography>
           <Typography variant='h4' color='primary.main' sx={{ mt: 0.25 }}>{format.euro(item.outstanding)}</Typography>
-          <Stack direction='row' justifyContent='space-between' spacing={1} sx={{ mt: 1.5, mb: 0.75 }}>
+          <Stack direction='row' spacing={1} sx={{ justifyContent: 'space-between', mt: 1.5, mb: 0.75 }}>
             <Typography variant='caption' color='text.secondary'>Capital recuperado</Typography>
             <Typography variant='caption' color='text.secondary'>{format.euro(item.recovered)} de {format.euro(item.contributed)}</Typography>
           </Stack>
@@ -62,7 +62,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
         </Box>
 
         <Divider />
-        <Stack direction='row' alignItems='center' justifyContent='space-between'>
+        <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant='subtitle2'>Histórico de operaciones</Typography>
           <Button size='small' startIcon={<PlusOutlined />} disabled={saving} onClick={() => onAddOperation(item)}>Registrar</Button>
         </Stack>
@@ -71,16 +71,16 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
           ? <Typography variant='body2' color='text.secondary'>Todavía no hay operaciones registradas.</Typography>
           : <Stack divider={<Divider flexItem />} spacing={1.25}>
               {item.operations.map((operation) => (
-                <Stack key={operation._id} direction='row' alignItems='center' justifyContent='space-between' spacing={1}>
+                <Stack key={operation._id} direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
                   <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
-                    <Stack direction='row' alignItems='center' spacing={0.75} flexWrap='wrap'>
+                    <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                       <Chip size='small' variant='outlined' color={operationColors[operation.type]} label={labels[operation.type]} />
                       <Typography variant='caption' color='text.secondary'>{new Date(operation.date).toLocaleDateString()}</Typography>
                     </Stack>
                     {operation.notes && <Typography variant='caption' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>{operation.notes}</Typography>}
                   </Stack>
-                  <Stack alignItems='flex-end' spacing={0.25}>
-                    <Typography variant='body2' fontWeight={600} whiteSpace='nowrap'>{format.euro(operation.amount)}</Typography>
+                  <Stack spacing={0.25} sx={{ alignItems: 'flex-end' }}>
+                    <Typography variant='body2' sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{format.euro(operation.amount)}</Typography>
                     <Stack direction='row' spacing={0}>
                       <Tooltip title='Editar operación'><span><IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}><EditOutlined /></IconButton></span></Tooltip>
                       <Tooltip title='Eliminar operación'><span><IconButton size='small' color='error' aria-label={`Eliminar ${labels[operation.type]}`} disabled={saving} onClick={() => onDeleteOperation(item, operation)}><DeleteOutlined /></IconButton></span></Tooltip>
