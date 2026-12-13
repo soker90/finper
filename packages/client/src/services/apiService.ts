@@ -357,6 +357,7 @@ export const addInvestment = (params: { name: string, type: string, startDate: n
 export const addInvestmentOperation = (id: string, params: { type: string, amount: number, date: number, transactionId?: string }) => axios.post(`${INVESTMENTS}/${id}/operations`, params).then((response: any) => ({ data: response.data })).catch((error: any) => ({ error: extractError(error) }))
 
 export const saveInvestmentSettings = (categoryId: string): Promise<{ error?: string }> => axios.put(`${INVESTMENTS}/settings`, { categoryId }).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
+export const clearInvestmentSettings = (): Promise<{ error?: string }> => axios.delete(`${INVESTMENTS}/settings`).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
 
 export const editInvestmentApi = (id: string, params: { name?: string, type?: string, startDate?: number, notes?: string | null, status?: 'completed' }): Promise<{ data?: any, error?: string }> => axios.patch(`${INVESTMENTS}/${id}`, params).then((response: any) => ({ data: response.data })).catch((error: any) => ({ error: extractError(error) }))
 export const deleteInvestmentApi = (id: string): Promise<{ error?: string }> => axios.delete(`${INVESTMENTS}/${id}`).then(() => ({})).catch((error: any) => ({ error: extractError(error) }))
