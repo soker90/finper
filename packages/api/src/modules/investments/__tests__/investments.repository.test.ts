@@ -15,9 +15,9 @@ describe('InvestmentsRepository', () => {
   let categoryId: string
   let incomeCategoryId: string
 
-  const addTransaction = (type: string, categoryIdValue: string, amount = 100) => {
+  const addTransaction = (type: string, categoryIdValue: string, amount = 100, date = 1000) => {
     const id = generateId()
-    db.insert(transactions).values({ id, date: 1000, categoryId: categoryIdValue, amount, type, accountId, note: null, storeId: null, subscriptionId: null, tags: [], user }).run()
+    db.insert(transactions).values({ id, date, categoryId: categoryIdValue, amount, type, accountId, note: null, storeId: null, subscriptionId: null, tags: [], user }).run()
     return id
   }
 
@@ -99,11 +99,12 @@ describe('InvestmentsRepository', () => {
     const linked = addTransaction('not_computable', categoryId, 200)
     const income = addTransaction('income', incomeCategoryId)
     const exhausted = addTransaction('not_computable', categoryId)
+    const linkedElsewhere = addTransaction('not_computable', categoryId)
     const otherInvestment = repository.create({ name: 'Otro', type: 'deposit', startDate: 1, user })
     db.insert(transactionSplits).values({ id: generateId(), transactionId: split, categoryId, amount: 100, user }).run()
     repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: linked, user })
     repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
-    repository.addOperation({ investmentId: otherInvestment.id, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
+    repository.addOperation({ investmentId: otherInvestment.id, type: 'contribution', amount: 40, date: 1000, transactionId: linkedElsewhere, user })
     repository.setSettings(categoryId, user)
 
     const contributions = repository.matchingTransactions(investmentId, 'contribution', user)
@@ -112,11 +113,13 @@ describe('InvestmentsRepository', () => {
     expect(contributions.map(row => row.id)).not.toContain(split)
     expect(contributions.find(row => row.id === linked)?.amount).toBe(100)
     expect(contributions.map(row => row.id)).not.toContain(exhausted)
+    expect(contributions.map(row => row.id)).not.toContain(linkedElsewhere)
 
     const returns = repository.matchingTransactions(investmentId, 'return_collected', user)
     expect(returns.map(row => row.id)).toContain(income)
     expect(returns.find(row => row.id === linked)?.amount).toBe(100)
     expect(returns.map(row => row.id)).not.toContain(exhausted)
+    expect(returns.map(row => row.id)).not.toContain(linkedElsewhere)
     expect(returns.map(row => row.id)).toContain(candidate)
   })
 
@@ -124,4 +127,17 @@ describe('InvestmentsRepository', () => {
     addTransaction('not_computable', categoryId)
     expect(repository.matchingTransactions(investmentId, 'contribution', user)).toEqual([])
   })
+
+  it('returns eligible movements beyond the former 50-item limit', () => {
+    let oldestId = ''
+    for (let index = 0; index < 51; index++) {
+      const id = addTransaction('income', incomeCategoryId, 100, index)
+      if (index === 0) oldestId = id
+    }
+
+    const candidates = repository.matchingTransactions(investmentId, 'return_collected', user)
+    expect(candidates).toHaveLength(51)
+    expect(candidates.map(row => row.id)).toContain(oldestId)
+  })
+
 })
