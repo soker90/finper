@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.7] - 2026-12-13
+
+### Changed
+
+- **api/db**: Remove the pension-transfer rate limiter and its dedicated SQLite storage. Transfers remain authenticated and validated without an arbitrary per-minute request quota.
+
+---
+
 ## [2.6.6] - 2026-12-10
 
 ### Fixed
