@@ -7,5 +7,8 @@ export const toDateInputValue = (timestamp: number): string => {
   return `${year}-${month}-${day}`
 }
 
-export const toOptionalTimestamp = (date: string, currentTimestamp: number): number | undefined =>
-  date === toDateInputValue(currentTimestamp) ? undefined : new Date(date).getTime()
+export const toOptionalTimestamp = (date: string, currentTimestamp: number): number | undefined => {
+  if (date === toDateInputValue(currentTimestamp)) return undefined
+
+  return new Date(`${date}T00:00:00`).getTime()
+}

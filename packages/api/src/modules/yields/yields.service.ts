@@ -78,6 +78,9 @@ export class YieldsService {
     if (this.repository.hasSplits(transactionIds, user)) {
       throw Boom.badData(ERROR_MESSAGE.TRANSACTION.SPLIT_YIELD).output
     }
+    if (this.repository.hasInvestmentOperations(transactionIds, user)) {
+      throw Boom.badData('Desvincula los movimientos de las inversiones antes de asociarlos a un rendimiento').output
+    }
     let targetSettlementId = settlementId
     if (!targetSettlementId) {
       // Create a new settlement

@@ -1,4 +1,4 @@
-import type { InvestmentOperationType } from './types'
+import type { InvestmentOperationType, InvestmentType } from 'types'
 
 export const operationLabels: Record<InvestmentOperationType, string> = {
   contribution: 'Aportación',
@@ -7,7 +7,7 @@ export const operationLabels: Record<InvestmentOperationType, string> = {
   return_collected: 'Rendimiento cobrado'
 }
 
-export const investmentTypeLabels: Record<string, string> = {
+export const investmentTypeLabels: Record<InvestmentType, string> = {
   private_loan: 'Préstamo privado',
   deposit: 'Depósito',
   treasury_bill: 'Letra del Tesoro',

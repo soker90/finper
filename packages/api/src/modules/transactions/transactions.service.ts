@@ -94,6 +94,15 @@ export class TransactionsService {
     /* v8 ignore next — validateTransactionExist runs before via route */
     if (!oldTransaction) throw Boom.notFound(ERROR_MESSAGE.TRANSACTION.NOT_FOUND).output
 
+    const linkedInvestmentOperation = sqliteDb.select({ id: investmentTransactions.id })
+      .from(investmentTransactions)
+      .where(and(eq(investmentTransactions.transactionId, id), eq(investmentTransactions.user, value.user)))
+      .get()
+    const investmentSensitiveFields = ['amount', 'category', 'date', 'splits', 'type']
+    if (linkedInvestmentOperation && investmentSensitiveFields.some((field) => value[field] !== undefined)) {
+      throw Boom.conflict('Desvincula el movimiento de la inversión antes de modificar su importe, categoría, fecha o tipo').output
+    }
+
     const existingSplits = loadSplitsByTransactionIds(sqliteDb, [id], value.user).get(id) ?? []
     const normalizedValue = {
       ...value,

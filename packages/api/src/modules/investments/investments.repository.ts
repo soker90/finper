@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, notInArray } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNull, notInArray, or } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 
 const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits } = schema
@@ -23,10 +23,6 @@ const groupOperationsByTransaction = (operations: InvestmentOperation[]) => {
 
   return grouped
 }
-
-const isReturnTransaction = (transaction: Transaction, settings?: InvestmentSettings) =>
-  transaction.type === 'income' ||
-  (transaction.type === 'not_computable' && transaction.categoryId === settings?.categoryId)
 
 const getRemainingAmount = (transaction: Transaction, operations: InvestmentOperation[]) => {
   const allocatedCents = operations.reduce(
@@ -54,27 +50,35 @@ const getMatchingTransactions = (db: DB, investmentId: string, type: string, use
     .where(and(
       eq(transactions.user, user),
       type === 'return_collected'
-        ? undefined
+        ? settings
+          ? or(
+            eq(transactions.type, 'income'),
+            and(eq(transactions.type, 'not_computable'), eq(transactions.categoryId, settings.categoryId))
+          )
+          : eq(transactions.type, 'income')
         : settings && eq(transactions.categoryId, settings.categoryId),
       type === 'return_collected' || !settings
         ? undefined
         : eq(transactions.type, 'not_computable'),
+      gt(transactions.amount, 0),
       isNull(transactions.yieldId),
       notInArray(transactions.id, splitTransactions)
     ))
     .orderBy(desc(transactions.date))
     .all()
 
+  if (candidates.length === 0) return []
+
   const operations = db.select()
     .from(investmentTransactions)
-    .where(eq(investmentTransactions.user, user))
+    .where(and(
+      eq(investmentTransactions.user, user),
+      inArray(investmentTransactions.transactionId, candidates.map(({ id }) => id))
+    ))
     .all()
   const operationsByTransaction = groupOperationsByTransaction(operations)
 
   return candidates.flatMap((transaction) => {
-    if (transaction.amount <= 0) return []
-    if (type === 'return_collected' && !isReturnTransaction(transaction, settings)) return []
-
     const linkedOperations = operationsByTransaction.get(transaction.id) ?? []
     if (linkedOperations.some((operation) => operation.investmentId !== investmentId)) return []
 
@@ -100,6 +104,12 @@ export const createInvestmentsRepository = (db: DB) => ({
         eq(investmentTransactions.investmentId, investmentId),
         eq(investmentTransactions.user, user)
       ))
+      .orderBy(desc(investmentTransactions.date))
+      .all(),
+
+  operationsForUser: (user: string): InvestmentOperation[] =>
+    db.select().from(investmentTransactions)
+      .where(eq(investmentTransactions.user, user))
       .orderBy(desc(investmentTransactions.date))
       .all(),
 

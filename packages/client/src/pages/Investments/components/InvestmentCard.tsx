@@ -4,7 +4,7 @@ import { MainCard } from 'components'
 import { format } from 'utils'
 import { hoverCardSx } from '../../Dashboard/components/shared'
 
-import type { Investment, InvestmentOperation, InvestmentOperationType } from '../types'
+import type { Investment, InvestmentOperation, InvestmentOperationType } from 'types'
 
 type Props = {
   item: Investment

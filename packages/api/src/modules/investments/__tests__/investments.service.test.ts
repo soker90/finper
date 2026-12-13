@@ -12,6 +12,12 @@ const createRepository = (overrides = {}) => ({
     { id: 'op-generated', type: 'return_generated', amount: 80, transactionId: null },
     { id: 'op-collected', type: 'return_collected', amount: 50, transactionId: 'tx-income' }
   ]),
+  operationsForUser: jest.fn().mockReturnValue([
+    { id: 'op-contribution', investmentId: 'investment-1', type: 'contribution', amount: 1000, transactionId: 'tx-contribution' },
+    { id: 'op-recovery', investmentId: 'investment-1', type: 'capital_recovery', amount: 250, transactionId: 'tx-recovery' },
+    { id: 'op-generated', investmentId: 'investment-1', type: 'return_generated', amount: 80, transactionId: null },
+    { id: 'op-collected', investmentId: 'investment-1', type: 'return_collected', amount: 50, transactionId: 'tx-income' }
+  ]),
   create: jest.fn().mockReturnValue(investment),
   updateInvestment: jest.fn().mockReturnValue(investment),
   deleteInvestment: jest.fn(),

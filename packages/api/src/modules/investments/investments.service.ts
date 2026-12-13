@@ -2,25 +2,70 @@ import Boom from '@hapi/boom'
 import { serializeInvestment, serializeInvestmentOperation, serializeMatchingTransaction } from './investments.serializer'
 
 type Repository = ReturnType<typeof import('./investments.repository').createInvestmentsRepository>
+type Investment = NonNullable<ReturnType<Repository['find']>>
+type InvestmentOperation = ReturnType<Repository['operations']>[number]
 const operationTypes = ['contribution', 'capital_recovery', 'return_generated', 'return_collected']
 const investmentTypes = ['private_loan', 'deposit', 'treasury_bill', 'fund', 'other']
 const toCents = (amount: number) => Math.round(amount * 100)
 const fromCents = (cents: number) => cents / 100
 const isValidDate = (date: number) => Number.isFinite(date) && Math.abs(date) <= 8.64e15
 
+const serializeInvestmentDetail = (investment: Investment, operations: InvestmentOperation[]) => {
+  const totals = operations.reduce((summary, operation) => {
+    const amountCents = toCents(operation.amount)
+
+    switch (operation.type) {
+      case 'contribution':
+        summary.contributed += amountCents
+        break
+      case 'capital_recovery':
+        summary.recovered += amountCents
+        break
+      case 'return_generated':
+        summary.returnGenerated += amountCents
+        break
+      case 'return_collected':
+        summary.returnCollected += amountCents
+        break
+    }
+
+    return summary
+  }, { contributed: 0, recovered: 0, returnGenerated: 0, returnCollected: 0 })
+
+  return {
+    ...serializeInvestment(investment),
+    operations: operations.map(serializeInvestmentOperation),
+    contributed: fromCents(totals.contributed),
+    recovered: fromCents(totals.recovered),
+    outstanding: fromCents(totals.contributed - totals.recovered),
+    returnGenerated: fromCents(totals.returnGenerated),
+    returnCollected: fromCents(totals.returnCollected)
+  }
+}
+
 export class InvestmentsService {
   constructor (private repository: Repository) {}
 
-  public list (user: string) { return this.repository.list(user).map((investment) => this.detail(investment.id, user)) }
+  public list (user: string) {
+    const investments = this.repository.list(user)
+    if (investments.length === 0) return []
+
+    const operationsByInvestment = new Map<string, InvestmentOperation[]>()
+    for (const operation of this.repository.operationsForUser(user)) {
+      const investmentOperations = operationsByInvestment.get(operation.investmentId) ?? []
+      investmentOperations.push(operation)
+      operationsByInvestment.set(operation.investmentId, investmentOperations)
+    }
+
+    return investments.map((investment) =>
+      serializeInvestmentDetail(investment, operationsByInvestment.get(investment.id) ?? [])
+    )
+  }
 
   public detail (id: string, user: string) {
     const investment = this.repository.find(id, user)
     if (!investment) return null
-    const operations = this.repository.operations(id, user)
-    const totalCents = (type: string) => operations.filter((operation) => operation.type === type).reduce((sum, operation) => sum + toCents(operation.amount), 0)
-    const contributedCents = totalCents('contribution')
-    const recoveredCents = totalCents('capital_recovery')
-    return { ...serializeInvestment(investment), operations: operations.map(serializeInvestmentOperation), contributed: fromCents(contributedCents), recovered: fromCents(recoveredCents), outstanding: fromCents(contributedCents - recoveredCents), returnGenerated: fromCents(totalCents('return_generated')), returnCollected: fromCents(totalCents('return_collected')) }
+    return serializeInvestmentDetail(investment, this.repository.operations(id, user))
   }
 
   public create (data: { name: string, type: string, startDate: number, notes?: string | null, user: string }) {
