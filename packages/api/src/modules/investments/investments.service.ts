@@ -28,7 +28,7 @@ export class InvestmentsService {
     return serializeInvestment(this.repository.create(data))
   }
 
-  public edit (id: string, user: string, data: { name?: string, type?: string, startDate?: number, notes?: string | null }) {
+  public edit (id: string, user: string, data: { name?: string, type?: string, startDate?: number, notes?: string | null, status?: 'completed' }) {
     if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
     if (data.name !== undefined && !data.name.trim()) throw Boom.badRequest('Nombre no válido').output
     if (data.type !== undefined && !investmentTypes.includes(data.type)) throw Boom.badRequest('Tipo de inversión no válido').output
