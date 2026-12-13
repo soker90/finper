@@ -29,12 +29,12 @@ export class InvestmentsService {
   }
 
   public edit (id: string, user: string, data: { name?: string, type?: string, startDate?: number, notes?: string | null, status?: 'completed' }) {
-    if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
+    const current = this.repository.find(id, user)
+    if (!current) throw Boom.notFound('Inversión no encontrada').output
     if (data.name !== undefined && !data.name.trim()) throw Boom.badRequest('Nombre no válido').output
     if (data.type !== undefined && !investmentTypes.includes(data.type)) throw Boom.badRequest('Tipo de inversión no válido').output
     if (data.startDate !== undefined && !isValidDate(data.startDate)) throw Boom.badRequest('Fecha no válida').output
     if (data.status !== undefined) {
-      const current = this.repository.find(id, user)
       if (data.status !== 'completed' || current.status !== 'active') throw Boom.badRequest('Transición de estado no válida').output
       const detail = this.detail(id, user)
       if (detail && toCents(detail.outstanding) !== 0) throw Boom.badData('No se puede finalizar una inversión con capital pendiente').output
