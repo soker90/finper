@@ -139,5 +139,4 @@ describe('InvestmentsRepository', () => {
     expect(candidates).toHaveLength(51)
     expect(candidates.map(row => row.id)).toContain(oldestId)
   })
-
 })
