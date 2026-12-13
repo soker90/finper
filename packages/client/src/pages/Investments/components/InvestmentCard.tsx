@@ -6,7 +6,7 @@ import { hoverCardSx } from '../../Dashboard/components/shared'
 
 type OperationType = 'contribution' | 'capital_recovery' | 'return_generated' | 'return_collected'
 type Operation = { _id: string, type: OperationType, amount: number, date: number, notes: string | null, transaction: string | null }
-type Investment = { _id: string, name: string, type: string, contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Operation[] }
+type Investment = { _id: string, name: string, type: string, status: 'active' | 'completed', contributed: number, recovered: number, outstanding: number, returnGenerated: number, returnCollected: number, operations: Operation[] }
 
 type Props = {
   item: Investment
@@ -18,6 +18,7 @@ type Props = {
   onEditOperation: (item: Investment, operation: Operation) => void
   onDeleteOperation: (item: Investment, operation: Operation) => void
   onAddOperation: (item: Investment) => void
+  onComplete: (item: Investment) => void
 }
 
 const operationColors: Record<OperationType, 'primary' | 'success' | 'info' | 'warning'> = {
@@ -27,7 +28,7 @@ const operationColors: Record<OperationType, 'primary' | 'success' | 'info' | 'w
   return_collected: 'warning'
 }
 
-const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, onEditOperation, onDeleteOperation, onAddOperation }: Props) => {
+const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, onEditOperation, onDeleteOperation, onAddOperation, onComplete }: Props) => {
   const recoveryProgress = item.contributed > 0 ? Math.min((item.recovered / item.contributed) * 100, 100) : 0
 
   return (
@@ -36,7 +37,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
         <Stack direction='row' spacing={1} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
           <Box sx={{ minWidth: 0 }}>
             <Typography variant='h5' sx={{ overflowWrap: 'anywhere' }}>{item.name}</Typography>
-            <Chip size='small' variant='outlined' color='primary' label={typeLabels[item.type] ?? item.type} sx={{ mt: 0.75 }} />
+            <Stack direction='row' spacing={0.75} sx={{ mt: 0.75, flexWrap: 'wrap' }}><Chip size='small' variant='outlined' color='primary' label={typeLabels[item.type] ?? item.type} /><Chip size='small' color={item.status === 'completed' ? 'default' : 'success'} label={item.status === 'completed' ? 'Finalizada' : 'Activa'} /></Stack>
           </Box>
           <Stack direction='row' spacing={0.25}>
             <Tooltip title='Editar inversión'><span><IconButton size='small' aria-label={`Editar inversión ${item.name}`} disabled={saving} onClick={() => onEdit(item)}><EditOutlined /></IconButton></span></Tooltip>
@@ -64,7 +65,7 @@ const InvestmentCard = ({ item, labels, typeLabels, saving, onEdit, onDelete, on
         <Divider />
         <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography variant='subtitle2'>Histórico de operaciones</Typography>
-          <Button size='small' startIcon={<PlusOutlined />} disabled={saving} onClick={() => onAddOperation(item)}>Registrar</Button>
+          {item.status === 'active' && item.outstanding === 0 && <Button size='small' disabled={saving} onClick={() => onComplete(item)}>Finalizar</Button>}{item.status === 'active' && <Button size='small' startIcon={<PlusOutlined />} disabled={saving} onClick={() => onAddOperation(item)}>Registrar</Button>}
         </Stack>
 
         {item.operations.length === 0
