@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **client**: Move the Investments movement-category setting from the page into a configuration dialog, accessible from the page header and directly from the missing-category prompt when registering an operation.
+- **client**: Move the Investments movement-category setting from the page into a configuration dialog, accessible from the page header and directly from the missing-category prompt when registering an operation. ([#979](https://github.com/soker90/finper/pull/979))
 
 ## [2.7.1] - 2026-12-15
 
