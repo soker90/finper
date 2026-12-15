@@ -249,6 +249,7 @@ const InvestmentOperationDialog = ({
           matchingLoading={matchingLoading}
           settingsLoading={settingsLoading}
           hasMovementCategory={hasMovementCategory}
+          onOpenSettings={onOpenSettings}
           operationType={op}
           matchingTransactions={matchingTransactions}
           retryMatching={retryMatching}
