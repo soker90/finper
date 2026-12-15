@@ -1,4 +1,5 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Button, Grid, MenuItem, TextField, Typography } from '@mui/material'
+import { ModalGrid } from 'components'
 import type { RefObject } from 'react'
 import { format } from 'utils'
 import type { Investment, InvestmentOperationType, MatchingTransaction } from 'types'
@@ -17,6 +18,8 @@ type OperationTypeProps = {
 
 const OperationTypeField = ({ labels, op, setOp, setTransactionId, setAmount, setAmountError, setMovementError }: OperationTypeProps) => (
   <TextField
+    fullWidth
+    size='small'
     select
     label='Operación'
     value={op}
@@ -123,6 +126,8 @@ const MatchingTransactionField = ({
   return (
     <TextField
       inputRef={movementInputRef}
+      fullWidth
+      size='small'
       select
       required
       label='Movimiento bancario'
@@ -166,6 +171,8 @@ const OperationAmountField = ({
   return (
     <TextField
       inputRef={amountInputRef}
+      fullWidth
+      size='small'
       label={isGeneratedReturn ? 'Importe' : 'Importe a asignar'}
       type='number'
       value={amount}
@@ -236,13 +243,27 @@ const InvestmentOperationDialog = ({
   onAdd,
   amountInputRef,
   movementInputRef
-}: Props) => (
-  <Dialog fullWidth maxWidth='sm' open={Boolean(target)} onClose={() => { if (!saving) onClose() }}>
-    <DialogTitle>Registrar operación</DialogTitle>
-    <DialogContent>
-      <Stack spacing={2} sx={{ pt: 1 }}>
-        <Typography>{target?.name}</Typography>
+}: Props) => {
+  const handleClose = () => { if (!saving) onClose() }
+
+  return (
+    <ModalGrid
+      show={Boolean(target)}
+      onClose={handleClose}
+      title='Registrar operación'
+      action={onAdd}
+      actions={[
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
+        { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !Number(amount) || Number(amount) <= 0 || (op !== 'return_generated' && !transactionId) || saving }
+      ]}
+    >
+      <Grid size={12}>
+        <Typography variant='subtitle1'>{target?.name}</Typography>
+      </Grid>
+      <Grid size={12}>
         <OperationTypeField labels={labels} op={op} setOp={setOp} setTransactionId={setTransactionId} setAmount={setAmount} setAmountError={setAmountError} setMovementError={setMovementError} />
+      </Grid>
+      <Grid size={12}>
         <MatchingTransactionsFeedback
           matchingKey={matchingKey}
           matchingError={matchingError}
@@ -254,6 +275,8 @@ const InvestmentOperationDialog = ({
           matchingTransactions={matchingTransactions}
           retryMatching={retryMatching}
         />
+      </Grid>
+      <Grid size={12}>
         <MatchingTransactionField
           matchingKey={matchingKey}
           matchingLoading={matchingLoading}
@@ -266,6 +289,8 @@ const InvestmentOperationDialog = ({
           setAmount={setAmount}
           movementInputRef={movementInputRef}
         />
+      </Grid>
+      <Grid size={12}>
         <OperationAmountField
           amount={amount}
           setAmount={setAmount}
@@ -275,14 +300,10 @@ const InvestmentOperationDialog = ({
           amountInputRef={amountInputRef}
           operationType={op}
         />
-        {error && <Alert severity='error'>{error}</Alert>}
-      </Stack>
-    </DialogContent>
-    <DialogActions>
-      <Button disabled={saving} onClick={onClose}>Cancelar</Button>
-      <Button disabled={!Number(amount) || Number(amount) <= 0 || (op !== 'return_generated' && !transactionId) || saving} onClick={onAdd}>Guardar</Button>
-    </DialogActions>
-  </Dialog>
-)
+      </Grid>
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
+  )
+}
 
 export default InvestmentOperationDialog
