@@ -15,7 +15,6 @@ interface Props {
 }
 
 const LoanDetailHeader = ({ loan, linkedAccount, onBack, onAmortize, onAddEvent, onEdit, onDelete }: Props) => {
-
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
