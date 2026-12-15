@@ -4,6 +4,8 @@
 
 ### Added
 
+- **client**: Add the Trade Republic bank icon to account and card bank displays, and make it available in the bank icon selector. ([#978](https://github.com/soker90/finper/pull/978))
+
 - **api/client/db**: Add the Investments module to track private loans, deposits, Treasury bills and other assets. Capital contributions and recoveries link to movements in the configured non-computable category; a movement can be allocated across multiple operations of the same investment up to its full amount, but cannot be shared across investments. Collected returns can link to income movements or movements in that configured category, while generated returns can be recorded without a movement.
 
 ### Fixed
