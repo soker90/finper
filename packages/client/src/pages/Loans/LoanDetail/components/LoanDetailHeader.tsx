@@ -53,14 +53,14 @@ const LoanDetailHeader = ({ loan, onBack, onAmortize, onAddEvent, onEdit, onDele
       </Stack>
 
       <Stack
-        direction='row'
+        direction={{ xs: 'column', sm: 'row' }}
         spacing={1}
         useFlexGap
         sx={{
           flexWrap: 'wrap',
           width: { xs: '100%', sm: 'auto' },
           '& > button': {
-            flex: { xs: '1 1 calc(50% - 8px)', sm: '0 0 auto' },
+            width: { xs: '100%', sm: 'auto' },
             whiteSpace: 'nowrap'
           }
         }}
