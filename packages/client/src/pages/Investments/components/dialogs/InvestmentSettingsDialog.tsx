@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import useSWR from 'swr'
+import useSWR, { useSWRConfig } from 'swr'
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { INVESTMENTS } from 'constants/api-paths'
 import { useCategories } from 'hooks/useCategories'
@@ -13,6 +13,7 @@ type Props = {
 
 const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
   const { categories } = useCategories()
+  const { mutate: mutateCache } = useSWRConfig()
   const { data: settings, mutate } = useSWR<InvestmentSettings | null>(`${INVESTMENTS}/settings`)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
@@ -34,7 +35,14 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
         return
       }
 
-      await mutate()
+      await Promise.all([
+        mutate(),
+        mutateCache(
+          (key) => typeof key === 'string' && key.startsWith(`${INVESTMENTS}/`) && key.includes('/matching-transactions'),
+          undefined,
+          { revalidate: true }
+        )
+      ])
     } catch {
       setError(failureMessage)
     } finally {
