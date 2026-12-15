@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
 
+import { useAccounts } from 'hooks'
 import { AmortizationRow } from 'types'
 
 import {
@@ -32,6 +33,8 @@ const LoanDetail = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { loan, isLoading } = useLoan(id ?? '')
+  const { accounts } = useAccounts()
+  const linkedAccount = accounts.find(account => account._id === loan?.account)
 
   const [activeModal, setActiveModal] = useState<ModalState | null>(null)
   const closeModal = () => setActiveModal(null)
@@ -65,6 +68,7 @@ const LoanDetail = () => {
     <Stack spacing={3}>
       <LoanDetailHeader
         loan={loan}
+        linkedAccount={linkedAccount}
         onBack={() => navigate('/prestamos')}
         onAmortize={() => setActiveModal({ type: 'amortize' })}
         onAddEvent={() => setActiveModal({ type: 'event' })}
