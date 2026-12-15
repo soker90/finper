@@ -113,7 +113,7 @@ export const CreateInvestmentDialog = ({
     ]}
   >
     <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
-    {error && <Grid size={12}><TextField fullWidth size='small' error value={error} multiline /></Grid>}
+    {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
   </ModalGrid>
   )
 }
