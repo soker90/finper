@@ -101,7 +101,7 @@ const LoanSimulator = ({ loanId, pendingAmount }: Props) => {
               )}
             </Stack>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems='stretch'>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: 'stretch' }}>
               <SimulationOptionCard
                 title='Reducir tiempo'
                 chipLabel='Misma cuota'
