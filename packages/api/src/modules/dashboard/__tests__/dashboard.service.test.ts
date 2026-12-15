@@ -83,6 +83,6 @@ describe('Dashboard Service (Part B - getStats)', () => {
     expect(result.healthScore).toHaveProperty('total')
     expect(Array.isArray(result.insights)).toBe(true)
     expect(Array.isArray(result.topExpenseCategories)).toBe(true)
-    expect(result.pension).toBeNull()
+    expect(result.pension?.total).toBe(50)
   })
 })
