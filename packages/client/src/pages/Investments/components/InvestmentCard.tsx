@@ -43,20 +43,26 @@ const InvestmentCard = ({
 
   return (
     <MainCard contentSX={{ p: 2.25 }} sx={{ height: '100%' }}>
-      <Stack spacing={2.25}>
-        <Stack direction='row' spacing={1} sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+      <Stack spacing={1}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant='h5' sx={{ overflowWrap: 'anywhere' }}>{item.name}</Typography>
-            <Stack direction='row' spacing={0.75} sx={{ mt: 0.75, flexWrap: 'wrap' }}>
-              <Chip size='small' variant='outlined' color='primary' label={typeLabels[item.type] ?? item.type} />
+            <Typography variant='h6' color='textSecondary' sx={{ overflowWrap: 'anywhere' }}>
+              {item.name}
+            </Typography>
+            <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 0.5 }}>
+              <Typography variant='caption' color='textSecondary'>
+                {typeLabels[item.type] ?? item.type}
+              </Typography>
+              <Typography variant='caption' color='text.disabled'>·</Typography>
               <Chip
                 size='small'
+                variant='outlined'
                 color={item.status === 'completed' ? 'default' : 'success'}
                 label={item.status === 'completed' ? 'Finalizada' : 'Activa'}
               />
             </Stack>
           </Box>
-          <Stack direction='row' spacing={0.25}>
+          <Stack direction='row' spacing={0}>
             <Tooltip title='Editar inversión'>
               <span>
                 <IconButton size='small' aria-label={`Editar inversión ${item.name}`} disabled={saving} onClick={() => onEdit(item)}>
@@ -72,37 +78,44 @@ const InvestmentCard = ({
               </span>
             </Tooltip>
           </Stack>
-        </Stack>
-
-        <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'action.hover' }}>
-          <Typography variant='body2' color='text.secondary'>Capital pendiente</Typography>
-          <Typography variant='h4' color='primary.main' sx={{ mt: 0.25, overflowWrap: 'anywhere' }}>
-            {format.euro(item.outstanding)}
-          </Typography>
-          <Stack direction='row' spacing={1} sx={{ justifyContent: 'space-between', mt: 1.5, mb: 0.75 }}>
-            <Typography variant='caption' color='text.secondary'>Capital recuperado</Typography>
-            <Typography variant='caption' color='text.secondary' sx={{ textAlign: 'right' }}>
-              {format.euro(item.recovered)} de {format.euro(item.contributed)}
-            </Typography>
-          </Stack>
-          <LinearProgress variant='determinate' value={recoveryProgress} sx={{ height: 6, borderRadius: 3 }} />
         </Box>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 1.5 }}>
-          <Metric label='Capital aportado' value={format.euro(item.contributed)} />
-          <Metric label='Capital recuperado' value={format.euro(item.recovered)} />
+        <Typography variant='h4' color='inherit' sx={{ overflowWrap: 'anywhere' }}>
+          {format.euro(item.outstanding)}
+          <Typography component='span' variant='body2' color='textSecondary' sx={{ ml: 1 }}>
+            pendiente
+          </Typography>
+        </Typography>
+
+        <LinearProgress
+          variant='determinate'
+          value={recoveryProgress}
+          sx={{ height: 6, borderRadius: 3 }}
+          color='primary'
+        />
+
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+          <Typography variant='caption' color='textSecondary'>
+            Aportado: {format.euro(item.contributed)}
+          </Typography>
+          <Typography variant='caption' color='textSecondary' sx={{ textAlign: 'right' }}>
+            Recuperado: {format.euro(item.recovered)} ({format.number(recoveryProgress)}%)
+          </Typography>
+        </Box>
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 2, rowGap: 1 }}>
           <Metric label='Rendimiento generado' value={format.euro(item.returnGenerated)} />
           <Metric label='Rendimiento cobrado' value={format.euro(item.returnCollected)} />
         </Box>
 
-        <Divider />
+        <Divider sx={{ my: 0.5 }} />
 
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1}
           sx={{ alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between' }}
         >
-          <Typography variant='subtitle1'>Histórico de operaciones</Typography>
+          <Typography variant='subtitle2' color='textSecondary'>Histórico de operaciones</Typography>
           <Stack direction='row' spacing={1} sx={{ justifyContent: 'flex-end' }}>
             {item.status === 'active' && item.outstanding === 0 && (
               <Button size='small' disabled={saving} onClick={() => onComplete(item)}>Finalizar</Button>
@@ -117,42 +130,35 @@ const InvestmentCard = ({
 
         {item.operations.length === 0
           ? (
-            <Typography variant='body2' color='text.secondary'>Todavía no hay operaciones registradas.</Typography>
+            <Typography variant='body2' color='textSecondary'>Todavía no hay operaciones registradas.</Typography>
             )
           : (
-            <Stack spacing={1}>
-              {item.operations.map((operation) => (
-                <Box
-                  key={operation._id}
-                  sx={{
-                    p: 1.25,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 1.5
-                  }}
-                >
+            <Stack spacing={0}>
+              {item.operations.map((operation, index) => (
+                <Box key={operation._id}>
+                  {index > 0 && <Divider />}
                   <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
+                    direction='row'
                     spacing={1}
-                    sx={{ alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between' }}
+                    sx={{ alignItems: 'center', justifyContent: 'space-between', py: 1 }}
                   >
-                    <Stack spacing={0.5} sx={{ minWidth: 0, flex: 1 }}>
+                    <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
                       <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                         <Chip size='small' variant='outlined' color={operationColors[operation.type]} label={labels[operation.type]} />
-                        <Typography variant='caption' color='text.secondary'>
+                        <Typography variant='caption' color='textSecondary'>
                           {new Date(operation.date).toLocaleDateString()}
                         </Typography>
                       </Stack>
                       {operation.notes && (
-                        <Typography variant='caption' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>
+                        <Typography variant='caption' color='textSecondary' sx={{ overflowWrap: 'anywhere' }}>
                           {operation.notes}
                         </Typography>
                       )}
                     </Stack>
-                    <Stack direction='row' spacing={0.5} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Stack direction='row' spacing={0.5} sx={{ alignItems: 'center', flexShrink: 0 }}>
                       <Typography variant='subtitle2' sx={{ whiteSpace: 'nowrap' }}>{format.euro(operation.amount)}</Typography>
                       {item.status === 'active' && (
-                        <Stack direction='row' spacing={0}>
+                        <>
                           <Tooltip title='Editar operación'>
                             <span>
                               <IconButton size='small' aria-label={`Editar ${labels[operation.type]}`} disabled={saving} onClick={() => onEditOperation(item, operation)}>
@@ -167,7 +173,7 @@ const InvestmentCard = ({
                               </IconButton>
                             </span>
                           </Tooltip>
-                        </Stack>
+                        </>
                       )}
                     </Stack>
                   </Stack>
@@ -182,8 +188,8 @@ const InvestmentCard = ({
 
 const Metric = ({ label, value }: { label: string; value: string }) => (
   <Box sx={{ minWidth: 0 }}>
-    <Typography variant='caption' color='text.secondary'>{label}</Typography>
-    <Typography variant='subtitle1' sx={{ overflowWrap: 'anywhere' }}>{value}</Typography>
+    <Typography variant='caption' color='textSecondary'>{label}</Typography>
+    <Typography variant='body2' sx={{ overflowWrap: 'anywhere' }}>{value}</Typography>
   </Box>
 )
 
