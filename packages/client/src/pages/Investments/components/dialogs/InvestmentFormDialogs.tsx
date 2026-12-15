@@ -60,21 +60,25 @@ export const EditInvestmentDialog = ({
   setEditName,
   editType,
   setEditType
-}: EditInvestmentProps) => (
+}: EditInvestmentProps) => {
+  const handleClose = () => { if (!saving) onClose() }
+
+  return (
   <ModalGrid
     show={open}
-    onClose={onClose}
+    onClose={handleClose}
     title='Editar inversión'
     action={onSave}
     actions={[
-      { value: 'Cancelar', onClick: onClose, disabled: saving },
+      { value: 'Cancelar', onClick: handleClose, disabled: saving },
       { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !editName.trim() || saving }
     ]}
   >
     <InvestmentFields name={editName} setName={setEditName} type={editType} setType={setEditType} />
     {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
   </ModalGrid>
-)
+  )
+}
 
 type CreateInvestmentProps = InvestmentFieldsProps & {
   open: boolean
@@ -94,18 +98,22 @@ export const CreateInvestmentDialog = ({
   setType,
   error,
   onCreate
-}: CreateInvestmentProps) => (
+}: CreateInvestmentProps) => {
+  const handleClose = () => { if (!saving) onClose() }
+
+  return (
   <ModalGrid
     show={open}
-    onClose={onClose}
+    onClose={handleClose}
     title='Nueva inversión'
     action={onCreate}
     actions={[
-      { value: 'Cancelar', onClick: onClose, disabled: saving },
+      { value: 'Cancelar', onClick: handleClose, disabled: saving },
       { value: 'Crear', type: 'submit', variant: 'contained', disabled: !name.trim() || saving }
     ]}
   >
     <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
     {error && <Grid size={12}><TextField fullWidth size='small' error value={error} multiline /></Grid>}
   </ModalGrid>
-)
+  )
+}
