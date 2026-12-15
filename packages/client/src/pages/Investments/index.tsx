@@ -74,7 +74,7 @@ const Investments = () => {
 }
 
 const EmptyInvestments = ({ onCreate }: { onCreate: () => void }) => (
-  <MainCard contentSX={{ p: { xs: 2.5, sm: 4 } }}>
+  <MainCard sx={{ mt: 2 }} contentSX={{ p: { xs: 2.5, sm: 4 } }}>
     <Stack spacing={1.5} sx={{ alignItems: 'center', textAlign: 'center' }}>
       <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color: 'primary.main' }}>
         <PlusOutlined style={{ fontSize: 22 }} />
