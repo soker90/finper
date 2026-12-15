@@ -25,10 +25,13 @@ describe('Dashboard Service (Part B - getStats)', () => {
     sqliteDb.insert(categories).values({ id: incomeCategoryId, name: 'Salario', type: 'income', budgetRuleClass: 'none', user }).run()
     sqliteDb.insert(loans).values({ id: generateId(), name: 'Loan', initialAmount: 8000, pendingAmount: 5000, interestRate: 3, startDate: Date.now(), monthlyPayment: 200, initialEstimatedCost: 9000, accountId, categoryId, user }).run()
 
+    const contributionTransactionId = generateId()
+    sqliteDb.insert(transactions).values({ id: contributionTransactionId, date: Date.now(), categoryId, amount: 500, type: 'not_computable', accountId, note: 'Aportación inversión', storeId: null, subscriptionId: null, tags: [], user }).run()
+
     const investmentId = generateId()
     sqliteDb.insert(investments).values({ id: investmentId, name: 'Depósito', type: 'deposit', startDate: Date.now(), status: 'active', notes: null, user }).run()
     sqliteDb.insert(investmentTransactions).values([
-      { id: generateId(), investmentId, transactionId: null, type: 'contribution', amount: 500, date: Date.now(), notes: null, user },
+      { id: generateId(), investmentId, transactionId: contributionTransactionId, type: 'contribution', amount: 500, date: Date.now(), notes: null, user },
       { id: generateId(), investmentId, transactionId: null, type: 'capital_recovery', amount: 100, date: Date.now(), notes: null, user },
       { id: generateId(), investmentId, transactionId: null, type: 'return_generated', amount: 50, date: Date.now(), notes: null, user },
       { id: generateId(), investmentId, transactionId: null, type: 'return_collected', amount: 20, date: Date.now(), notes: null, user }
