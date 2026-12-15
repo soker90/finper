@@ -10,13 +10,12 @@ import SimulationOptionCard from './SimulationOptionCard'
 
 interface Props {
   loanId: string
-  monthlyPayment: number
   pendingAmount: number
 }
 
 const DEBOUNCE_MS = 400
 
-const LoanSimulator = ({ loanId, monthlyPayment, pendingAmount }: Props) => {
+const LoanSimulator = ({ loanId, pendingAmount }: Props) => {
   const [lumpSum, setLumpSum] = useState(0)
   const debouncedLumpSum = useDebouncedValue(lumpSum, DEBOUNCE_MS)
   const { result, loading, error } = useLoanSimulation(loanId, debouncedLumpSum)
