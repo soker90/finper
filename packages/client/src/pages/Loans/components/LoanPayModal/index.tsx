@@ -1,5 +1,5 @@
 import { Controller, useForm } from 'react-hook-form'
-import { Checkbox, FormControlLabel } from '@mui/material'
+import { Checkbox, FormControlLabel, Grid } from '@mui/material'
 
 import { DateForm, InputForm, ModalGrid } from 'components'
 import { payLoanOrdinary } from 'services/apiService'
@@ -50,7 +50,7 @@ const LoanPayModal = ({ loan, row, onClose }: Props) => {
         placeholder='Fecha de pago'
         error={!!errors.date}
         control={control}
-        size={4}
+        size={6}
       />
       <InputForm
         id='amount'
@@ -59,24 +59,26 @@ const LoanPayModal = ({ loan, row, onClose }: Props) => {
         inputProps={{ step: 'any', min: 0 }}
         error={!!errors.amount}
         errorText='Importe requerido'
-        size={4}
+        size={6}
         {...register('amount', { required: true })}
       />
-      <Controller
-        name='addMovement'
-        control={control}
-        render={({ field }) => (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={field.value}
-                onChange={e => field.onChange(e.target.checked)}
-              />
-            }
-            label='Generar movimiento en la cuenta'
-          />
-        )}
-      />
+      <Grid size={12}>
+        <Controller
+          name='addMovement'
+          control={control}
+          render={({ field }) => (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={field.value}
+                  onChange={event => field.onChange(event.target.checked)}
+                />
+              }
+              label='Generar movimiento en la cuenta'
+            />
+          )}
+        />
+      </Grid>
       {ApiErrorMessage}
     </ModalGrid>
   )
