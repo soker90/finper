@@ -1,4 +1,5 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField } from '@mui/material'
+import { Alert, Grid, TextField } from '@mui/material'
+import { ModalGrid } from 'components'
 import type { InvestmentOperationTarget } from 'types'
 
 type Props = {
@@ -32,36 +33,55 @@ const InvestmentOperationEditDialog = ({
   const isAmountValid = Number(amount) > 0
 
   return (
-    <Dialog fullWidth maxWidth='sm' open={Boolean(operation)} onClose={() => { if (!saving) onClose() }}>
-      <DialogTitle>Editar operación</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ pt: 1 }}>
-          <TextField
-            label='Importe'
-            type='number'
-            value={amount}
-            disabled={isLinked}
-            onChange={(event) => setAmount(event.target.value)}
-            helperText={isLinked
-              ? 'El importe procede del movimiento bancario vinculado.'
-              : 'Solo se pueden editar importes de rendimientos generados.'}
-          />
-          <TextField
-            label='Fecha'
-            type='date'
-            value={date}
-            disabled={isLinked}
-            onChange={(event) => setDate(event.target.value)}
-          />
-          <TextField label='Notas' value={notes} onChange={(event) => setNotes(event.target.value)} />
-          {error && <Alert severity='error'>{error}</Alert>}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button disabled={saving} onClick={onClose}>Cancelar</Button>
-        <Button disabled={!isAmountValid || !date || saving} onClick={onSave}>Guardar</Button>
-      </DialogActions>
-    </Dialog>
+    <ModalGrid
+      show={Boolean(operation)}
+      onClose={onClose}
+      title='Editar operación'
+      action={onSave}
+      actions={[
+        { value: 'Cancelar', onClick: onClose, disabled: saving },
+        { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !isAmountValid || !date || saving }
+      ]}
+    >
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <TextField
+          fullWidth
+          size='small'
+          label='Importe'
+          type='number'
+          value={amount}
+          disabled={isLinked}
+          onChange={(event) => setAmount(event.target.value)}
+          helperText={isLinked
+            ? 'El importe procede del movimiento bancario vinculado.'
+            : 'Solo se pueden editar importes de rendimientos generados.'}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <TextField
+          fullWidth
+          size='small'
+          label='Fecha'
+          type='date'
+          value={date}
+          disabled={isLinked}
+          onChange={(event) => setDate(event.target.value)}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      </Grid>
+      <Grid size={12}>
+        <TextField
+          fullWidth
+          size='small'
+          label='Notas'
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          multiline
+          minRows={2}
+        />
+      </Grid>
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
   )
 }
 
