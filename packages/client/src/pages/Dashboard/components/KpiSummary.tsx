@@ -43,7 +43,7 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
           <KpiCard
             title='Patrimonio Neto'
             value={format.euro(stats.netWorth)}
-            subtitle='Cuentas + inversiones + pensiones − deudas'
+            subtitle='Activos y derechos de cobro menos deudas'
             icon={<SafetyOutlined />}
             color='success'
           />
