@@ -1,5 +1,5 @@
 import { Controller, useForm } from 'react-hook-form'
-import { Checkbox, FormControlLabel } from '@mui/material'
+import { Checkbox, FormControlLabel, Grid } from '@mui/material'
 import dayjs from 'dayjs'
 
 import { DateForm, InputForm, ModalGrid, SelectForm } from 'components'
@@ -74,21 +74,23 @@ const LoanAmortizeModal = ({ loan, onClose }: Props) => {
         size={4}
         {...register('mode', { required: true })}
       />
-      <Controller
-        name='addMovement'
-        control={control}
-        render={({ field }) => (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={field.value}
-                onChange={(e) => field.onChange(e.target.checked)}
-              />
-            }
-            label='Añadir movimiento en la cuenta'
-          />
-        )}
-      />
+      <Grid size={12}>
+        <Controller
+          name='addMovement'
+          control={control}
+          render={({ field }) => (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={field.value}
+                  onChange={(event) => field.onChange(event.target.checked)}
+                />
+              }
+              label='Añadir movimiento en la cuenta'
+            />
+          )}
+        />
+      </Grid>
       {ApiErrorMessage}
     </ModalGrid>
   )
