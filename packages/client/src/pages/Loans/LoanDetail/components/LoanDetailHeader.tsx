@@ -2,11 +2,11 @@ import { ArrowLeftOutlined, DeleteOutlined, EditOutlined, EuroCircleOutlined, Pe
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 
 import { BankIcon } from 'components/icons'
-import { useAccounts } from 'hooks'
-import { Loan } from 'types'
+import { Account, Loan } from 'types'
 
 interface Props {
   loan: Loan
+  linkedAccount?: Account
   onBack: () => void
   onAmortize: () => void
   onAddEvent: () => void
@@ -14,9 +14,7 @@ interface Props {
   onDelete: () => void
 }
 
-const LoanDetailHeader = ({ loan, onBack, onAmortize, onAddEvent, onEdit, onDelete }: Props) => {
-  const { accounts } = useAccounts()
-  const linkedAccount = accounts.find(account => account._id === loan.account)
+const LoanDetailHeader = ({ loan, linkedAccount, onBack, onAmortize, onAddEvent, onEdit, onDelete }: Props) => {
 
   return (
     <Stack
