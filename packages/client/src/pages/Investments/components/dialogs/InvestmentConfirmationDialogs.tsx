@@ -17,14 +17,17 @@ export const CompleteInvestmentDialog = ({
   saving,
   error,
   onComplete
-}: CompleteProps) => (
+}: CompleteProps) => {
+  const handleClose = () => { if (!saving) onClose() }
+
+  return (
   <ModalGrid
     show={Boolean(investment)}
-    onClose={onClose}
+    onClose={handleClose}
     title='Finalizar inversión'
     action={onComplete}
     actions={[
-      { value: 'Cancelar', onClick: onClose, disabled: saving },
+      { value: 'Cancelar', onClick: handleClose, disabled: saving },
       { value: 'Finalizar inversión', type: 'submit', variant: 'contained', disabled: saving }
     ]}
   >
@@ -42,7 +45,8 @@ export const CompleteInvestmentDialog = ({
     )}
     {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
   </ModalGrid>
-)
+  )
+}
 
 type DeleteProps = {
   investment: Investment | null
