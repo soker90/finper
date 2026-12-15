@@ -27,7 +27,7 @@ const InvestmentsSummary = ({ totals }: Props) => {
   ]
 
   return (
-    <Grid container spacing={3} sx={{ mb: 2 }}>
+    <Grid container spacing={3} sx={{ mt: 2, mb: 2 }}>
       {metrics.map(({ label, value, color, description }) => (
         <Grid key={label} size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
           <MainCard contentSX={{ p: 2.25 }} sx={{ height: '100%' }}>
