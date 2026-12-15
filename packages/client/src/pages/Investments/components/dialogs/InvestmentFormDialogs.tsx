@@ -1,4 +1,4 @@
-import { Button, Grid, MenuItem, TextField } from '@mui/material'
+import { Alert, Grid, MenuItem, TextField } from '@mui/material'
 import { ModalGrid } from 'components'
 import { investmentTypes } from '../../constants'
 import type { InvestmentType } from 'types'
@@ -72,7 +72,7 @@ export const EditInvestmentDialog = ({
     ]}
   >
     <InvestmentFields name={editName} setName={setEditName} type={editType} setType={setEditType} />
-    {error && <Grid size={12}><TextField fullWidth size='small' error value={error} multiline /></Grid>}
+    {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
   </ModalGrid>
 )
 
