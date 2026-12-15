@@ -73,7 +73,7 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
     ...(settings?.categoryId
       ? [{ value: 'Quitar configuración', onClick: clearCategory, disabled: isSaving, color: 'error' as const }]
       : []),
-    { value: 'Cerrar', onClick: handleClose, disabled: isSaving }
+    { value: 'Cerrar', onClick: handleClose, disabled: isSaving, variant: 'contained' as const }
   ]
 
   return (
@@ -82,10 +82,11 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
       onClose={handleClose}
       title='Configuración de movimientos'
       actions={actions}
+      cardSx={{ maxWidth: 640, mx: 'auto' }}
     >
       <Grid size={12}>
         <Typography variant='body2' color='text.secondary'>
-          Selecciona la categoría no computable que identifica las aportaciones y recuperaciones en tus movimientos bancarios.
+          Elige la categoría que utilizas para identificar las aportaciones y recuperaciones en tus movimientos bancarios.
         </Typography>
       </Grid>
       <Grid size={12}>
@@ -97,6 +98,7 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
           disabled={isSaving}
           value={settings?.categoryId ?? ''}
           onChange={(event) => saveCategory(event.target.value)}
+          helperText='Solo se muestran categorías no computables que tienen una categoría padre.'
         >
           <MenuItem value='' disabled>Selecciona una categoría</MenuItem>
           {categories
