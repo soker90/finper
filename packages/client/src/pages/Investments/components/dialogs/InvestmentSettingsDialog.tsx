@@ -105,7 +105,11 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
           value={settings?.categoryId ?? ''}
           onChange={(event) => saveCategory(event.target.value)}
           helperText='Solo se muestran categorías no computables que tienen una categoría padre.'
-          FormHelperTextProps={{ sx: { fontSize: '0.875rem', mt: 1 } }}
+          slotProps={{
+            formHelperText: {
+              sx: { fontSize: '0.875rem', mt: 1 }
+            }
+          }}
         >
           <MenuItem value='' disabled>Selecciona una categoría</MenuItem>
           {categories
