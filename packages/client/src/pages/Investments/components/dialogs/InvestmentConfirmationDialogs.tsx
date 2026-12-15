@@ -21,30 +21,30 @@ export const CompleteInvestmentDialog = ({
   const handleClose = () => { if (!saving) onClose() }
 
   return (
-  <ModalGrid
-    show={Boolean(investment)}
-    onClose={handleClose}
-    title='Finalizar inversión'
-    action={onComplete}
-    actions={[
-      { value: 'Cancelar', onClick: handleClose, disabled: saving },
-      { value: 'Finalizar inversión', type: 'submit', variant: 'contained', disabled: saving }
-    ]}
-  >
-    <Grid size={12}>
-      <Typography>
-        Se marcará «{investment?.name}» como finalizada. El histórico de operaciones se conservará.
-      </Typography>
-    </Grid>
-    {investment && investment.returnGenerated > investment.returnCollected && (
+    <ModalGrid
+      show={Boolean(investment)}
+      onClose={handleClose}
+      title='Finalizar inversión'
+      action={onComplete}
+      actions={[
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
+        { value: 'Finalizar inversión', type: 'submit', variant: 'contained', disabled: saving }
+      ]}
+    >
       <Grid size={12}>
-        <Alert severity='warning'>
-          Hay {format.euro(investment.returnGenerated - investment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.
-        </Alert>
+        <Typography>
+          Se marcará «{investment?.name}» como finalizada. El histórico de operaciones se conservará.
+        </Typography>
       </Grid>
-    )}
-    {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
-  </ModalGrid>
+      {investment && investment.returnGenerated > investment.returnCollected && (
+        <Grid size={12}>
+          <Alert severity='warning'>
+            Hay {format.euro(investment.returnGenerated - investment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.
+          </Alert>
+        </Grid>
+      )}
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
   )
 }
 
