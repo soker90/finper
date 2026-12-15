@@ -80,7 +80,6 @@ const LoanDetail = () => {
 
       <LoanSimulator
         loanId={id}
-        monthlyPayment={loan.stats.currentPayment}
         pendingAmount={loan.pendingAmount}
       />
 
