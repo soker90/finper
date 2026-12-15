@@ -31,15 +31,16 @@ const InvestmentOperationEditDialog = ({
 }: Props) => {
   const isLinked = Boolean(operation?.operation.transaction)
   const isAmountValid = Number(amount) > 0
+  const handleClose = () => { if (!saving) onClose() }
 
   return (
     <ModalGrid
       show={Boolean(operation)}
-      onClose={onClose}
+      onClose={handleClose}
       title='Editar operación'
       action={onSave}
       actions={[
-        { value: 'Cancelar', onClick: onClose, disabled: saving },
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
         { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !isAmountValid || !date || saving }
       ]}
     >
