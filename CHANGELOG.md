@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **api/client**: Include the current value of investments and pension plans in the Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected; internal contributions and transfers remain non-computable and do not affect income or expense totals.
+
 ## [2.7.2] - 2026-12-15
 
 ### Changed
