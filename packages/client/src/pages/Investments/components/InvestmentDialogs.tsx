@@ -9,9 +9,10 @@ import type useInvestmentDialogState from '../hooks/useInvestmentDialogState'
 type Props = {
   state: ReturnType<typeof useInvestmentDialogState>
   actions: ReturnType<typeof useInvestmentActions>
+  onOpenSettings: () => void
 }
 
-const InvestmentDialogs = ({ state, actions }: Props) => {
+const InvestmentDialogs = ({ state, actions, onOpenSettings }: Props) => {
   const handleCompleteInvestment = actions.completeInvestment
   const handleSaveInvestment = actions.saveInvestment
   const handleSaveOperation = actions.saveOperation
@@ -93,6 +94,7 @@ const InvestmentDialogs = ({ state, actions }: Props) => {
         matchingLoading={state.matchingLoading}
         settingsLoading={state.settingsLoading}
         hasMovementCategory={state.hasMovementCategory}
+        onOpenSettings={onOpenSettings}
         matchingTransactions={state.matchingTransactions}
         retryMatching={state.retryMatching}
         movementError={state.movementError}

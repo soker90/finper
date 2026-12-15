@@ -1,18 +1,20 @@
+import { useState } from 'react'
 import useSWR from 'swr'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { HeaderButtons, LoadingList, MainCard } from 'components'
 import { INVESTMENTS } from 'constants/api-paths'
 import { InvestmentsSummary } from './components'
 import InvestmentDialogs from './components/InvestmentDialogs'
 import InvestmentList from './components/InvestmentList'
-import InvestmentSettingsCard from './components/InvestmentSettingsCard'
+import InvestmentSettingsDialog from './components/dialogs/InvestmentSettingsDialog'
 import useInvestmentActions from './hooks/useInvestmentActions'
 import useInvestmentDialogState from './hooks/useInvestmentDialogState'
 import type { Investment } from 'types'
 
 const Investments = () => {
   const { data: investments = [], error, isLoading, mutate } = useSWR<Investment[]>(INVESTMENTS)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const dialogState = useInvestmentDialogState()
   const actions = useInvestmentActions({ state: dialogState, mutateInvestments: mutate })
 
@@ -33,18 +35,25 @@ const Investments = () => {
   const handleDeleteOperation = dialogState.openOperationForDelete
   const handleCompleteInvestment = dialogState.openInvestmentForCompletion
   const handleAddOperation = dialogState.openOperationForCreate
+  const openSettings = () => setSettingsOpen(true)
 
   return (
     <>
       <HeaderButtons
-        buttons={[{
-          Icon: PlusOutlined,
-          title: 'Nueva inversión',
-          onClick: handleCreate
-        }]}
+        buttons={[
+          {
+            Icon: PlusOutlined,
+            title: 'Nueva inversión',
+            onClick: handleCreate
+          },
+          {
+            Icon: SettingOutlined,
+            title: 'Configuración',
+            onClick: openSettings
+          }
+        ]}
         desktopSx={{ marginTop: -7 }}
       />
-      <InvestmentSettingsCard />
       {investments.length > 0 && <InvestmentsSummary totals={totals} />}
       {investments.length === 0
         ? <EmptyInvestments onCreate={handleCreate} />
@@ -58,13 +67,14 @@ const Investments = () => {
             onCompleteInvestment={handleCompleteInvestment}
             onAddOperation={handleAddOperation}
           />}
-      <InvestmentDialogs state={dialogState} actions={actions} />
+      <InvestmentSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <InvestmentDialogs state={dialogState} actions={actions} onOpenSettings={openSettings} />
     </>
   )
 }
 
 const EmptyInvestments = ({ onCreate }: { onCreate: () => void }) => (
-  <MainCard contentSX={{ p: { xs: 2.5, sm: 4 } }}>
+  <MainCard sx={{ mt: 2 }} contentSX={{ p: { xs: 2.5, sm: 4 } }}>
     <Stack spacing={1.5} sx={{ alignItems: 'center', textAlign: 'center' }}>
       <Box sx={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color: 'primary.main' }}>
         <PlusOutlined style={{ fontSize: 22 }} />

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.2] - 2026-12-15
+
+### Changed
+
+- **client**: Move the Investments movement-category setting into a configuration dialog, standardize investment cards, portfolio metrics and forms with the shared application components, and improve spacing and typography across the module. ([#979](https://github.com/soker90/finper/pull/979))
+
 ## [2.7.1] - 2026-12-15
 
 ### Added

@@ -1,4 +1,4 @@
-import { Box, Grid, Stack, Typography } from '@mui/material'
+import { Grid, Stack, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import { format } from 'utils'
 
@@ -14,6 +14,12 @@ type Props = { totals: InvestmentTotals }
 
 const InvestmentsSummary = ({ totals }: Props) => {
   const metrics = [
+    {
+      label: 'Capital pendiente',
+      value: totals.outstanding,
+      color: 'primary.main',
+      description: 'Importe que todavía no se ha recuperado'
+    },
     { label: 'Capital aportado', value: totals.contributed },
     { label: 'Capital recuperado', value: totals.recovered },
     { label: 'Rendimiento generado', value: totals.generated },
@@ -21,29 +27,31 @@ const InvestmentsSummary = ({ totals }: Props) => {
   ]
 
   return (
-    <MainCard title='Resumen de cartera' contentSX={{ p: 2.25 }} sx={{ mb: 2 }}>
-      <Grid container spacing={2} sx={{ alignItems: 'center' }}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'action.hover', height: '100%' }}>
-            <Typography variant='body2' color='text.secondary'>Capital pendiente</Typography>
-            <Typography variant='h3' color='primary.main' sx={{ mt: 0.5 }}>{format.euro(totals.outstanding)}</Typography>
-            <Typography variant='caption' color='text.secondary'>Importe que todavía no se ha recuperado</Typography>
-          </Box>
+    <Grid container spacing={3} sx={{ mt: 2, mb: 2 }}>
+      {metrics.map(({ label, value, color, description }) => (
+        <Grid key={label} size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+          <MainCard contentSX={{ p: 2.25 }} sx={{ height: '100%' }}>
+            <Stack spacing={0.5}>
+              <Typography variant='h6' color='textSecondary'>
+                {label}
+              </Typography>
+              <Typography
+                variant='h4'
+                color={color ?? 'inherit'}
+                sx={{ overflowWrap: 'anywhere' }}
+              >
+                {format.euro(value)}
+              </Typography>
+            </Stack>
+            {description && (
+              <Typography variant='caption' color='textSecondary' sx={{ display: 'block', pt: 2.25 }}>
+                {description}
+              </Typography>
+            )}
+          </MainCard>
         </Grid>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Grid container spacing={2}>
-            {metrics.map(({ label, value }) => (
-              <Grid key={label} size={{ xs: 6, sm: 3 }}>
-                <Stack spacing={0.5}>
-                  <Typography variant='caption' color='text.secondary'>{label}</Typography>
-                  <Typography variant='h6' sx={{ overflowWrap: 'anywhere' }}>{format.euro(value)}</Typography>
-                </Stack>
-              </Grid>
-            ))}
-          </Grid>
-        </Grid>
-      </Grid>
-    </MainCard>
+      ))}
+    </Grid>
   )
 }
 

@@ -1,4 +1,5 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material'
+import { Alert, Grid, Typography } from '@mui/material'
+import { ModalGrid } from 'components'
 import { format } from 'utils'
 import type { Investment, InvestmentOperationTarget, InvestmentOperationType } from 'types'
 
@@ -16,26 +17,36 @@ export const CompleteInvestmentDialog = ({
   saving,
   error,
   onComplete
-}: CompleteProps) => (
-  <Dialog fullWidth maxWidth='sm' open={Boolean(investment)} onClose={() => { if (!saving) onClose() }}>
-    <DialogTitle>Finalizar inversión</DialogTitle>
-    <DialogContent>
-      <Stack spacing={1} sx={{ pt: 1 }}>
-        <Typography>Se marcará «{investment?.name}» como finalizada. El histórico de operaciones se conservará.</Typography>
-        {investment && investment.returnGenerated > investment.returnCollected && (
+}: CompleteProps) => {
+  const handleClose = () => { if (!saving) onClose() }
+
+  return (
+    <ModalGrid
+      show={Boolean(investment)}
+      onClose={handleClose}
+      title='Finalizar inversión'
+      action={onComplete}
+      actions={[
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
+        { value: 'Finalizar inversión', type: 'submit', variant: 'contained', disabled: saving }
+      ]}
+    >
+      <Grid size={12}>
+        <Typography>
+          Se marcará «{investment?.name}» como finalizada. El histórico de operaciones se conservará.
+        </Typography>
+      </Grid>
+      {investment && investment.returnGenerated > investment.returnCollected && (
+        <Grid size={12}>
           <Alert severity='warning'>
             Hay {format.euro(investment.returnGenerated - investment.returnCollected)} de rendimientos generados pendientes de cobro. Puedes finalizar igualmente; este aviso no bloquea el cierre.
           </Alert>
-        )}
-        {error && <Alert severity='error'>{error}</Alert>}
-      </Stack>
-    </DialogContent>
-    <DialogActions>
-      <Button disabled={saving} onClick={onClose}>Cancelar</Button>
-      <Button disabled={saving} onClick={onComplete}>Finalizar inversión</Button>
-    </DialogActions>
-  </Dialog>
-)
+        </Grid>
+      )}
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
+  )
+}
 
 type DeleteProps = {
   investment: Investment | null
@@ -61,27 +72,29 @@ export const DeleteInvestmentDialog = ({
   const isInvestmentDeletion = Boolean(investment)
   const dialogOpen = isInvestmentDeletion || Boolean(operation)
   const operationLabel = operation ? labels[operation.operation.type] : ''
-
   const closeDialog = () => {
-    if (saving) return
-    onClose()
+    if (!saving) onClose()
   }
 
   return (
-    <Dialog fullWidth maxWidth='sm' open={dialogOpen} onClose={closeDialog}>
-      <DialogTitle>Confirmar eliminación</DialogTitle>
-      <DialogContent>
+    <ModalGrid
+      show={dialogOpen}
+      onClose={closeDialog}
+      title='Confirmar eliminación'
+      action={isInvestmentDeletion ? onDeleteInvestment : onDeleteOperation}
+      actions={[
+        { value: 'Cancelar', onClick: closeDialog, disabled: saving },
+        { value: 'Eliminar', type: 'submit', variant: 'contained', color: 'error', disabled: saving }
+      ]}
+    >
+      <Grid size={12}>
         <Typography>
           {investment
             ? `Se eliminará la inversión «${investment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.`
             : `Se eliminará la operación «${operationLabel}». El movimiento bancario vinculado permanecerá intacto.`}
         </Typography>
-        {error && <Alert severity='error' sx={{ mt: 1 }}>{error}</Alert>}
-      </DialogContent>
-      <DialogActions>
-        <Button disabled={saving} onClick={closeDialog}>Cancelar</Button>
-        <Button color='error' disabled={saving} onClick={isInvestmentDeletion ? onDeleteInvestment : onDeleteOperation}>Eliminar</Button>
-      </DialogActions>
-    </Dialog>
+      </Grid>
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
   )
 }
