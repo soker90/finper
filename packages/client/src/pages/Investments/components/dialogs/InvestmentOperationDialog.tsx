@@ -40,6 +40,7 @@ type MatchingFeedbackProps = {
   matchingLoading: boolean
   settingsLoading: boolean
   hasMovementCategory: boolean
+  onOpenSettings: () => void
   operationType: InvestmentOperationType
   matchingTransactions: MatchingTransaction[]
   retryMatching: () => void
@@ -51,6 +52,7 @@ const MatchingTransactionsFeedback = ({
   matchingLoading,
   settingsLoading,
   hasMovementCategory,
+  onOpenSettings,
   operationType,
   matchingTransactions,
   retryMatching
@@ -66,8 +68,8 @@ const MatchingTransactionsFeedback = ({
   if (!matchingLoading && !settingsLoading && matchingTransactions.length === 0) {
     if (operationType !== 'return_collected' && !hasMovementCategory) {
       return (
-        <Alert severity='info'>
-          Configura primero «Categoría de movimientos» en la página de inversiones. Las aportaciones y recuperaciones se buscan en esa categoría no computable.
+        <Alert severity='info' action={<Button color='inherit' size='small' onClick={onOpenSettings}>Configurar</Button>}>
+          Configura la categoría no computable para identificar las aportaciones y recuperaciones.
         </Alert>
       )
     }
@@ -194,6 +196,7 @@ type Props = {
   matchingLoading: boolean
   settingsLoading: boolean
   hasMovementCategory: boolean
+  onOpenSettings: () => void
   matchingTransactions: MatchingTransaction[]
   retryMatching: () => void
   movementError: string
@@ -222,6 +225,7 @@ const InvestmentOperationDialog = ({
   matchingLoading,
   settingsLoading,
   hasMovementCategory,
+  onOpenSettings,
   matchingTransactions,
   retryMatching,
   movementError,
