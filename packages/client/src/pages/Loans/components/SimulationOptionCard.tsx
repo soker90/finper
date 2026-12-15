@@ -42,8 +42,9 @@ const SimulationOptionCard = ({ title, chipLabel, option, variant, originalMonth
       sx={{
         flex: 1,
         height: '100%',
-        borderLeft: 3,
-        borderLeftColor: `${config.color}.main`,
+        outline: '1px solid',
+        outlineColor: 'divider',
+        outlineOffset: '-1px',
         bgcolor: 'action.hover'
       }}
     >
