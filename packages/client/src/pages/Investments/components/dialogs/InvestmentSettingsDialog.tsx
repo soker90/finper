@@ -32,6 +32,7 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
       const result = await save()
       if (result.error) {
         setError(result.error)
+        setIsSaving(false)
         return
       }
 
@@ -45,9 +46,9 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
       ])
     } catch {
       setError(failureMessage)
-    } finally {
-      setIsSaving(false)
     }
+
+    setIsSaving(false)
   }
 
   const saveCategory = (categoryId: string) => updateSettings({
