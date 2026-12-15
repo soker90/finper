@@ -64,19 +64,19 @@ export const EditInvestmentDialog = ({
   const handleClose = () => { if (!saving) onClose() }
 
   return (
-  <ModalGrid
-    show={open}
-    onClose={handleClose}
-    title='Editar inversión'
-    action={onSave}
-    actions={[
-      { value: 'Cancelar', onClick: handleClose, disabled: saving },
-      { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !editName.trim() || saving }
-    ]}
-  >
-    <InvestmentFields name={editName} setName={setEditName} type={editType} setType={setEditType} />
-    {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
-  </ModalGrid>
+    <ModalGrid
+      show={open}
+      onClose={handleClose}
+      title='Editar inversión'
+      action={onSave}
+      actions={[
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
+        { value: 'Guardar', type: 'submit', variant: 'contained', disabled: !editName.trim() || saving }
+      ]}
+    >
+      <InvestmentFields name={editName} setName={setEditName} type={editType} setType={setEditType} />
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
   )
 }
 
@@ -102,18 +102,18 @@ export const CreateInvestmentDialog = ({
   const handleClose = () => { if (!saving) onClose() }
 
   return (
-  <ModalGrid
-    show={open}
-    onClose={handleClose}
-    title='Nueva inversión'
-    action={onCreate}
-    actions={[
-      { value: 'Cancelar', onClick: handleClose, disabled: saving },
-      { value: 'Crear', type: 'submit', variant: 'contained', disabled: !name.trim() || saving }
-    ]}
-  >
-    <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
-    {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
-  </ModalGrid>
+    <ModalGrid
+      show={open}
+      onClose={handleClose}
+      title='Nueva inversión'
+      action={onCreate}
+      actions={[
+        { value: 'Cancelar', onClick: handleClose, disabled: saving },
+        { value: 'Crear', type: 'submit', variant: 'contained', disabled: !name.trim() || saving }
+      ]}
+    >
+      <InvestmentFields name={name} setName={setName} type={type} setType={setType} />
+      {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}
+    </ModalGrid>
   )
 }
