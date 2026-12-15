@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.2] - 2026-12-15
+
+### Changed
+
+- **client**: Move the Investments movement-category setting from the page into a configuration dialog, accessible from the page header and directly from the missing-category prompt when registering an operation.
+
 ## [2.7.1] - 2026-12-15
 
 ### Added
