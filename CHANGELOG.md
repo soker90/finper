@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.1] - 2026-12-15
+
+### Added
+
+- **client**: Add the Trade Republic bank icon to account and card bank displays, and make it available in the bank icon selector. ([#978](https://github.com/soker90/finper/pull/978))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
