@@ -38,11 +38,15 @@ describe('Dashboard', () => {
 
   // ── KpiSummary ────────────────────────────────────────────────────────────
   describe('KpiSummary', () => {
-    it('renders section title and 4 KPI card titles', async () => {
+    it('renders the patrimony breakdown and monthly KPI card titles', async () => {
       const { findByText, findAllByText } = render(<Dashboard />)
 
-      expect(await findByText('Resumen')).toBeDefined()
-      expect(await findByText('Balance Total')).toBeDefined()
+      expect(await findByText('Patrimonio')).toBeDefined()
+      expect(await findByText('Liquidez')).toBeDefined()
+      expect(await findByText('Inversiones')).toBeDefined()
+      expect(await findByText('Planes de pensiones')).toBeDefined()
+      expect(await findByText('Deudas')).toBeDefined()
+      expect(await findByText('Mes actual')).toBeDefined()
       expect((await findAllByText('Patrimonio Neto')).length).toBeGreaterThan(0)
       expect(await findByText('Ingresos del Mes')).toBeDefined()
       expect(await findByText('Gastos del Mes')).toBeDefined()
@@ -136,6 +140,9 @@ describe('Dashboard', () => {
       totalBalance: 1000,
       totalDebts: 0,
       totalCreditCardDebt: 0,
+      totalLiabilities: 0,
+      investmentValue: 0,
+      pensionValue: 0,
       netWorth: 1000,
       monthlyIncome: 2000,
       monthlyExpenses: 500,
@@ -184,7 +191,7 @@ describe('Dashboard', () => {
       const { container, findByText } = renderWithFreshCache()
 
       // Wait for the dashboard to finish loading
-      await findByText('Resumen')
+      await findByText('Patrimonio')
 
       // Either at least one MUI Alert is rendered (insights present) or the empty-state message
       const alerts = container.querySelectorAll('.MuiAlert-root')
