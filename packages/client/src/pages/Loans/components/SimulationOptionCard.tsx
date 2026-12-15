@@ -42,9 +42,9 @@ const SimulationOptionCard = ({ title, chipLabel, option, variant, originalMonth
       sx={{
         flex: 1,
         height: '100%',
-        border: 1,
-        borderColor: 'divider',
-        bgcolor: `${config.color}.50`
+        borderLeft: 3,
+        borderLeftColor: `${config.color}.main`,
+        bgcolor: 'action.hover'
       }}
     >
       <Stack direction='row' sx={{ alignItems: 'center', mb: 1, flexWrap: 'wrap' }} spacing={1}>
