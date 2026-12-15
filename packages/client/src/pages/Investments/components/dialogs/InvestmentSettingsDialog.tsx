@@ -32,20 +32,20 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
       const result = await save()
       if (result.error) {
         setError(result.error)
-        setIsSaving(false)
-        return
+      } else {
+        await Promise.all([
+          mutate(),
+          mutateCache(
+            (key) => typeof key === 'string' && key.startsWith(`${INVESTMENTS}/`) && key.includes('/matching-transactions'),
+            undefined,
+            { revalidate: true }
+          )
+        ])
       }
-
-      await Promise.all([
-        mutate(),
-        mutateCache(
-          (key) => typeof key === 'string' && key.startsWith(`${INVESTMENTS}/`) && key.includes('/matching-transactions'),
-          undefined,
-          { revalidate: true }
-        )
-      ])
     } catch {
       setError(failureMessage)
+      setIsSaving(false)
+      return
     }
 
     setIsSaving(false)
