@@ -1,4 +1,6 @@
-import { Card, CardContent, Chip, Stack, Typography } from '@mui/material'
+import { Chip, Stack, Typography } from '@mui/material'
+
+import { MainCard } from 'components'
 import { format } from 'utils'
 import { type SimulationOption } from 'types'
 
@@ -34,25 +36,34 @@ const SimulationOptionCard = ({ title, chipLabel, option, variant, originalMonth
     : config.subtitle(option)
 
   return (
-    <Card sx={{ flex: 1, bgcolor: `${config.color}.50` }} variant='outlined'>
-      <CardContent>
-        <Stack direction='row' sx={{ alignItems: 'center', mb: 1 }} spacing={1}>
-          <Typography variant='subtitle2'>{title}</Typography>
-          <Chip label={chipLabel} size='small' variant='outlined' />
-        </Stack>
-        <Typography variant='h5' color={`${config.color}.main`}>
-          {config.mainValue(option)}
+    <MainCard
+      shadow='none'
+      contentSX={{ p: 2 }}
+      sx={{
+        flex: 1,
+        height: '100%',
+        outline: '1px solid',
+        outlineColor: 'divider',
+        outlineOffset: '-1px',
+        bgcolor: 'action.hover'
+      }}
+    >
+      <Stack direction='row' sx={{ alignItems: 'center', mb: 1, flexWrap: 'wrap' }} spacing={1}>
+        <Typography variant='subtitle2'>{title}</Typography>
+        <Chip label={chipLabel} size='small' variant='outlined' />
+      </Stack>
+      <Typography variant='h5' color={`${config.color}.main`}>
+        {config.mainValue(option)}
+      </Typography>
+      {subtitleText && (
+        <Typography variant='body2' color='textSecondary'>
+          {subtitleText}
         </Typography>
-        {subtitleText && (
-          <Typography variant='body2' color='textSecondary'>
-            {subtitleText}
-          </Typography>
-        )}
-        <Typography variant='body2' color={`${config.color}.dark`}>
-          Ahorro: {format.euro(option.totalInterestSaved)}
-        </Typography>
-      </CardContent>
-    </Card>
+      )}
+      <Typography variant='body2' color={`${config.color}.dark`}>
+        Ahorro: {format.euro(option.totalInterestSaved)}
+      </Typography>
+    </MainCard>
   )
 }
 

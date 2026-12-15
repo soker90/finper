@@ -81,54 +81,74 @@ const LoanFormModal = ({ loan, onClose }: Props) => {
   return (
     <ModalGrid show onClose={onClose} title={isEdit ? 'Editar préstamo' : 'Nuevo préstamo'} action={onSubmit} actionDisabled={isSubmitting}>
       <InputForm
-        id='name' label='Nombre' placeholder='Ej. Hipoteca'
-        error={!!errors.name} errorText='Nombre requerido'
+        id='name'
+        label='Nombre'
+        placeholder='Ej. Hipoteca'
+        size={12}
+        error={!!errors.name}
+        errorText='Nombre requerido'
         {...register('name', { required: true })}
       />
+
       {!isEdit && (
         <>
           <InputForm
-            id='initialAmount' label='Capital inicial' type='number'
+            id='initialAmount'
+            label='Capital inicial'
+            type='number'
             inputProps={{ step: 'any', min: 0 }}
-            error={!!errors.initialAmount} errorText='Capital inicial requerido'
+            error={!!errors.initialAmount}
+            errorText='Capital inicial requerido'
             {...register('initialAmount', { required: true, valueAsNumber: true })}
           />
           <InputForm
-            id='interestRate' label='TIN anual (%)' type='number'
+            id='interestRate'
+            label='TIN anual (%)'
+            type='number'
             inputProps={{ step: 'any', min: 0 }}
-            error={!!errors.interestRate} errorText='TIN requerido'
+            error={!!errors.interestRate}
+            errorText='TIN requerido'
             {...register('interestRate', { required: true, valueAsNumber: true })}
           />
           <InputForm
-            id='monthlyPayment' label='Cuota mensual' type='number'
+            id='monthlyPayment'
+            label='Cuota mensual'
+            type='number'
             inputProps={{ step: 'any', min: 0 }}
-            error={!!errors.monthlyPayment} errorText='Cuota mensual requerida'
+            error={!!errors.monthlyPayment}
+            errorText='Cuota mensual requerida'
             {...register('monthlyPayment', { required: true, valueAsNumber: true })}
           />
           <DateForm
-            id='startDate' label='Fecha primer pago'
+            id='startDate'
+            label='Fecha primer pago'
             placeholder='Fecha primer pago'
             error={!!errors.startDate}
             control={control}
           />
         </>
       )}
+
       <SelectForm
-        id='account' label='Cuenta vinculada'
+        id='account'
+        label='Cuenta vinculada'
         options={accounts}
         optionValue='_id'
         optionLabel='name'
         voidOption
+        size={6}
         error={!!errors.account}
         errorText='Cuenta requerida'
         {...register('account', { required: true })}
       />
       <SelectGroupForm
-        id='category' label='Categoría de transacciones'
+        id='category'
+        label='Categoría de transacciones'
         options={categories}
         optionValue='_id'
         optionLabel='name'
         voidOption
+        size={6}
         error={!!errors.category}
         errorText='Categoría requerida'
         {...register('category', { required: true })}

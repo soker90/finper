@@ -27,7 +27,7 @@ const LoanRemoveModal = ({ loan, onClose }: Props) => {
     <ConfirmModal
       title='¿Quieres borrar el préstamo?'
       description={
-        <Typography variant='h6' color='textSecondary'>
+        <Typography variant='body1' color='textSecondary'>
           ¿Seguro que quieres eliminar el préstamo <b>{loan.name}</b>?
           Se borrarán también todos los pagos y eventos asociados. Esta acción no se puede deshacer.
         </Typography>

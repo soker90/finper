@@ -10,7 +10,6 @@ import LoanSimulator from './LoanSimulator'
 const renderSimulator = (props: Partial<Parameters<typeof LoanSimulator>[0]> = {}) => {
   const defaultProps = {
     loanId: 'loan1',
-    monthlyPayment: 200,
     pendingAmount: 10000,
     ...props
   }

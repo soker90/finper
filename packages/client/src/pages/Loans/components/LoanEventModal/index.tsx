@@ -45,7 +45,7 @@ const LoanEventModal = ({ loan, onClose }: Props) => {
         placeholder='Fecha del cambio'
         error={!!errors.date}
         control={control}
-        size={4}
+        size={6}
       />
       <InputForm
         id='newRate'
@@ -54,6 +54,7 @@ const LoanEventModal = ({ loan, onClose }: Props) => {
         inputProps={{ step: 'any', min: 0 }}
         error={!!errors.newRate}
         errorText='TIN requerido'
+        size={6}
         {...register('newRate', { required: true, valueAsNumber: true })}
       />
       <InputForm
@@ -63,6 +64,7 @@ const LoanEventModal = ({ loan, onClose }: Props) => {
         inputProps={{ step: 'any', min: 0 }}
         error={!!errors.newPayment}
         errorText='Cuota requerida'
+        size={6}
         {...register('newPayment', { required: true, valueAsNumber: true })}
       />
       {ApiErrorMessage}
