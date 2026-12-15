@@ -82,10 +82,17 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
       onClose={handleClose}
       title='Configuración de movimientos'
       actions={actions}
-      cardSx={{ maxWidth: 640, mx: 'auto' }}
+      cardSx={{
+        maxWidth: 680,
+        mx: 'auto',
+        '& .MuiCardHeader-title': {
+          fontSize: '1.25rem',
+          fontWeight: 600
+        }
+      }}
     >
       <Grid size={12}>
-        <Typography variant='body2' color='text.secondary'>
+        <Typography variant='body1' color='text.secondary'>
           Elige la categoría que utilizas para identificar las aportaciones y recuperaciones en tus movimientos bancarios.
         </Typography>
       </Grid>
@@ -93,12 +100,12 @@ const InvestmentSettingsDialog = ({ open, onClose }: Props) => {
         <TextField
           select
           fullWidth
-          size='small'
           label='Categoría no computable'
           disabled={isSaving}
           value={settings?.categoryId ?? ''}
           onChange={(event) => saveCategory(event.target.value)}
           helperText='Solo se muestran categorías no computables que tienen una categoría padre.'
+          FormHelperTextProps={{ sx: { fontSize: '0.875rem', mt: 1 } }}
         >
           <MenuItem value='' disabled>Selecciona una categoría</MenuItem>
           {categories
