@@ -239,7 +239,7 @@ describe('InvestmentsService', () => {
     expectError(() => service.editOperation('investment-1', 'operation-1', 'user', { amount: 100 }), 'La recuperación supera el capital pendiente')
   })
 
-  it('deletes operations without deleting their bank movements and protects recovered capital', () => {
+  it('deletes operations with their linked bank movements and protects recovered capital', () => {
     const repository = createRepository()
     const service = new InvestmentsService(repository as any)
     service.deleteOperation('investment-1', 'operation-1', 'user')
