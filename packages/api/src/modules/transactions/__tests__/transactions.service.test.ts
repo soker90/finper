@@ -125,6 +125,49 @@ describe('Transactions Service', () => {
     })
   })
 
+  describe('investment-linked movement integrity', () => {
+    it('prevents changing the account of a linked movement', async () => {
+      const sourceAccountId = insertAccount(100)
+      const destinationAccountId = insertAccount(0)
+      const service = new TransactionsService(repository)
+      const created = await service.addTransaction(baseParams(sourceAccountId, {
+        type: TRANSACTION.NotComputable,
+        amount: 25
+      }))
+      const investmentId = generateId()
+      sqliteDb.insert(investments).values({
+        id: investmentId,
+        name: 'Depósito',
+        type: 'deposit',
+        startDate: 1000,
+        status: 'active',
+        notes: null,
+        user: username
+      }).run()
+      sqliteDb.insert(investmentTransactions).values({
+        id: generateId(),
+        investmentId,
+        transactionId: created._id,
+        type: 'contribution',
+        amount: 25,
+        date: 1000,
+        notes: null,
+        user: username
+      }).run()
+
+      expect(() => service.editTransaction({
+        id: created._id,
+        value: { user: username, account: destinationAccountId }
+      })).toThrow(expect.objectContaining({
+        payload: expect.objectContaining({
+          message: 'Desvincula el movimiento de la inversión antes de modificar su cuenta, importe, categoría, fecha o tipo'
+        })
+      }))
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, sourceAccountId)).get()?.balance).toBe(100)
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, destinationAccountId)).get()?.balance).toBe(0)
+    })
+  })
+
   describe('deleteTransaction subscription recalculation', () => {
     const createSubscription = (accountId: string): string => {
       return subscriptionsRepository.create({
