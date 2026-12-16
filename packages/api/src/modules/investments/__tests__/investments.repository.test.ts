@@ -100,12 +100,15 @@ describe('InvestmentsRepository', () => {
     repository.deleteOperation(recovery.id, investmentId, user)
     repository.deleteOperation(collectedReturn.id, investmentId, user)
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
+    expect(repository.findTransaction(recoveryTransaction, user)).toBeUndefined()
+    expect(repository.findTransaction(collectedReturnTransaction, user)).toBeUndefined()
 
     repository.deleteOperation(contribution.id, investmentId, user)
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
+    expect(repository.findTransaction(contributionTransaction, user)).toBeUndefined()
   })
 
-  it('restores linked non-computable movements when deleting an investment', () => {
+  it('deletes linked movements and reverses their account impact when deleting an investment', () => {
     db.update(accounts).set({ balance: 500 }).where(eq(accounts.id, accountId)).run()
     const contributionTransaction = addTransaction('not_computable', categoryId, 500)
     repository.addOperation({
@@ -117,6 +120,7 @@ describe('InvestmentsRepository', () => {
     repository.deleteInvestment(investmentId, user)
 
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
+    expect(repository.findTransaction(contributionTransaction, user)).toBeUndefined()
   })
 
   it('does not adjust account balances for collected returns already recorded as income', () => {
