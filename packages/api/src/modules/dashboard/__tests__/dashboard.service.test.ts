@@ -18,7 +18,7 @@ describe('Dashboard Service (Part B - getStats)', () => {
   beforeAll(() => {
     sqliteDb.insert(users).values({ id: generateId(), username: user, password: 'pwd', createdAt: new Date() }).run()
     accountId = generateId()
-    sqliteDb.insert(accounts).values({ id: accountId, name: 'Active', bank: 'B', balance: 1000, isActive: true, user }).run()
+    sqliteDb.insert(accounts).values({ id: accountId, name: 'Active', bank: 'B', balance: 500, isActive: true, user }).run()
     categoryId = generateId()
     sqliteDb.insert(categories).values({ id: categoryId, name: 'Comida', type: 'expense', budgetRuleClass: 'none', user }).run()
     incomeCategoryId = generateId()
@@ -67,14 +67,14 @@ describe('Dashboard Service (Part B - getStats)', () => {
 
   it('aggregates balances, loans, credit card debt and current-month income/expenses', async () => {
     const result = await service.getStats({ user })
-    expect(result.totalBalance).toBe(1000)
+    expect(result.totalBalance).toBe(500)
     expect(result.totalLoansPending).toBe(5000)
     expect(result.totalDebts).toBe(0)
     expect(result.totalCreditCardDebt).toBe(150)
     expect(result.totalLiabilities).toBe(5150)
     expect(result.investmentValue).toBe(430)
     expect(result.pensionValue).toBe(50)
-    expect(result.netWorth).toBe(-3670)
+    expect(result.netWorth).toBe(-4170)
     expect(result.monthlyIncome).toBe(2000)
     expect(result.monthlyExpenses).toBe(300)
   })
