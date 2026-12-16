@@ -161,6 +161,7 @@ export const createInvestmentsRepository = (db: DB) => ({
         ))
         .all()
       const linkedTransactions = new Map<string, Transaction>()
+      const adjustedIncomeTransactions = new Set<string>()
 
       for (const operation of operations) {
         if (!operation.transactionId) continue
@@ -168,7 +169,14 @@ export const createInvestmentsRepository = (db: DB) => ({
           .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
           .get()
         if (!transaction) continue
-        adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
+        if (transaction.type === 'income') {
+          if (!adjustedIncomeTransactions.has(transaction.id)) {
+            adjustAccountBalance(tx, transaction, -transaction.amount, user)
+            adjustedIncomeTransactions.add(transaction.id)
+          }
+        } else {
+          adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
+        }
         linkedTransactions.set(transaction.id, transaction)
       }
 
@@ -293,7 +301,9 @@ export const createInvestmentsRepository = (db: DB) => ({
           .filter(({ id: linkedOperationId }) => linkedOperationId !== id)
         : []
 
-      if (transaction) adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
+      if (transaction && (transaction.type !== 'income' || otherOperations.length === 0)) {
+        adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
+      }
 
       tx.delete(investmentTransactions)
         .where(and(
