@@ -41,7 +41,9 @@ const getAccountBalanceImpact = (
   }
 }
 
-const adjustAccountBalance = (tx: Pick<DB, 'update'>, transaction: Transaction | undefined, amount: number, user: string) => {
+type DBTransaction = Parameters<Parameters<DB['transaction']>[0]>[0]
+
+const adjustAccountBalance = (tx: DBTransaction, transaction: Transaction | undefined, amount: number, user: string) => {
   if (!transaction || amount === 0) return
 
   tx.update(schema.accounts)
