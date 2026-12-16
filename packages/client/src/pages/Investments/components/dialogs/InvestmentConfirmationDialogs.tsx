@@ -92,7 +92,7 @@ export const DeleteInvestmentDialog = ({
         <Typography>
           {investment
             ? hasLinkedOperations
-              ? 'Para evitar dejar movimientos sin conciliar, elimina primero las operaciones vinculadas. Al eliminar cada operación también se eliminará su movimiento bancario.'
+              ? `Se eliminará la inversión «${investment.name}», todas sus operaciones y los movimientos bancarios vinculados. Los saldos de las cuentas se ajustarán.`
               : `Se eliminará la inversión «${investment.name}» y su histórico de operaciones.`
             : operation?.operation.transaction
               ? `Se eliminará la operación «${operationLabel}». Si era la última operación vinculada, también se eliminará el movimiento bancario y se ajustará el saldo de la cuenta.`
