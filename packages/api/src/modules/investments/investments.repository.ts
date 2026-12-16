@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 
-const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits } = schema
+const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits, subscriptionCandidates } = schema
 
 type Investment = typeof investments.$inferSelect
 type NewInvestment = typeof investments.$inferInsert
@@ -180,6 +180,9 @@ export const createInvestmentsRepository = (db: DB) => ({
         .run()
 
       for (const transaction of linkedTransactions.values()) {
+        tx.delete(subscriptionCandidates)
+          .where(and(eq(subscriptionCandidates.transactionId, transaction.id), eq(subscriptionCandidates.user, user)))
+          .run()
         tx.delete(transactions)
           .where(and(eq(transactions.id, transaction.id), eq(transactions.user, user)))
           .run()
@@ -301,6 +304,9 @@ export const createInvestmentsRepository = (db: DB) => ({
         .run()
 
       if (transaction && otherOperations.length === 0) {
+        tx.delete(subscriptionCandidates)
+          .where(and(eq(subscriptionCandidates.transactionId, transaction.id), eq(subscriptionCandidates.user, user)))
+          .run()
         tx.delete(transactions)
           .where(and(eq(transactions.id, transaction.id), eq(transactions.user, user)))
           .run()
