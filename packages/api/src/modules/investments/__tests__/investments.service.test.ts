@@ -93,12 +93,11 @@ describe('InvestmentsService', () => {
     expectError(() => service.edit('investment-1', 'user', { startDate: Number.NaN }), 'Fecha no válida')
   })
 
-  it('deletes an investment only when it belongs to the user', () => {
-    const repository = createRepository({ operations: jest.fn().mockReturnValue([]) })
+  it('deletes an investment and its linked history only when it belongs to the user', () => {
+    const repository = createRepository()
     const service = new InvestmentsService(repository as any)
     service.delete('investment-1', 'user')
     expect(repository.deleteInvestment).toHaveBeenCalledWith('investment-1', 'user')
-    expectError(() => new InvestmentsService(createRepository() as any).delete('investment-1', 'user'), 'Elimina primero las operaciones vinculadas para borrar también sus movimientos bancarios')
     expectError(() => new InvestmentsService(createRepository({ find: jest.fn().mockReturnValue(null) }) as any).delete('missing', 'user'), 'Inversión no encontrada')
   })
 
