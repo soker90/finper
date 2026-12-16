@@ -4,7 +4,11 @@
 
 ### Added
 
-- **api/client**: Include the current value of investments and pension plans in the Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected; internal contributions and transfers remain non-computable and do not affect income or expense totals.
+- **api/client**: Include the current value of investments and pension plans in the Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected. Linked non-computable contributions, capital recoveries and collected returns now reconcile account balances without affecting income or expense totals; collected income is not applied twice.
+
+### Fixed
+
+- **api**: Reconcile account balances atomically when adding, editing or deleting investment operations linked to non-computable movements, and prevent changing the account of a linked movement. Use consolidated liabilities consistently in Dashboard trends.
 
 ## [2.7.2] - 2026-12-15
 
