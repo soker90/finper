@@ -1,9 +1,6 @@
 import { roundMoney } from '@soker90/finper-db'
-import { db } from '../../db'
 import { debtsService } from '../debts/debts.service'
-import { createInvestmentsRepository } from '../investments/investments.repository'
 import { InvestmentsService } from '../investments/investments.service'
-import { createPensionPlansRepository } from '../pension-plans/pension-plans.repository'
 import { PensionPlansService } from '../pension-plans/pension-plans.service'
 import { computeHealthScore, computeBudgetAdherence, computeHistoricalSavingsRate } from './utils/health-score'
 import { computeFilteredAvgMonthlyExpense } from './utils/cash-runway'
@@ -24,11 +21,13 @@ const buildCumulativeDailyExpenses = (dailyMap: Map<number, number>, daysInMonth
 }
 
 export class DashboardService {
-  constructor (private repository: IDashboardRepository) {}
+  constructor (
+    private repository: IDashboardRepository,
+    private investmentsService: InvestmentsService,
+    private pensionPlansService: PensionPlansService
+  ) {}
 
   getStats ({ user }: { user: string }): DashboardStatsResult {
-    const pensionPlansService = new PensionPlansService(createPensionPlansRepository(db))
-    const investmentsService = new InvestmentsService(createInvestmentsRepository(db))
     const now = new Date()
     const currentYear = now.getFullYear()
     const currentMonth = now.getMonth() // 0-indexed
@@ -45,8 +44,8 @@ export class DashboardService {
     const repo = this.repository
 
     const debtsResult = debtsService.getDebts(user)
-    const pensionData = pensionPlansService.getAggregateSummary(user)
-    const investments = investmentsService.list(user)
+    const pensionData = this.pensionPlansService.getAggregateSummary(user)
+    const investments = this.investmentsService.list(user)
     const investmentValue = roundMoney(investments.reduce((total, investment) => {
       const pendingReturns = Math.max(investment.returnGenerated - investment.returnCollected, 0)
       return total + investment.outstanding + pendingReturns
