@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, isNull, notInArray, or } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 
 const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits } = schema
@@ -22,6 +22,32 @@ const groupOperationsByTransaction = (operations: InvestmentOperation[]) => {
   }
 
   return grouped
+}
+
+const getAccountBalanceImpact = (
+  operation: Pick<InvestmentOperation, 'type' | 'amount'>,
+  transaction?: Pick<Transaction, 'type' | 'accountId'>
+): number => {
+  if (transaction?.type !== 'not_computable') return 0
+
+  switch (operation.type) {
+    case 'contribution':
+      return -operation.amount
+    case 'capital_recovery':
+    case 'return_collected':
+      return operation.amount
+    default:
+      return 0
+  }
+}
+
+const adjustAccountBalance = (tx: DB, transaction: Transaction | undefined, amount: number, user: string) => {
+  if (!transaction || amount === 0) return
+
+  tx.update(schema.accounts)
+    .set({ balance: sql`ROUND(${schema.accounts.balance} + ${amount}, 2)` })
+    .where(and(eq(schema.accounts.id, transaction.accountId), eq(schema.accounts.user, user)))
+    .run()
 }
 
 const getRemainingAmount = (transaction: Transaction, operations: InvestmentOperation[]) => {
@@ -143,7 +169,20 @@ export const createInvestmentsRepository = (db: DB) => ({
     transactionId?: string | null
     user: string
   }): InvestmentOperation =>
-    db.insert(investmentTransactions).values({ ...data, id: generateId() }).returning().get(),
+    db.transaction((tx) => {
+      const transaction = data.transactionId
+        ? tx.select().from(transactions)
+          .where(and(eq(transactions.id, data.transactionId), eq(transactions.user, data.user)))
+          .get()
+        : undefined
+      const operation = tx.insert(investmentTransactions)
+        .values({ ...data, id: generateId() })
+        .returning()
+        .get()
+
+      adjustAccountBalance(tx, transaction, getAccountBalanceImpact(operation, transaction), data.user)
+      return operation
+    }),
 
   findOperation: (id: string, investmentId: string, user: string): InvestmentOperation | undefined =>
     db.select().from(investmentTransactions)
@@ -160,23 +199,66 @@ export const createInvestmentsRepository = (db: DB) => ({
     user: string,
     data: Partial<NewInvestmentOperation>
   ): InvestmentOperation | undefined =>
-    db.update(investmentTransactions).set(data)
-      .where(and(
-        eq(investmentTransactions.id, id),
-        eq(investmentTransactions.investmentId, investmentId),
-        eq(investmentTransactions.user, user)
-      ))
-      .returning()
-      .get(),
+    db.transaction((tx) => {
+      const current = tx.select().from(investmentTransactions)
+        .where(and(
+          eq(investmentTransactions.id, id),
+          eq(investmentTransactions.investmentId, investmentId),
+          eq(investmentTransactions.user, user)
+        ))
+        .get()
+      if (!current) return undefined
+
+      const currentTransaction = current.transactionId
+        ? tx.select().from(transactions)
+          .where(and(eq(transactions.id, current.transactionId), eq(transactions.user, user)))
+          .get()
+        : undefined
+      const updated = tx.update(investmentTransactions).set(data)
+        .where(and(
+          eq(investmentTransactions.id, id),
+          eq(investmentTransactions.investmentId, investmentId),
+          eq(investmentTransactions.user, user)
+        ))
+        .returning()
+        .get()
+      const updatedTransaction = updated.transactionId
+        ? tx.select().from(transactions)
+          .where(and(eq(transactions.id, updated.transactionId), eq(transactions.user, user)))
+          .get()
+        : undefined
+
+      adjustAccountBalance(tx, currentTransaction, -getAccountBalanceImpact(current, currentTransaction), user)
+      adjustAccountBalance(tx, updatedTransaction, getAccountBalanceImpact(updated, updatedTransaction), user)
+      return updated
+    }),
 
   deleteOperation: (id: string, investmentId: string, user: string): void => {
-    db.delete(investmentTransactions)
-      .where(and(
-        eq(investmentTransactions.id, id),
-        eq(investmentTransactions.investmentId, investmentId),
-        eq(investmentTransactions.user, user)
-      ))
-      .run()
+    db.transaction((tx) => {
+      const operation = tx.select().from(investmentTransactions)
+        .where(and(
+          eq(investmentTransactions.id, id),
+          eq(investmentTransactions.investmentId, investmentId),
+          eq(investmentTransactions.user, user)
+        ))
+        .get()
+      if (!operation) return
+
+      const transaction = operation.transactionId
+        ? tx.select().from(transactions)
+          .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
+          .get()
+        : undefined
+
+      tx.delete(investmentTransactions)
+        .where(and(
+          eq(investmentTransactions.id, id),
+          eq(investmentTransactions.investmentId, investmentId),
+          eq(investmentTransactions.user, user)
+        ))
+        .run()
+      adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+    })
   },
 
   getSettings: (user: string): InvestmentSettings | undefined =>
