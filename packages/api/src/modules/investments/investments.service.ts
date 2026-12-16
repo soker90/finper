@@ -89,8 +89,6 @@ export class InvestmentsService {
 
   public delete (id: string, user: string) {
     if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
-    const linkedOperations = this.repository.operations(id, user).filter((operation) => operation.transactionId)
-    if (linkedOperations.length > 0) throw Boom.conflict('Elimina primero las operaciones vinculadas para borrar también sus movimientos bancarios').output
     this.repository.deleteInvestment(id, user)
   }
 
