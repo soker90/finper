@@ -52,6 +52,14 @@ const adjustAccountBalance = (tx: DBTransaction, transaction: Transaction | unde
     .run()
 }
 
+const getDeleteBalanceImpact = (
+  operation: Pick<InvestmentOperation, 'type' | 'amount'>,
+  transaction?: Pick<Transaction, 'type' | 'accountId' | 'amount'>
+): number => {
+  if (transaction?.type === 'income') return -transaction.amount
+  return -getAccountBalanceImpact(operation, transaction)
+}
+
 const getMatchingTransactions = (db: DB, investmentId: string, type: string, user: string) => {
   const settings = db.select()
     .from(investmentSettings)
@@ -160,7 +168,7 @@ export const createInvestmentsRepository = (db: DB) => ({
             .get()
           : undefined
         if (transaction) {
-          adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+          adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
         }
         tx.delete(investmentTransactions)
           .where(and(eq(investmentTransactions.id, operation.id), eq(investmentTransactions.user, user)))
@@ -268,7 +276,7 @@ export const createInvestmentsRepository = (db: DB) => ({
           .get()
         : undefined
 
-      if (transaction) adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+      if (transaction) adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
 
       tx.delete(investmentTransactions)
         .where(and(
