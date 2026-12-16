@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- **api/db**: Require each investment operation to use one complete, exclusive bank movement. Historical linked non-computable operations are reconciled once during migration. Deleting a linked operation reverses its account impact and removes the bank movement when no other legacy operation still references it; deleting an investment with linked operations is blocked until those operations are removed.
+- **api/db**: Require each investment operation to use one complete, exclusive bank movement. Historical linked non-computable operations are reconciled once during migration. Deleting a linked operation reverses its account impact and removes the bank movement when no other legacy operation still references it; deleting an investment also removes its linked operations and bank movements, with account balances reversed atomically.
 - **api**: Reconcile account balances atomically when adding or editing investment operations linked to non-computable movements, and prevent changing the account of a linked movement. Use consolidated liabilities consistently in Dashboard trends.
 - **client**: Keep mock Dashboard liquidity, investments, pensions, liabilities and net worth internally consistent.
 
