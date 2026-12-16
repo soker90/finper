@@ -1,5 +1,9 @@
 import { DashboardService } from '../dashboard.service'
 import { createDashboardRepository } from '../dashboard.repository'
+import { createInvestmentsRepository } from '../../investments/investments.repository'
+import { InvestmentsService } from '../../investments/investments.service'
+import { createPensionPlansRepository } from '../../pension-plans/pension-plans.repository'
+import { PensionPlansService } from '../../pension-plans/pension-plans.service'
 import { generateUsername } from '../../../../test/generate-values'
 import { db as sqliteDb } from '../../../db'
 import { schema, generateId } from '@soker90/finper-db'
@@ -8,7 +12,11 @@ import { eq } from 'drizzle-orm'
 const { users, accounts, loans, categories, transactions, creditCards, creditCardMovements, investments, investmentTransactions, pensionPlans, pensions } = schema
 
 describe('Dashboard Service (Part B - getStats)', () => {
-  const service = new DashboardService(createDashboardRepository(sqliteDb))
+  const service = new DashboardService(
+    createDashboardRepository(sqliteDb),
+    new InvestmentsService(createInvestmentsRepository(sqliteDb)),
+    new PensionPlansService(createPensionPlansRepository(sqliteDb))
+  )
   const user = generateUsername()
   let accountId: string
   let categoryId: string
