@@ -94,10 +94,11 @@ describe('InvestmentsService', () => {
   })
 
   it('deletes an investment only when it belongs to the user', () => {
-    const repository = createRepository()
+    const repository = createRepository({ operations: jest.fn().mockReturnValue([]) })
     const service = new InvestmentsService(repository as any)
     service.delete('investment-1', 'user')
     expect(repository.deleteInvestment).toHaveBeenCalledWith('investment-1', 'user')
+    expectError(() => new InvestmentsService(createRepository() as any).delete('investment-1', 'user'), 'Elimina primero las operaciones vinculadas para borrar también sus movimientos bancarios')
     expectError(() => new InvestmentsService(createRepository({ find: jest.fn().mockReturnValue(null) }) as any).delete('missing', 'user'), 'Inversión no encontrada')
   })
 
@@ -223,7 +224,7 @@ describe('InvestmentsService', () => {
   it('does not allow unlinking capital operations or turning linked movements into generated returns', () => {
     const linked = operation({ type: 'contribution', amount: 100, transactionId: 'transaction-1' })
     const service = new InvestmentsService(createRepository({ findOperation: jest.fn().mockReturnValue(linked) }) as any)
-    expectError(() => service.editOperation('investment-1', 'operation-1', 'user', { type: 'return_generated' }), 'Desvincula el movimiento antes de modificar el importe o el tipo de la operación')
+    expectError(() => service.editOperation('investment-1', 'operation-1', 'user', { type: 'return_generated' }), 'El importe debe coincidir con el movimiento completo. Desvincula el movimiento antes de cambiar su tipo')
     const unlinked = new InvestmentsService(createRepository({ findOperation: jest.fn().mockReturnValue(operation({ type: 'contribution', transactionId: null })) }) as any)
     expectError(() => unlinked.editOperation('investment-1', 'operation-1', 'user', { notes: 'x' }), 'Esta operación necesita un movimiento bancario vinculado')
   })
