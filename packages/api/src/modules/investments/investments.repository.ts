@@ -155,9 +155,27 @@ export const createInvestmentsRepository = (db: DB) => ({
       .get(),
 
   deleteInvestment: (id: string, user: string): void => {
-    db.delete(investments)
-      .where(and(eq(investments.id, id), eq(investments.user, user)))
-      .run()
+    db.transaction((tx) => {
+      const operations = tx.select().from(investmentTransactions)
+        .where(and(
+          eq(investmentTransactions.investmentId, id),
+          eq(investmentTransactions.user, user)
+        ))
+        .all()
+
+      for (const operation of operations) {
+        const transaction = operation.transactionId
+          ? tx.select().from(transactions)
+            .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
+            .get()
+          : undefined
+        adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+      }
+
+      tx.delete(investments)
+        .where(and(eq(investments.id, id), eq(investments.user, user)))
+        .run()
+    })
   },
 
   addOperation: (data: {
