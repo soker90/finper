@@ -98,9 +98,9 @@ export class TransactionsService {
       .from(investmentTransactions)
       .where(and(eq(investmentTransactions.transactionId, id), eq(investmentTransactions.user, value.user)))
       .get()
-    const investmentSensitiveFields = ['amount', 'category', 'date', 'splits', 'type']
+    const investmentSensitiveFields = ['account', 'amount', 'category', 'date', 'splits', 'type']
     if (linkedInvestmentOperation && investmentSensitiveFields.some((field) => value[field] !== undefined)) {
-      throw Boom.conflict('Desvincula el movimiento de la inversión antes de modificar su importe, categoría, fecha o tipo').output
+      throw Boom.conflict('Desvincula el movimiento de la inversión antes de modificar su cuenta, importe, categoría, fecha o tipo').output
     }
 
     const existingSplits = loadSplitsByTransactionIds(sqliteDb, [id], value.user).get(id) ?? []
