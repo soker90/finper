@@ -105,6 +105,16 @@ describe('InvestmentsRepository', () => {
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
   })
 
+  it('does not adjust account balances for collected returns already recorded as income', () => {
+    db.update(accounts).set({ balance: 100 }).where(eq(accounts.id, accountId)).run()
+    const incomeTransaction = addTransaction('income', incomeCategoryId, 50)
+    repository.addOperation({
+      investmentId, type: 'return_collected', amount: 50, date: 1000,
+      transactionId: incomeTransaction, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(100)
+  })
+
   it('stores settings and updates an existing setting', () => {
     expect(repository.getSettings(user)).toBeUndefined()
     expect(repository.findCategory(categoryId, user)?.type).toBe('not_computable')
