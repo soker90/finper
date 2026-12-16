@@ -105,6 +105,20 @@ describe('InvestmentsRepository', () => {
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
   })
 
+  it('restores linked non-computable movements when deleting an investment', () => {
+    db.update(accounts).set({ balance: 500 }).where(eq(accounts.id, accountId)).run()
+    const contributionTransaction = addTransaction('not_computable', categoryId, 500)
+    repository.addOperation({
+      investmentId, type: 'contribution', amount: 500, date: 1000,
+      transactionId: contributionTransaction, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(0)
+
+    repository.deleteInvestment(investmentId, user)
+
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
+  })
+
   it('does not adjust account balances for collected returns already recorded as income', () => {
     db.update(accounts).set({ balance: 100 }).where(eq(accounts.id, accountId)).run()
     const incomeTransaction = addTransaction('income', incomeCategoryId, 50)
