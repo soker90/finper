@@ -70,6 +70,41 @@ describe('InvestmentsRepository', () => {
     expect(repository.findOperation(created.id, investmentId, user)).toBeUndefined()
   })
 
+  it('reconciles account balances for linked non-computable investment movements', () => {
+    db.update(accounts).set({ balance: 1000 }).where(eq(accounts.id, accountId)).run()
+    const contributionTransaction = addTransaction('not_computable', categoryId, 500)
+    const recoveryTransaction = addTransaction('not_computable', categoryId, 100)
+    const collectedReturnTransaction = addTransaction('not_computable', categoryId, 50)
+
+    const contribution = repository.addOperation({
+      investmentId, type: 'contribution', amount: 500, date: 1000,
+      transactionId: contributionTransaction, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
+
+    const recovery = repository.addOperation({
+      investmentId, type: 'capital_recovery', amount: 100, date: 1000,
+      transactionId: recoveryTransaction, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
+
+    const collectedReturn = repository.addOperation({
+      investmentId, type: 'return_collected', amount: 50, date: 1000,
+      transactionId: collectedReturnTransaction, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(650)
+
+    repository.updateOperation(contribution.id, investmentId, user, { amount: 400 })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(750)
+
+    repository.deleteOperation(recovery.id, investmentId, user)
+    repository.deleteOperation(collectedReturn.id, investmentId, user)
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
+
+    repository.deleteOperation(contribution.id, investmentId, user)
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
+  })
+
   it('stores settings and updates an existing setting', () => {
     expect(repository.getSettings(user)).toBeUndefined()
     expect(repository.findCategory(categoryId, user)?.type).toBe('not_computable')
