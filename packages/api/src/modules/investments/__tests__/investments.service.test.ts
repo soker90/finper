@@ -121,11 +121,12 @@ describe('InvestmentsService', () => {
     expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'return_generated', amount: 50, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El rendimiento generado no se vincula a movimientos bancarios')
   })
 
-  it('allows allocating part of a movement to a contribution', () => {
+  it('requires a linked operation to use the full bank movement amount', () => {
     const repository = createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ amount: 300, date: 1234 })) })
     const service = new InvestmentsService(repository as any)
-    service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 200, date: 9999, transactionId: 'transaction-1', user: 'user' })
-    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 200, date: 1234, transactionId: 'transaction-1' }))
+    expectError(() => service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 200, date: 9999, transactionId: 'transaction-1', user: 'user' }), 'El importe de la operación debe coincidir con el movimiento bancario completo')
+    service.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 300, date: 9999, transactionId: 'transaction-1', user: 'user' })
+    expect(repository.addOperation).toHaveBeenCalledWith(expect.objectContaining({ amount: 300, date: 1234, transactionId: 'transaction-1' }))
   })
 
   it('rejects collected returns linked to an unrelated non-computable category', () => {
@@ -161,11 +162,13 @@ describe('InvestmentsService', () => {
     }
   })
 
-  it('rejects movements from another category and allocations above the remaining movement amount', () => {
+  it('rejects movements from another category and operations that do not use the full movement amount', () => {
     const wrongCategory = new InvestmentsService(createRepository({ findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'other-category' })) }) as any)
     expectError(() => wrongCategory.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El tipo o la categoría del movimiento no coincide con la operación')
     const wrongAmount = new InvestmentsService(createRepository() as any)
-    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 101, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe supera el saldo disponible del movimiento bancario')
+    expectError(() => wrongAmount.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 99, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El importe de la operación debe coincidir con el movimiento bancario completo')
+    const alreadyLinked = new InvestmentsService(createRepository({ operationsByTransaction: jest.fn().mockReturnValue([operation({ type: 'contribution', amount: 100, transactionId: 'transaction-1' })]) }) as any)
+    expectError(() => alreadyLinked.addOperation({ investmentId: 'investment-1', type: 'contribution', amount: 100, date: 200, transactionId: 'transaction-1', user: 'user' }), 'El movimiento no está disponible para vincular')
   })
 
   it('does not allow recovering more capital than outstanding', () => {
@@ -201,14 +204,14 @@ describe('InvestmentsService', () => {
     expect(repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ amount: 100, date: 1234, notes: 'Nota' }))
   })
 
-  it('allows editing linked operations when the movement allocation remains valid', () => {
+  it('requires linked operation edits to retain the full movement amount', () => {
     const linked = operation({ type: 'contribution', amount: 100, transactionId: 'transaction-1' })
     const wrongAmount = new InvestmentsService(createRepository({
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ amount: 100 }))
     }) as any)
-    wrongAmount.editOperation('investment-1', 'operation-1', 'user', { amount: 99 })
-    expect((wrongAmount as any).repository.updateOperation).toHaveBeenCalledWith('operation-1', 'investment-1', 'user', expect.objectContaining({ amount: 99 }))
+    expectError(() => wrongAmount.editOperation('investment-1', 'operation-1', 'user', { amount: 99 }), 'El importe debe coincidir con el movimiento completo. Desvincula el movimiento antes de cambiar su tipo')
+    expect((wrongAmount as any).repository.updateOperation).not.toHaveBeenCalled()
     const invalidMovement = new InvestmentsService(createRepository({
       findOperation: jest.fn().mockReturnValue(linked),
       findTransaction: jest.fn().mockReturnValue(transaction({ categoryId: 'wrong-category' }))
