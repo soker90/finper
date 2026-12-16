@@ -52,15 +52,6 @@ const adjustAccountBalance = (tx: DBTransaction, transaction: Transaction | unde
     .run()
 }
 
-const getRemainingAmount = (transaction: Transaction, operations: InvestmentOperation[]) => {
-  const allocatedCents = operations.reduce(
-    (total, operation) => total + Math.round(operation.amount * 100),
-    0
-  )
-
-  return Math.round(transaction.amount * 100) - allocatedCents
-}
-
 const getMatchingTransactions = (db: DB, investmentId: string, type: string, user: string) => {
   const settings = db.select()
     .from(investmentSettings)
@@ -110,10 +101,7 @@ const getMatchingTransactions = (db: DB, investmentId: string, type: string, use
     const linkedOperations = operationsByTransaction.get(transaction.id) ?? []
     if (linkedOperations.some((operation) => operation.investmentId !== investmentId)) return []
 
-    const remainingCents = getRemainingAmount(transaction, linkedOperations)
-    return remainingCents > 0
-      ? [{ ...transaction, amount: remainingCents / 100 }]
-      : []
+    return linkedOperations.length === 0 ? [transaction] : []
   })
 }
 
@@ -171,7 +159,12 @@ export const createInvestmentsRepository = (db: DB) => ({
             .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
             .get()
           : undefined
-        adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+        if (transaction) {
+          adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+          tx.delete(transactions)
+            .where(and(eq(transactions.id, transaction.id), eq(transactions.user, user)))
+            .run()
+        }
       }
 
       tx.delete(investments)
@@ -270,6 +263,13 @@ export const createInvestmentsRepository = (db: DB) => ({
           .get()
         : undefined
 
+      if (transaction) {
+        adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
+        tx.delete(transactions)
+          .where(and(eq(transactions.id, transaction.id), eq(transactions.user, user)))
+          .run()
+      }
+
       tx.delete(investmentTransactions)
         .where(and(
           eq(investmentTransactions.id, id),
@@ -277,7 +277,6 @@ export const createInvestmentsRepository = (db: DB) => ({
           eq(investmentTransactions.user, user)
         ))
         .run()
-      adjustAccountBalance(tx, transaction, -getAccountBalanceImpact(operation, transaction), user)
     })
   },
 
