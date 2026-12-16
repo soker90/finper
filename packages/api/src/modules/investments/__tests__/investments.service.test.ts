@@ -231,8 +231,8 @@ describe('InvestmentsService', () => {
 
   it('prevents editing a recovery above the remaining contributed capital', () => {
     const repository = createRepository({
-      findOperation: jest.fn().mockReturnValue(operation({ type: 'capital_recovery', amount: 250, transactionId: 'transaction-1' })),
-      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'category-1', amount: 300 })),
+      findOperation: jest.fn().mockReturnValue(operation({ type: 'capital_recovery', amount: 100, transactionId: 'transaction-1' })),
+      findTransaction: jest.fn().mockReturnValue(transaction({ type: 'not_computable', categoryId: 'category-1', amount: 100 })),
       operations: jest.fn().mockReturnValue([{ id: 'op-contribution', type: 'contribution', amount: 50 }])
     })
     const service = new InvestmentsService(repository as any)
