@@ -3,11 +3,13 @@ import { schema, generateId, TRANSACTION } from '@soker90/finper-db'
 import { eq } from 'drizzle-orm'
 import { createTransactionsRepository } from '../transactions.repository'
 import { TransactionsService } from '../transactions.service'
+import { createInvestmentsRepository } from '../../investments/investments.repository'
+import { InvestmentsService } from '../../investments/investments.service'
 import { createSubscriptionsRepository } from '../../subscriptions/subscriptions.repository'
 import { SubscriptionsService } from '../../subscriptions/subscriptions.service'
 import { generateUsername } from '../../../../test/generate-values'
 
-const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions, investments, investmentTransactions } = schema
+const { transactions, accounts, categories, stores, users, subscriptionCandidates, subscriptions, investments, investmentTransactions, investmentSettings } = schema
 
 describe('Transactions Service', () => {
   const username = generateUsername()
@@ -25,6 +27,7 @@ describe('Transactions Service', () => {
 
   afterAll(() => {
     sqliteDb.delete(investmentTransactions).where(eq(investmentTransactions.user, username)).run()
+    sqliteDb.delete(investmentSettings).where(eq(investmentSettings.user, username)).run()
     sqliteDb.delete(investments).where(eq(investments.user, username)).run()
     sqliteDb.delete(transactions).where(eq(transactions.user, username)).run()
     sqliteDb.delete(subscriptions).where(eq(subscriptions.user, username)).run()
@@ -122,6 +125,79 @@ describe('Transactions Service', () => {
         expect.objectContaining({ payload: expect.objectContaining({ message: 'No se puede eliminar un movimiento vinculado a una operación de inversión' }) })
       )
       expect(sqliteDb.select().from(transactions).where(eq(transactions.id, created._id)).get()).toBeDefined()
+    })
+  })
+
+  describe('investment cash flow integration', () => {
+    it('reconciles non-computable contributions, recoveries and collected returns without double-counting income', async () => {
+      const accountId = insertAccount(1000)
+      const investmentCategoryId = generateId()
+      const incomeCategoryId = generateId()
+      sqliteDb.insert(categories).values([
+        { id: investmentCategoryId, name: 'Inversiones', type: 'not_computable', user: username },
+        { id: incomeCategoryId, name: 'Intereses', type: 'income', user: username }
+      ]).run()
+
+      const investmentId = generateId()
+      sqliteDb.insert(investments).values({
+        id: investmentId,
+        name: 'Depósito',
+        type: 'deposit',
+        startDate: 1000,
+        status: 'active',
+        notes: null,
+        user: username
+      }).run()
+
+      const transactionsService = new TransactionsService(repository)
+      const investmentsService = new InvestmentsService(createInvestmentsRepository(sqliteDb))
+      investmentsService.setSettings(investmentCategoryId, username)
+
+      const contribution = await transactionsService.addTransaction(baseParams(accountId, {
+        type: TRANSACTION.NotComputable,
+        category: investmentCategoryId,
+        amount: 500
+      }))
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
+      investmentsService.addOperation({
+        investmentId, type: 'contribution', amount: 500, date: 1000,
+        transactionId: contribution._id, user: username
+      })
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
+
+      const recovery = await transactionsService.addTransaction(baseParams(accountId, {
+        type: TRANSACTION.NotComputable,
+        category: investmentCategoryId,
+        amount: 100
+      }))
+      investmentsService.addOperation({
+        investmentId, type: 'capital_recovery', amount: 100, date: 1000,
+        transactionId: recovery._id, user: username
+      })
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
+
+      const collectedReturn = await transactionsService.addTransaction(baseParams(accountId, {
+        type: TRANSACTION.NotComputable,
+        category: investmentCategoryId,
+        amount: 50
+      }))
+      investmentsService.addOperation({
+        investmentId, type: 'return_collected', amount: 50, date: 1000,
+        transactionId: collectedReturn._id, user: username
+      })
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(650)
+
+      const income = await transactionsService.addTransaction(baseParams(accountId, {
+        type: TRANSACTION.Income,
+        category: incomeCategoryId,
+        amount: 25
+      }))
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(675)
+      investmentsService.addOperation({
+        investmentId, type: 'return_collected', amount: 25, date: 1000,
+        transactionId: income._id, user: username
+      })
+      expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(675)
     })
   })
 
