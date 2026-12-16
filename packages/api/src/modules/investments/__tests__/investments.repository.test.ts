@@ -123,6 +123,28 @@ describe('InvestmentsRepository', () => {
     expect(repository.findTransaction(contributionTransaction, user)).toBeUndefined()
   })
 
+  it('keeps legacy shared movements until their last linked operation is removed', () => {
+    db.update(accounts).set({ balance: 1000 }).where(eq(accounts.id, accountId)).run()
+    const movement = addTransaction('not_computable', categoryId, 100)
+    const contribution = repository.addOperation({
+      investmentId, type: 'contribution', amount: 60, date: 1000,
+      transactionId: movement, user
+    })
+    const recovery = repository.addOperation({
+      investmentId, type: 'capital_recovery', amount: 40, date: 1000,
+      transactionId: movement, user
+    })
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(980)
+
+    repository.deleteOperation(contribution.id, investmentId, user)
+    expect(repository.findTransaction(movement, user)).toBeDefined()
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1040)
+
+    repository.deleteOperation(recovery.id, investmentId, user)
+    expect(repository.findTransaction(movement, user)).toBeUndefined()
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
+  })
+
   it('does not adjust account balances for collected returns already recorded as income', () => {
     db.update(accounts).set({ balance: 100 }).where(eq(accounts.id, accountId)).run()
     const incomeTransaction = addTransaction('income', incomeCategoryId, 50)
