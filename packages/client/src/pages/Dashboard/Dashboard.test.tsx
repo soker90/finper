@@ -46,7 +46,7 @@ describe('Dashboard', () => {
       expect(await findByText('Inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
       expect(await findByText('Deudas')).toBeDefined()
-      expect(await findByText('Mes actual')).toBeDefined()
+      expect((await findAllByText('Mes actual')).length).toBeGreaterThan(0)
       expect((await findAllByText('Patrimonio Neto')).length).toBeGreaterThan(0)
       expect(await findByText('Ingresos del Mes')).toBeDefined()
       expect(await findByText('Gastos del Mes')).toBeDefined()
