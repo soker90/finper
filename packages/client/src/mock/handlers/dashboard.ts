@@ -18,15 +18,22 @@ const currentMonth = last6Months[5]
 const previousMonth = last6Months[4]
 
 const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+const totalBalance = faker.number.float({ min: 5000, max: 50000, multipleOf: 0.01 })
+const totalDebts = faker.number.float({ min: 0, max: 5000, multipleOf: 0.01 })
+const totalCreditCardDebt = faker.number.float({ min: 0, max: 2000, multipleOf: 0.01 })
+const totalLiabilities = faker.number.float({ min: 0, max: 8000, multipleOf: 0.01 })
+const investmentValue = faker.number.float({ min: 0, max: 15000, multipleOf: 0.01 })
+const pensionValue = faker.number.float({ min: 0, max: 10000, multipleOf: 0.01 })
+const netWorth = Math.round((totalBalance + investmentValue + pensionValue - totalLiabilities) * 100) / 100
 
 const DASHBOARD_STATS_DATA: DashboardStats = {
-  totalBalance: faker.number.float({ min: 5000, max: 50000, multipleOf: 0.01 }),
-  totalDebts: faker.number.float({ min: 0, max: 5000, multipleOf: 0.01 }),
-  totalCreditCardDebt: faker.number.float({ min: 0, max: 2000, multipleOf: 0.01 }),
-  totalLiabilities: faker.number.float({ min: 0, max: 8000, multipleOf: 0.01 }),
-  investmentValue: faker.number.float({ min: 0, max: 15000, multipleOf: 0.01 }),
-  pensionValue: faker.number.float({ min: 0, max: 10000, multipleOf: 0.01 }),
-  netWorth: faker.number.float({ min: 1000, max: 45000, multipleOf: 0.01 }),
+  totalBalance,
+  totalDebts,
+  totalCreditCardDebt,
+  totalLiabilities,
+  investmentValue,
+  pensionValue,
+  netWorth,
   monthlyIncome: currentMonth.income,
   monthlyExpenses: currentMonth.expenses,
   savingsRate: faker.number.float({ min: 0, max: 100, multipleOf: 0.01 }),
@@ -59,7 +66,7 @@ const DASHBOARD_STATS_DATA: DashboardStats = {
   pension: {
     employeeAmount: faker.number.float({ min: 1000, max: 10000, multipleOf: 0.01 }),
     companyAmount: faker.number.float({ min: 500, max: 5000, multipleOf: 0.01 }),
-    total: faker.number.float({ min: 2000, max: 20000, multipleOf: 0.01 }),
+    total: pensionValue,
     transactions: Array.from({ length: 6 }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1)
       return {
