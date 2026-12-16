@@ -169,7 +169,7 @@ describe('InvestmentsRepository', () => {
     expect(repository.operationsByTransaction(tx, user)).toHaveLength(1)
   })
 
-  it('returns available movement balances and supports allocations within the same investment', () => {
+  it('returns only unlinked movements for investment operations', () => {
     const candidate = addTransaction('not_computable', categoryId)
     const wrongCategory = addTransaction('not_computable', incomeCategoryId)
     const split = addTransaction('not_computable', categoryId)
@@ -188,13 +188,13 @@ describe('InvestmentsRepository', () => {
     expect(contributions.map(row => row.id)).toContain(candidate)
     expect(contributions.map(row => row.id)).not.toContain(wrongCategory)
     expect(contributions.map(row => row.id)).not.toContain(split)
-    expect(contributions.find(row => row.id === linked)?.amount).toBe(100)
+    expect(contributions.map(row => row.id)).not.toContain(linked)
     expect(contributions.map(row => row.id)).not.toContain(exhausted)
     expect(contributions.map(row => row.id)).not.toContain(linkedElsewhere)
 
     const returns = repository.matchingTransactions(investmentId, 'return_collected', user)
     expect(returns.map(row => row.id)).toContain(income)
-    expect(returns.find(row => row.id === linked)?.amount).toBe(100)
+    expect(returns.map(row => row.id)).not.toContain(linked)
     expect(returns.map(row => row.id)).not.toContain(exhausted)
     expect(returns.map(row => row.id)).not.toContain(linkedElsewhere)
     expect(returns.map(row => row.id)).toContain(candidate)
