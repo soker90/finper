@@ -4,11 +4,12 @@
 
 ### Added
 
-- **api/client**: Include the current value of investments and pension plans in the Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected. Linked non-computable contributions, capital recoveries and collected returns now reconcile account balances without affecting income or expense totals; collected income is not applied twice.
+- **api/client**: Include the current value of investments and pension plans in the Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected. Linked non-computable contributions, capital recoveries and collected returns reconcile account balances without affecting income or expense totals; collected income is not applied twice.
 
 ### Fixed
 
-- **api**: Reconcile account balances atomically when adding, editing or deleting investment operations linked to non-computable movements, and prevent changing the account of a linked movement. Use consolidated liabilities consistently in Dashboard trends.
+- **api/db**: Require each investment operation to use one complete, exclusive bank movement. Historical linked non-computable operations are reconciled once during migration. Deleting a linked operation also deletes its bank movement and reverses the account impact; deleting an investment with linked operations is blocked until those operations are removed.
+- **api**: Reconcile account balances atomically when adding or editing investment operations linked to non-computable movements, and prevent changing the account of a linked movement. Use consolidated liabilities consistently in Dashboard trends.
 
 ## [2.7.2] - 2026-12-15
 
