@@ -46,10 +46,11 @@ export class DashboardService {
     const debtsResult = debtsService.getDebts(user)
     const pensionData = this.pensionPlansService.getAggregateSummary(user)
     const investments = this.investmentsService.list(user)
-    const investmentValue = roundMoney(investments.reduce((total, investment) => {
-      const pendingReturns = Math.max(investment.returnGenerated - investment.returnCollected, 0)
-      return total + investment.outstanding + pendingReturns
+    const investmentCapital = roundMoney(investments.reduce((total, investment) => total + investment.outstanding, 0))
+    const investmentPendingReturns = roundMoney(investments.reduce((total, investment) => {
+      return total + Math.max(investment.returnGenerated - investment.returnCollected, 0)
     }, 0))
+    const investmentValue = roundMoney(investmentCapital + investmentPendingReturns)
     const pensionValue = roundMoney(pensionData.total)
 
     // Agregaciones (SQLite, síncronas)
@@ -166,6 +167,8 @@ export class DashboardService {
       totalCreditCardDebt,
       totalLiabilities,
       investmentValue,
+      investmentCapital,
+      investmentPendingReturns,
       pensionValue,
       netWorth,
       monthlyIncome,
