@@ -1,4 +1,4 @@
-import { Grid, Stack, Typography, Skeleton } from '@mui/material'
+import { Grid, Typography } from '@mui/material'
 import { FundOutlined, WalletOutlined, PieChartOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
