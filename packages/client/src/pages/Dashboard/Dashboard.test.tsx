@@ -127,7 +127,7 @@ describe('Dashboard', () => {
 
       expect(await findByText('Valor conocido de la cartera')).toBeDefined()
       expect(await findByText('Distribución de la cartera')).toBeDefined()
-      expect(await findByText('Acciones')).toBeDefined()
+      expect((await findAllByText('Acciones')).length).toBeGreaterThan(0)
       expect(await findByText('Planes de pensiones')).toBeDefined()
     })
   })
