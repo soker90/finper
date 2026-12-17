@@ -122,14 +122,14 @@ describe('Dashboard', () => {
   })
 
   describe('InvestmentsSection', () => {
-    it('renders a consolidated portfolio overview and category details', async () => {
-      const { findByText } = render(<Dashboard />)
+    it('renders compact cards for each investment category', async () => {
+      const { findByText, queryByText } = render(<Dashboard />)
 
       expect(await findByText('Valor conocido de la cartera')).toBeDefined()
-      expect(await findByText('Distribución de la cartera')).toBeDefined()
-      expect((await findAllByText('Acciones')).length).toBeGreaterThan(0)
+      expect(await findByText('Otras inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText('Resultado')).toBeDefined()
+      expect(await findByText(/Resultado:/)).toBeDefined()
+      expect(queryByText('Distribución de la cartera')).toBeNull()
     })
   })
 
