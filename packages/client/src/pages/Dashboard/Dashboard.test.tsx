@@ -151,6 +151,8 @@ describe('Dashboard', () => {
       totalCreditCardDebt: 0,
       totalLiabilities: 0,
       investmentValue: 0,
+      investmentCapital: 0,
+      investmentPendingReturns: 0,
       pensionValue: 0,
       netWorth: 1000,
       monthlyIncome: 2000,
