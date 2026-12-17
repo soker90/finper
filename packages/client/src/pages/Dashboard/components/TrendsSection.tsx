@@ -129,10 +129,10 @@ const TrendsSection = ({ stats, tickets, ticketsEnabled, ticketsLoading, chartHe
 
               <Divider />
 
-              {/* Deudas */}
+              {/* Deudas personales: préstamos y tarjetas se muestran en su propia sección */}
               <MiniKpi
-                title='Deudas Totales'
-                value={format.euro(stats.totalLiabilities)}
+                title='Deudas personales'
+                value={format.euro(stats.totalDebts)}
                 icon={<BankOutlined />}
                 color='error'
               />
