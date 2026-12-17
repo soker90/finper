@@ -5,8 +5,7 @@ import {
   ArrowUpOutlined,
   ArrowDownOutlined,
   BankOutlined,
-  FundOutlined,
-  CreditCardOutlined
+  FundOutlined
 } from '@ant-design/icons'
 import { format } from 'utils'
 import { type DashboardStats } from 'hooks'
@@ -70,18 +69,6 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
             subtitle='Valor actual de los planes'
             icon={<BankOutlined />}
             color='secondary'
-          />
-        </Grid>
-      </Grow>
-
-      <Grow in timeout={700}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <KpiCard
-            title='Deudas'
-            value={format.euro(stats.totalLiabilities)}
-            subtitle='Préstamos, tarjetas y otras deudas'
-            icon={<CreditCardOutlined />}
-            color='error'
           />
         </Grid>
       </Grow>
