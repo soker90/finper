@@ -4,7 +4,6 @@ import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
 import MainCard from 'components/MainCard'
 import SectionTitle from './SectionTitle'
-import PensionCard from './budget/PensionCard'
 import { hoverCardSx } from './shared'
 
 interface InvestmentsSectionProps {
@@ -27,8 +26,8 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
     <>
       <SectionTitle>Inversiones</SectionTitle>
 
-      <Grid size={{ xs: 12 }}>
-        <MainCard sx={hoverCardSx}>
+      <Grid size={{ xs: 12, md: 8 }}>
+        <MainCard sx={{ ...hoverCardSx, height: '100%' }}>
           <Stack spacing={2}>
             <Stack
               direction={{ xs: 'column', md: 'row' }}
@@ -118,10 +117,6 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             </Stack>
           </Stack>
         </MainCard>
-      </Grid>
-
-      <Grid size={{ xs: 12, md: 8 }}>
-        <PensionCard pension={stats.pension} pensionReturnPct={stats.pensionReturnPct} />
       </Grid>
 
       <Grid size={{ xs: 12, md: 4 }}>
