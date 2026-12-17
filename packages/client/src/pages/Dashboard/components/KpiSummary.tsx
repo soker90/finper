@@ -4,7 +4,6 @@ import {
   SafetyOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
-  BankOutlined,
   FundOutlined
 } from '@ant-design/icons'
 import { format } from 'utils'
@@ -57,18 +56,6 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
             subtitle='Capital pendiente y rendimientos por cobrar'
             icon={<FundOutlined />}
             color='info'
-          />
-        </Grid>
-      </Grow>
-
-      <Grow in timeout={650}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <KpiCard
-            title='Planes de pensiones'
-            value={format.euro(stats.pensionValue)}
-            subtitle='Valor actual de los planes'
-            icon={<BankOutlined />}
-            color='secondary'
           />
         </Grid>
       </Grow>
