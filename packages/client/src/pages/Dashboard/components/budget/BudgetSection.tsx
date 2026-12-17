@@ -93,7 +93,7 @@ const BudgetSection = ({
               : rankedAccounts.length > 0
                 ? (
                   <Stack spacing={1.5}>
-                    {rankedAccounts.slice(0, 6).map((account, index) => (
+                    {rankedAccounts.slice(0, 6).map(account => (
                       <Stack key={account.id} spacing={0.5}>
                         <Stack direction='row' justifyContent='space-between' alignItems='center'>
                           <Typography variant='body2' noWrap>{account.name}</Typography>
