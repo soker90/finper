@@ -10,7 +10,7 @@
 
 - **api/db**: Require each investment operation to use one complete, exclusive bank movement. Historical linked non-computable operations are reconciled once during migration. Deleting a linked operation reverses its account impact and removes the bank movement when no other legacy operation still references it; deleting an investment also removes its linked operations and bank movements, with account balances reversed atomically.
 - **api**: Reconcile account balances atomically when adding or editing investment operations linked to non-computable movements, and prevent changing the account of a linked movement. Use consolidated liabilities consistently in Dashboard trends.
-- **client**: Remove the duplicated liabilities KPI from Dashboard trends; the current debt total is shown only in the Patrimonio summary. Keep mock Dashboard liquidity, investments, pensions, liabilities and net worth internally consistent.
+- **client**: Keep the total liabilities KPI in Dashboard trends alongside the savings rate and pending tickets, while also including liabilities in the Patrimonio breakdown. Keep mock Dashboard liquidity, investments, pensions, liabilities and net worth internally consistent.
 
 ## [2.7.2] - 2026-12-15
 
