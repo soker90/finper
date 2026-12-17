@@ -3,8 +3,7 @@ import {
   WalletOutlined,
   SafetyOutlined,
   ArrowUpOutlined,
-  ArrowDownOutlined,
-  FundOutlined
+  ArrowDownOutlined
 } from '@ant-design/icons'
 import { format } from 'utils'
 import { type DashboardStats } from 'hooks'
@@ -48,21 +47,9 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
         </Grid>
       </Grow>
 
-      <Grow in timeout={600}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <KpiCard
-            title='Inversiones'
-            value={format.euro(stats.investmentValue)}
-            subtitle='Capital pendiente y rendimientos por cobrar'
-            icon={<FundOutlined />}
-            color='info'
-          />
-        </Grid>
-      </Grow>
-
       <SectionTitle>Mes actual</SectionTitle>
 
-      <Grow in timeout={750}>
+      <Grow in timeout={650}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <KpiCard
             title='Ingresos del Mes'
@@ -75,7 +62,7 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
         </Grid>
       </Grow>
 
-      <Grow in timeout={800}>
+      <Grow in timeout={700}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <KpiCard
             title='Gastos del Mes'
