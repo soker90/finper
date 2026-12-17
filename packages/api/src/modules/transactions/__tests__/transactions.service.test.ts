@@ -167,7 +167,6 @@ describe('Transactions Service', () => {
         date: 1000,
         transactionId: contribution._id,
         user: username
-      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
 
@@ -183,7 +182,6 @@ describe('Transactions Service', () => {
         date: 1000,
         transactionId: recovery._id,
         user: username
-      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
 
@@ -199,7 +197,6 @@ describe('Transactions Service', () => {
         date: 1000,
         transactionId: collectedReturn._id,
         user: username
-      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(650)
 
@@ -216,7 +213,6 @@ describe('Transactions Service', () => {
         date: 1000,
         transactionId: income._id,
         user: username
-      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(675)
     })
