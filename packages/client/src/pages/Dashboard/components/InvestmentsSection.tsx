@@ -14,6 +14,9 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
   const stockValue = stocks?.totalValue ?? null
   const stockCost = stocks?.totalCost ?? null
   const stockResult = stockValue !== null && stockCost !== null ? stockValue - stockCost : null
+  const stockReturnPct = stockResult !== null && stockCost !== null && stockCost > 0
+    ? (stockResult / stockCost) * 100
+    : null
   const totalKnownValue = stats.investmentValue + stats.pensionValue + (stockValue ?? 0)
   const hasCompleteValuation = !stocksLoading && !stocksError && stockValue !== null
 
@@ -21,7 +24,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
     {
       title: 'Acciones',
       value: stockValue,
-      subtitle: stockCost === null ? 'Valor de mercado' : `Coste invertido: ${format.euro(stockCost)}`,
+      subtitle: stockCost === null ? 'Valor de mercado' : `Coste: ${format.euro(stockCost)}`,
       trend: stockResult === null
         ? undefined
         : (
@@ -33,6 +36,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             sx={{ ml: 1 }}
           >
             {stockResult > 0 ? '+' : ''}{format.euro(stockResult)}
+            {stockReturnPct !== null && ` · ${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %`}
           </Typography>
           ),
       icon: <FundOutlined />,
@@ -41,7 +45,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
     {
       title: 'Otras inversiones',
       value: stats.investmentValue,
-      subtitle: 'Capital pendiente y rendimientos generados',
+      subtitle: `Capital pendiente: ${format.euro(stats.investmentCapital)} · Rendimientos por cobrar: ${format.euro(stats.investmentPendingReturns)}`,
       icon: <WalletOutlined />,
       color: 'primary'
     },
@@ -72,11 +76,11 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       <Grid size={{ xs: 12 }}>
         <Stack spacing={1.5}>
           <Stack direction='row' alignItems='baseline' spacing={1} flexWrap='wrap'>
-            <Typography variant='h5' fontWeight={600}>
+            <Typography variant='h4' fontWeight={600}>
               {stocksLoading ? <Skeleton width={140} /> : format.euro(totalKnownValue)}
             </Typography>
             <Typography variant='body2' color='textSecondary'>
-              Valor conocido de la cartera
+              Valor conocido de la cartera · valoraciones disponibles
             </Typography>
             {!hasCompleteValuation && (
               <Typography variant='caption' color='textSecondary'>
