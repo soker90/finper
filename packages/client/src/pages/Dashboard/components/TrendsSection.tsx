@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { useTheme } from '@mui/material/styles'
 import { Grid, Grow, Typography, Box, Stack, Avatar, Button, Chip, Divider } from '@mui/material'
-import { FileTextOutlined, ClockCircleOutlined, DollarOutlined } from '@ant-design/icons'
+import { FileTextOutlined, ClockCircleOutlined, DollarOutlined, BankOutlined } from '@ant-design/icons'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend
 } from 'recharts'
@@ -125,6 +125,16 @@ const TrendsSection = ({ stats, tickets, ticketsEnabled, ticketsLoading, chartHe
                 value={`${stats.savingsRate.toFixed(1)}%`}
                 icon={<DollarOutlined />}
                 color={stats.savingsRate >= 20 ? 'success' : 'warning'}
+              />
+
+              <Divider />
+
+              {/* Deudas */}
+              <MiniKpi
+                title='Deudas Totales'
+                value={format.euro(stats.totalLiabilities)}
+                icon={<BankOutlined />}
+                color='error'
               />
             </Stack>
           </MainCard>
