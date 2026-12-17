@@ -1,10 +1,9 @@
-import { Grid, Grow, Stack } from '@mui/material'
+import { Grid, Grow } from '@mui/material'
 import { type DashboardStats } from 'hooks'
 import { type Account, type Budget } from 'types'
 import SectionTitle from '../SectionTitle'
 import BudgetCard from './BudgetCard'
 import AccountsPieChart from './AccountsPieChart'
-import PensionCard from './PensionCard'
 import { BudgetCardSkeleton, PieChartSkeleton } from '../DashboardStates'
 import MainCard from 'components/MainCard'
 import { hoverCardSx } from '../shared'
@@ -23,7 +22,6 @@ interface BudgetSectionProps {
 }
 
 const BudgetSection = ({
-  stats,
   accounts,
   accountsLoading,
   budgetExpenses,
@@ -69,18 +67,15 @@ const BudgetSection = ({
 
     <Grow in timeout={1200}>
       <Grid size={{ xs: 12, md: 4 }}>
-        <Stack spacing={3}>
-          {accountsLoading
-            ? (
-              <MainCard title='Distribución por cuentas' sx={hoverCardSx}>
-                <PieChartSkeleton height={isMobile ? 280 : 270} />
-              </MainCard>
-              )
-            : (
-              <AccountsPieChart accounts={accounts} chartColors={chartColors} isMobile={isMobile} />
-              )}
-          <PensionCard pension={stats.pension} pensionReturnPct={stats.pensionReturnPct} />
-        </Stack>
+        {accountsLoading
+          ? (
+            <MainCard title='Distribución por cuentas' sx={hoverCardSx}>
+              <PieChartSkeleton height={isMobile ? 280 : 270} />
+            </MainCard>
+            )
+          : (
+            <AccountsPieChart accounts={accounts} chartColors={chartColors} isMobile={isMobile} />
+            )}
       </Grid>
     </Grow>
   </>
