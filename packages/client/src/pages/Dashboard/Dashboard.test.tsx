@@ -43,9 +43,8 @@ describe('Dashboard', () => {
 
       expect(await findByText('Patrimonio')).toBeDefined()
       expect(await findByText('Liquidez')).toBeDefined()
-      expect(await findByText('Inversiones')).toBeDefined()
       expect(await findByText('Deudas personales')).toBeDefined()
-      expect(await findByText('Inversiones')).toBeDefined()
+      expect((await findAllByText('Inversiones')).length).toBeGreaterThan(0)
       expect((await findAllByText('Mes actual')).length).toBeGreaterThan(0)
       expect((await findAllByText('Patrimonio Neto')).length).toBeGreaterThan(0)
       expect(await findByText('Ingresos del Mes')).toBeDefined()
@@ -114,11 +113,22 @@ describe('Dashboard', () => {
       expect(await findByText('Presupuesto ingresos')).toBeDefined()
     })
 
-    it('renders accounts distribution without duplicating pension details', async () => {
-      const { findByText, findAllByText } = render(<Dashboard />)
+    it('renders account distribution and the account balance breakdown', async () => {
+      const { findByText } = render(<Dashboard />)
 
       expect(await findByText('Distribución por cuentas')).toBeDefined()
-      expect(findAllByText('Pensión')).resolves.toBeDefined()
+      expect(await findByText('Saldo por cuenta')).toBeDefined()
+    })
+  })
+
+  describe('InvestmentsSection', () => {
+    it('renders a consolidated portfolio overview and category details', async () => {
+      const { findByText } = render(<Dashboard />)
+
+      expect(await findByText('Valor conocido de la cartera')).toBeDefined()
+      expect(await findByText('Distribución de la cartera')).toBeDefined()
+      expect(await findByText('Acciones')).toBeDefined()
+      expect(await findByText('Planes de pensiones')).toBeDefined()
     })
   })
 
