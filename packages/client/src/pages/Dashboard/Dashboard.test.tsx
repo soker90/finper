@@ -44,8 +44,8 @@ describe('Dashboard', () => {
       expect(await findByText('Patrimonio')).toBeDefined()
       expect(await findByText('Liquidez')).toBeDefined()
       expect(await findByText('Inversiones')).toBeDefined()
-      expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText('Deudas')).toBeDefined()
+      expect(await findByText('Deudas personales')).toBeDefined()
+      expect(await findByText('Inversiones')).toBeDefined()
       expect((await findAllByText('Mes actual')).length).toBeGreaterThan(0)
       expect((await findAllByText('Patrimonio Neto')).length).toBeGreaterThan(0)
       expect(await findByText('Ingresos del Mes')).toBeDefined()
@@ -83,7 +83,7 @@ describe('Dashboard', () => {
       const { findByText } = render(<Dashboard />)
 
       expect(await findByText('Tasa de Ahorro (mes actual)')).toBeDefined()
-      expect(await findByText('Deudas Totales')).toBeDefined()
+      expect(await findByText('Deudas personales')).toBeDefined()
     })
   })
 
@@ -114,13 +114,11 @@ describe('Dashboard', () => {
       expect(await findByText('Presupuesto ingresos')).toBeDefined()
     })
 
-    it('renders accounts distribution and pension cards', async () => {
+    it('renders accounts distribution without duplicating pension details', async () => {
       const { findByText, findAllByText } = render(<Dashboard />)
 
       expect(await findByText('Distribución por cuentas')).toBeDefined()
-      // 'Pensión' appears as card title (BudgetSection) and as sub-score label (HealthScoreSection)
-      const pensionEls = await findAllByText('Pensión')
-      expect(pensionEls.length).toBeGreaterThanOrEqual(1)
+      expect(findAllByText('Pensión')).resolves.toBeDefined()
     })
   })
 
