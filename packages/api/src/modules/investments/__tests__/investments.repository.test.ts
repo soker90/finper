@@ -112,8 +112,13 @@ describe('InvestmentsRepository', () => {
     db.update(accounts).set({ balance: 500 }).where(eq(accounts.id, accountId)).run()
     const contributionTransaction = addTransaction('not_computable', categoryId, 500)
     repository.addOperation({
-      investmentId, type: 'contribution', amount: 500, date: 1000,
-      transactionId: contributionTransaction, user
+      investmentId,
+      type: 'contribution',
+      amount: 500,
+      date: 1000,
+      transactionId: contributionTransaction,
+      user
+    
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(0)
 
@@ -149,8 +154,13 @@ describe('InvestmentsRepository', () => {
     db.update(accounts).set({ balance: 100 }).where(eq(accounts.id, accountId)).run()
     const incomeTransaction = addTransaction('income', incomeCategoryId, 50)
     repository.addOperation({
-      investmentId, type: 'return_collected', amount: 50, date: 1000,
-      transactionId: incomeTransaction, user
+      investmentId,
+      type: 'return_collected',
+      amount: 50,
+      date: 1000,
+      transactionId: incomeTransaction,
+      user
+    
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(100)
   })
@@ -187,7 +197,14 @@ describe('InvestmentsRepository', () => {
     expect(repository.hasSplits(tx, user)).toBe(false)
     db.insert(transactionSplits).values({ id: generateId(), transactionId: tx, categoryId, amount: 100, user }).run()
     expect(repository.hasSplits(tx, user)).toBe(true)
-    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: tx, user })
+    repository.addOperation({
+      investmentId,
+      type: 'contribution',
+      amount: 100,
+      date: 1000,
+      transactionId: tx,
+      user
+     })
     expect(repository.operationsByTransaction(tx, user)).toHaveLength(1)
   })
 
@@ -201,9 +218,30 @@ describe('InvestmentsRepository', () => {
     const linkedElsewhere = addTransaction('not_computable', categoryId)
     const otherInvestment = repository.create({ name: 'Otro', type: 'deposit', startDate: 1, user })
     db.insert(transactionSplits).values({ id: generateId(), transactionId: split, categoryId, amount: 100, user }).run()
-    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: linked, user })
-    repository.addOperation({ investmentId, type: 'contribution', amount: 100, date: 1000, transactionId: exhausted, user })
-    repository.addOperation({ investmentId: otherInvestment.id, type: 'contribution', amount: 40, date: 1000, transactionId: linkedElsewhere, user })
+    repository.addOperation({
+      investmentId,
+      type: 'contribution',
+      amount: 100,
+      date: 1000,
+      transactionId: linked,
+      user
+     })
+    repository.addOperation({
+      investmentId,
+      type: 'contribution',
+      amount: 100,
+      date: 1000,
+      transactionId: exhausted,
+      user
+     })
+    repository.addOperation({
+      investmentId: otherInvestment.id,
+      type: 'contribution',
+      amount: 40,
+      date: 1000,
+      transactionId: linkedElsewhere,
+      user
+     })
     repository.setSettings(categoryId, user)
 
     const contributions = repository.matchingTransactions(investmentId, 'contribution', user)
