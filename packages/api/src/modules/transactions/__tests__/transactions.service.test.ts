@@ -161,8 +161,13 @@ describe('Transactions Service', () => {
       }))
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(1000)
       investmentsService.addOperation({
-        investmentId, type: 'contribution', amount: 500, date: 1000,
-        transactionId: contribution._id, user: username
+        investmentId,
+        type: 'contribution',
+        amount: 500,
+        date: 1000,
+        transactionId: contribution._id,
+        user: username
+      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
 
@@ -172,8 +177,13 @@ describe('Transactions Service', () => {
         amount: 100
       }))
       investmentsService.addOperation({
-        investmentId, type: 'capital_recovery', amount: 100, date: 1000,
-        transactionId: recovery._id, user: username
+        investmentId,
+        type: 'capital_recovery',
+        amount: 100,
+        date: 1000,
+        transactionId: recovery._id,
+        user: username
+      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
 
@@ -183,8 +193,13 @@ describe('Transactions Service', () => {
         amount: 50
       }))
       investmentsService.addOperation({
-        investmentId, type: 'return_collected', amount: 50, date: 1000,
-        transactionId: collectedReturn._id, user: username
+        investmentId,
+        type: 'return_collected',
+        amount: 50,
+        date: 1000,
+        transactionId: collectedReturn._id,
+        user: username
+      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(650)
 
@@ -195,8 +210,13 @@ describe('Transactions Service', () => {
       }))
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(675)
       investmentsService.addOperation({
-        investmentId, type: 'return_collected', amount: 25, date: 1000,
-        transactionId: income._id, user: username
+        investmentId,
+        type: 'return_collected',
+        amount: 25,
+        date: 1000,
+        transactionId: income._id,
+        user: username
+      
       })
       expect(sqliteDb.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(675)
     })
