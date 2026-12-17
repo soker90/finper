@@ -77,20 +77,32 @@ describe('InvestmentsRepository', () => {
     const collectedReturnTransaction = addTransaction('not_computable', categoryId, 50)
 
     const contribution = repository.addOperation({
-      investmentId, type: 'contribution', amount: 500, date: 1000,
-      transactionId: contributionTransaction, user
+      investmentId,
+      type: 'contribution',
+      amount: 500,
+      date: 1000,
+      transactionId: contributionTransaction,
+      user
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
 
     const recovery = repository.addOperation({
-      investmentId, type: 'capital_recovery', amount: 100, date: 1000,
-      transactionId: recoveryTransaction, user
+      investmentId,
+      type: 'capital_recovery',
+      amount: 100,
+      date: 1000,
+      transactionId: recoveryTransaction,
+      user
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(600)
 
     const collectedReturn = repository.addOperation({
-      investmentId, type: 'return_collected', amount: 50, date: 1000,
-      transactionId: collectedReturnTransaction, user
+      investmentId,
+      type: 'return_collected',
+      amount: 50,
+      date: 1000,
+      transactionId: collectedReturnTransaction,
+      user
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(650)
 
@@ -118,7 +130,6 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: contributionTransaction,
       user
-    
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(0)
 
@@ -132,12 +143,20 @@ describe('InvestmentsRepository', () => {
     db.update(accounts).set({ balance: 1000 }).where(eq(accounts.id, accountId)).run()
     const movement = addTransaction('not_computable', categoryId, 100)
     const contribution = repository.addOperation({
-      investmentId, type: 'contribution', amount: 60, date: 1000,
-      transactionId: movement, user
+      investmentId,
+      type: 'contribution',
+      amount: 60,
+      date: 1000,
+      transactionId: movement,
+      user
     })
     const recovery = repository.addOperation({
-      investmentId, type: 'capital_recovery', amount: 40, date: 1000,
-      transactionId: movement, user
+      investmentId,
+      type: 'capital_recovery',
+      amount: 40,
+      date: 1000,
+      transactionId: movement,
+      user
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(980)
 
@@ -160,7 +179,6 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: incomeTransaction,
       user
-    
     })
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(100)
   })
@@ -169,8 +187,12 @@ describe('InvestmentsRepository', () => {
     db.update(accounts).set({ balance: 150 }).where(eq(accounts.id, accountId)).run()
     const incomeTransaction = addTransaction('income', incomeCategoryId, 50)
     const operation = repository.addOperation({
-      investmentId, type: 'return_collected', amount: 50, date: 1000,
-      transactionId: incomeTransaction, user
+      investmentId,
+      type: 'return_collected',
+      amount: 50,
+      date: 1000,
+      transactionId: incomeTransaction,
+      user
     })
 
     repository.deleteOperation(operation.id, investmentId, user)
@@ -204,7 +226,7 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: tx,
       user
-     })
+    })
     expect(repository.operationsByTransaction(tx, user)).toHaveLength(1)
   })
 
@@ -225,7 +247,7 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: linked,
       user
-     })
+    })
     repository.addOperation({
       investmentId,
       type: 'contribution',
@@ -233,7 +255,7 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: exhausted,
       user
-     })
+    })
     repository.addOperation({
       investmentId: otherInvestment.id,
       type: 'contribution',
@@ -241,7 +263,7 @@ describe('InvestmentsRepository', () => {
       date: 1000,
       transactionId: linkedElsewhere,
       user
-     })
+    })
     repository.setSettings(categoryId, user)
 
     const contributions = repository.matchingTransactions(investmentId, 'contribution', user)
