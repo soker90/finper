@@ -81,6 +81,8 @@ describe('Dashboard Service (Part B - getStats)', () => {
     expect(result.totalCreditCardDebt).toBe(150)
     expect(result.totalLiabilities).toBe(5150)
     expect(result.investmentValue).toBe(430)
+    expect(result.investmentCapital).toBe(400)
+    expect(result.investmentPendingReturns).toBe(30)
     expect(result.pensionValue).toBe(50)
     expect(result.netWorth).toBe(-4170)
     expect(result.monthlyIncome).toBe(2000)
