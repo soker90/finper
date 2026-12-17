@@ -30,6 +30,8 @@ export interface DashboardStatsResult {
   totalCreditCardDebt: number
   totalLiabilities: number
   investmentValue: number
+  investmentCapital: number
+  investmentPendingReturns: number
   pensionValue: number
   netWorth: number
 
