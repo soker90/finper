@@ -13,7 +13,7 @@ import SpendingRhythm from './components/SpendingRhythm'
 import BudgetSection from './components/budget'
 import MonthAnalysis from './components/month-analysis'
 import HealthScoreSection from './components/health-score'
-import StocksWidget from './components/StocksWidget'
+import InvestmentsSection from './components/InvestmentsSection'
 
 const now = new Date()
 const currentYear = String(now.getFullYear())
@@ -70,7 +70,7 @@ const Dashboard = () => {
 
       <GoalsWidget />
 
-      <StocksWidget />
+      <InvestmentsSection stats={stats} />
     </Grid>
   )
 }
