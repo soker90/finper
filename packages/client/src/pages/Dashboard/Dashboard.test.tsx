@@ -113,11 +113,11 @@ describe('Dashboard', () => {
       expect(await findByText('Presupuesto ingresos')).toBeDefined()
     })
 
-    it('renders account distribution and the account balance breakdown', async () => {
+    it('keeps the pension detail card alongside account distribution', async () => {
       const { findByText } = render(<Dashboard />)
 
       expect(await findByText('Distribución por cuentas')).toBeDefined()
-      expect(await findByText('Saldo por cuenta')).toBeDefined()
+      expect(await findByText('Pensión')).toBeDefined()
     })
   })
 
@@ -129,6 +129,7 @@ describe('Dashboard', () => {
       expect(await findByText('Distribución de la cartera')).toBeDefined()
       expect((await findAllByText('Acciones')).length).toBeGreaterThan(0)
       expect(await findByText('Planes de pensiones')).toBeDefined()
+      expect(await findByText('Resultado')).toBeDefined()
     })
   })
 
