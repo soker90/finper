@@ -74,24 +74,19 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       <SectionTitle>Inversiones</SectionTitle>
 
       <Grid size={{ xs: 12 }}>
-        <Stack spacing={1.5}>
-          <Stack direction='row' alignItems='baseline' spacing={1} flexWrap='wrap'>
-            <Typography variant='h4' fontWeight={600}>
-              {stocksLoading ? <Skeleton width={140} /> : format.euro(totalKnownValue)}
-            </Typography>
-            <Typography variant='body2' color='textSecondary'>
-              Valor conocido de la cartera · valoraciones disponibles
-            </Typography>
-            {!hasCompleteValuation && (
-              <Typography variant='caption' color='textSecondary'>
-                (valoración parcial)
-              </Typography>
-            )}
-          </Stack>
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <KpiCard
+              title='Cartera total'
+              value={stocksLoading ? 'Cargando…' : format.euro(totalKnownValue)}
+              subtitle={hasCompleteValuation ? 'Valor de todas las inversiones' : 'Valoración parcial disponible'}
+              icon={<WalletOutlined />}
+              color='primary'
+            />
+          </Grid>
 
-          <Grid container spacing={3}>
-            {items.map(item => (
-              <Grid key={item.title} size={{ xs: 12, sm: 6, md: 4 }}>
+          {items.map(item => (
+              <Grid key={item.title} size={{ xs: 12, sm: 6, md: 3 }}>
                 <KpiCard
                   title={item.title}
                   value={
@@ -105,9 +100,8 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                   color={item.color}
                 />
               </Grid>
-            ))}
-          </Grid>
-        </Stack>
+          ))}
+        </Grid>
       </Grid>
     </>
   )
