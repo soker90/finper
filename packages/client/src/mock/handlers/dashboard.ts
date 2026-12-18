@@ -23,7 +23,9 @@ const totalDebts = faker.number.float({ min: 0, max: 5000, multipleOf: 0.01 })
 const totalCreditCardDebt = faker.number.float({ min: 0, max: 2000, multipleOf: 0.01 })
 const totalLoansPending = faker.number.float({ min: 0, max: 5000, multipleOf: 0.01 })
 const totalLiabilities = Math.round((totalDebts + totalLoansPending + totalCreditCardDebt) * 100) / 100
-const investmentValue = faker.number.float({ min: 0, max: 15000, multipleOf: 0.01 })
+const investmentCapital = faker.number.float({ min: 0, max: 12000, multipleOf: 0.01 })
+const investmentPendingReturns = faker.number.float({ min: 0, max: 3000, multipleOf: 0.01 })
+const investmentValue = Math.round((investmentCapital + investmentPendingReturns) * 100) / 100
 const pensionValue = faker.number.float({ min: 0, max: 10000, multipleOf: 0.01 })
 const netWorth = Math.round((totalBalance + investmentValue + pensionValue - totalLiabilities) * 100) / 100
 
@@ -33,6 +35,8 @@ const DASHBOARD_STATS_DATA: DashboardStats = {
   totalCreditCardDebt,
   totalLiabilities,
   investmentValue,
+  investmentCapital,
+  investmentPendingReturns,
   pensionValue,
   netWorth,
   monthlyIncome: currentMonth.income,
