@@ -1,4 +1,4 @@
-import { Grid, Typography } from '@mui/material'
+import { Grid, Chip } from '@mui/material'
 import { FundOutlined, WalletOutlined, PieChartOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
@@ -28,24 +28,22 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       trend: stockResult === null
         ? undefined
         : (
-          <Typography
-            component='span'
-            variant='caption'
-            fontWeight={600}
-            sx={{ ml: 1, color: stockResult >= 0 ? 'success.main' : 'error.main', display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-          >
-            {stockResult >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
-            {stockResult > 0 ? '+' : ''}{format.euro(stockResult)}
-            {stockReturnPct !== null && ` · ${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %`}
-          </Typography>
-          ),
+          <Chip
+            size='small'
+            variant='outlined'
+            color={stockResult >= 0 ? 'success' : 'error'}
+            icon={stockResult >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+            label={`${stockResult > 0 ? '+' : ''}${format.euro(stockResult)}${stockReturnPct !== null ? ` · ${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %` : ''}`}
+            sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
+          />
+        ),
       icon: <FundOutlined />,
       color: stockResult === null ? 'primary' : stockResult >= 0 ? 'success' : 'error'
     },
     {
       title: 'Otras inversiones',
       value: stats.investmentValue,
-      subtitle: `Capital pendiente: ${format.euro(stats.investmentCapital)} · Rendimientos por cobrar: ${format.euro(stats.investmentPendingReturns)}`,
+      subtitle: `Capital: ${format.euro(stats.investmentCapital)} · Por cobrar: ${format.euro(stats.investmentPendingReturns)}`,
       icon: <WalletOutlined />,
       color: 'info'
     },
@@ -54,16 +52,15 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       value: stats.pensionValue,
       subtitle: 'Rentabilidad acumulada',
       trend: (
-        <Typography
-          component='span'
-          variant='caption'
-          fontWeight={600}
-          sx={{ ml: 1, color: stats.pensionReturnPct >= 0 ? 'success.main' : 'error.main', display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-        >
-          {stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
-          {stats.pensionReturnPct >= 0 ? '+' : ''}{stats.pensionReturnPct.toFixed(2)} %
-        </Typography>
-        ),
+        <Chip
+          size='small'
+          variant='outlined'
+          color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
+          icon={stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+          label={`${stats.pensionReturnPct >= 0 ? '+' : ''}${stats.pensionReturnPct.toFixed(2)} %`}
+          sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
+        />
+      ),
       icon: <PieChartOutlined />,
       color: stats.pensionReturnPct >= 0 ? 'success' : 'error'
     }
