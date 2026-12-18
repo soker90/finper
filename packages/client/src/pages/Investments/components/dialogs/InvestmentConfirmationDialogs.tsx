@@ -95,7 +95,7 @@ export const DeleteInvestmentDialog = ({
               ? `Se eliminará la inversión «${investment.name}», todas sus operaciones y los movimientos bancarios vinculados. Los saldos de las cuentas se ajustarán.`
               : `Se eliminará la inversión «${investment.name}» y su histórico de operaciones.`
             : operation?.operation.transaction
-              ? `Se eliminará la operación «${operationLabel}». Si era la última operación vinculada, también se eliminará el movimiento bancario y se ajustará el saldo de la cuenta.`
+              ? `Se eliminará la operación «${operationLabel}» y se revertirá su efecto en el saldo de la cuenta. Si era la última operación vinculada, también se eliminará el movimiento bancario.`
               : `Se eliminará la operación «${operationLabel}».`}
         </Typography>
       </Grid>
