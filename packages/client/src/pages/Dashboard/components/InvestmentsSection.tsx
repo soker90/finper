@@ -43,9 +43,14 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             <KpiCard
               title='Cartera total'
               value={stocksLoading ? 'Cargando…' : format.euro(totalKnownValue)}
-              subtitle={hasCompleteValuation ? 'Valor de todas las inversiones' : 'Valoración parcial disponible'}
+              subtitle='Valor de las tres categorías'
               icon={<WalletOutlined />}
               color='primary'
+              footer={(
+                <Typography variant='caption' color='textSecondary'>
+                  {hasCompleteValuation ? 'Valoración actualizada' : 'Falta alguna valoración'}
+                </Typography>
+              )}
             />
           </Grid>
 
@@ -53,14 +58,14 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             <KpiCard
               title='Acciones'
               value={stocksLoading ? 'Cargando…' : stockValue === null ? 'No disponible' : format.euro(stockValue)}
-              subtitle={stockCost === null ? 'Valor de mercado' : `Coste invertido: ${format.euro(stockCost)}`}
+              subtitle={stockCost === null ? 'Valor de mercado' : `Coste: ${format.euro(stockCost)}`}
               icon={<FundOutlined />}
               color={stockResult === null ? 'primary' : stockResult >= 0 ? 'success' : 'error'}
               footer={stockResult === null
                 ? undefined
                 : (
                   <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={1}>
-                    <Typography variant='caption' color='textSecondary'>Resultado</Typography>
+                    <Typography variant='caption' color='textSecondary'>Resultado total</Typography>
                     <Stack direction='row' alignItems='center' spacing={0.75}>
                       <Performance value={stockResult} />
                       {stockReturnPct !== null && (
@@ -82,7 +87,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             <KpiCard
               title='Otras inversiones'
               value={format.euro(stats.investmentValue)}
-              subtitle='Capital pendiente y rendimientos por cobrar'
+              subtitle='Desglose de la inversión'
               icon={<WalletOutlined />}
               color='info'
               footer={
