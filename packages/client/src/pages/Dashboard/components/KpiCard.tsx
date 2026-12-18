@@ -15,8 +15,8 @@ interface KpiCardProps {
 }
 
 const KpiCard = ({ title, value, subtitle, icon, trend, footer, color = 'primary', testId }: KpiCardProps) => (
-  <MainCard contentSX={{ p: 2.25 }} sx={hoverCardSx} data-testid={testId}>
-    <Stack spacing={0.5}>
+  <MainCard contentSX={{ p: 2.25, height: '100%' }} sx={{ ...hoverCardSx, height: '100%' }} data-testid={testId}>
+    <Stack spacing={0.75} sx={{ height: '100%', minHeight: 116 }}>
       <Stack
         direction='row'
         sx={{
