@@ -1,5 +1,5 @@
 import { Grid, Typography } from '@mui/material'
-import { FundOutlined, WalletOutlined, PieChartOutlined } from '@ant-design/icons'
+import { FundOutlined, WalletOutlined, PieChartOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
 import KpiCard from './KpiCard'
@@ -35,6 +35,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             color={stockResult >= 0 ? 'success.main' : 'error.main'}
             sx={{ ml: 1 }}
           >
+            {stockResult >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
             {stockResult > 0 ? '+' : ''}{format.euro(stockResult)}
             {stockReturnPct !== null && ` · ${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %`}
           </Typography>
@@ -47,7 +48,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       value: stats.investmentValue,
       subtitle: `Capital pendiente: ${format.euro(stats.investmentCapital)} · Rendimientos por cobrar: ${format.euro(stats.investmentPendingReturns)}`,
       icon: <WalletOutlined />,
-      color: 'primary'
+      color: 'info'
     },
     {
       title: 'Planes de pensiones',
@@ -61,11 +62,12 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
           color={stats.pensionReturnPct >= 0 ? 'success.main' : 'error.main'}
           sx={{ ml: 1 }}
         >
+          {stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
           {stats.pensionReturnPct >= 0 ? '+' : ''}{stats.pensionReturnPct.toFixed(2)} %
         </Typography>
         ),
       icon: <PieChartOutlined />,
-      color: 'success'
+      color: stats.pensionReturnPct >= 0 ? 'success' : 'error'
     }
   ]
 
