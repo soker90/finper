@@ -114,7 +114,7 @@ describe('Dashboard', () => {
     })
 
     it('keeps the pension detail card alongside account distribution', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText, findAllByText } = renderWithFreshCache()
 
       expect(await findByText('Distribución por cuentas')).toBeDefined()
       expect((await findAllByText('Pensión')).length).toBeGreaterThan(0)
