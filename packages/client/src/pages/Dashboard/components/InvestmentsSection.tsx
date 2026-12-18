@@ -9,6 +9,18 @@ interface InvestmentsSectionProps {
   stats: DashboardStats
 }
 
+interface StockInvestmentCardProps {
+  value: number | null
+  cost: number | null
+  isLoading: boolean
+}
+
+interface PortfolioTotalCardProps extends InvestmentsSectionProps {
+  stockValue: number | null
+  isLoading: boolean
+  hasError: boolean
+}
+
 interface PerformanceChipProps {
   value: number
   amount?: number
@@ -34,10 +46,7 @@ const PerformanceChip = ({ value, amount, percentage = false }: PerformanceChipP
   )
 }
 
-const StockInvestmentCard = () => {
-  const { summary, isLoading, error } = useStocksSummary()
-  const value = summary?.totalValue ?? null
-  const cost = summary?.totalCost ?? null
+const StockInvestmentCard = ({ value, cost, isLoading }: StockInvestmentCardProps) => {
   const result = value !== null && cost !== null ? value - cost : null
   const returnPct = result !== null && cost !== null && cost > 0
     ? (result / cost) * 100
@@ -101,11 +110,9 @@ const PensionPlanCard = ({ stats }: InvestmentsSectionProps) => (
   />
 )
 
-const PortfolioTotalCard = ({ stats }: InvestmentsSectionProps) => {
-  const { summary, isLoading, error } = useStocksSummary()
-  const stockValue = summary?.totalValue ?? null
+const PortfolioTotalCard = ({ stats, stockValue, isLoading, hasError }: PortfolioTotalCardProps) => {
   const totalKnownValue = stats.investmentValue + stats.pensionValue + (stockValue ?? 0)
-  const hasCompleteValuation = !isLoading && !error && stockValue !== null
+  const hasCompleteValuation = !isLoading && !hasError && stockValue !== null
 
   return (
     <KpiCard
@@ -123,16 +130,21 @@ const PortfolioTotalCard = ({ stats }: InvestmentsSectionProps) => {
   )
 }
 
-const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => (
+const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
+  const { summary, isLoading, error } = useStocksSummary()
+  const stockValue = summary?.totalValue ?? null
+  const stockCost = summary?.totalCost ?? null
+
+  return (
   <>
     <SectionTitle>Inversiones</SectionTitle>
     <Grid size={{ xs: 12 }}>
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <PortfolioTotalCard stats={stats} />
+          <PortfolioTotalCard stats={stats} stockValue={stockValue} isLoading={isLoading} hasError={Boolean(error)} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StockInvestmentCard />
+          <StockInvestmentCard value={stockValue} cost={stockCost} isLoading={isLoading} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <OtherInvestmentsCard stats={stats} />
@@ -143,6 +155,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => (
       </Grid>
     </Grid>
   </>
-)
+  )
+}
 
 export default InvestmentsSection
