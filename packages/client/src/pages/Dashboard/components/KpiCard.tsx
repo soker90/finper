@@ -43,7 +43,7 @@ const KpiCard = ({ title, value, subtitle, icon, trend, footer, color = 'primary
       {footer && (
         <>
           <Divider sx={{ my: 1 }} />
-          {footer}
+          <Stack sx={{ mt: 'auto' }}>{footer}</Stack>
         </>
       )}
     </Stack>
