@@ -44,7 +44,10 @@ const serializeInvestmentDetail = (investment: Investment, operations: Investmen
 }
 
 export class InvestmentsService {
-  constructor (private repository: Repository) {}
+  constructor (
+    private repository: Repository,
+    private onLinkedTransactionDeleted?: (subscriptionId: string) => void
+  ) {}
 
   public list (user: string) {
     const investments = this.repository.list(user)
@@ -89,7 +92,9 @@ export class InvestmentsService {
 
   public delete (id: string, user: string) {
     if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
-    this.repository.deleteInvestment(id, user)
+    for (const subscriptionId of this.repository.deleteInvestment(id, user)) {
+      this.onLinkedTransactionDeleted?.(subscriptionId)
+    }
   }
 
   private isValidMovement (type: string, transaction: ReturnType<Repository['findTransaction']>, categoryId?: string) {
@@ -176,7 +181,8 @@ export class InvestmentsService {
       const recovered = operations.filter((operation) => operation.type === 'capital_recovery').reduce((sum, operation) => sum + toCents(operation.amount), 0)
       if (recovered > contributed) throw Boom.badData('No se puede eliminar: existen recuperaciones de este capital').output
     }
-    this.repository.deleteOperation(operationId, investmentId, user)
+    const subscriptionId = this.repository.deleteOperation(operationId, investmentId, user)
+    if (subscriptionId) this.onLinkedTransactionDeleted?.(subscriptionId)
   }
 
   public matchingTransactions (investmentId: string, type: string, user: string) {
