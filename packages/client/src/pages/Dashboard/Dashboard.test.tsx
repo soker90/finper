@@ -9,7 +9,7 @@ import Dashboard from './index'
 // Wrap in a fresh SWR cache so previous test data does not bleed through
 const renderWithFreshCache = () =>
   render(
-    <SWRConfig value={{ provider: () => new Map() }}>
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
       <Dashboard />
     </SWRConfig>
   )
@@ -17,7 +17,7 @@ const renderWithFreshCache = () =>
 describe('Dashboard', () => {
   // ── Estado inicial ────────────────────────────────────────────────────────
   it('renders loading state initially', () => {
-    const { container } = render(<Dashboard />)
+    const { container } = renderWithFreshCache()
 
     const skeleton = container.querySelector('.MuiSkeleton-root')
     expect(skeleton).toBeDefined()
@@ -41,7 +41,7 @@ describe('Dashboard', () => {
     it('renders the patrimony breakdown and monthly KPI card titles', async () => {
       const { findByText, findAllByText } = render(<Dashboard />)
 
-      expect(await findByText('Patrimonio')).toBeDefined()
+      expect(await findByText('Resumen')).toBeDefined()
       expect(await findByText('Liquidez')).toBeDefined()
       expect(await findByText('Deudas personales')).toBeDefined()
       expect((await findAllByText('Inversiones')).length).toBeGreaterThan(0)
@@ -117,7 +117,7 @@ describe('Dashboard', () => {
       const { findByText } = render(<Dashboard />)
 
       expect(await findByText('Distribución por cuentas')).toBeDefined()
-      expect(await findByText('Pensión')).toBeDefined()
+      expect((await findAllByText('Pensión')).length).toBeGreaterThan(0)
     })
   })
 
@@ -125,10 +125,10 @@ describe('Dashboard', () => {
     it('renders compact cards for each investment category', async () => {
       const { findByText, queryByText } = render(<Dashboard />)
 
-      expect(await findByText('Valor conocido de la cartera')).toBeDefined()
+      expect(await findByText('Cartera total')).toBeDefined()
       expect(await findByText('Otras inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText(/Resultado:/)).toBeDefined()
+      expect(await findByText('Resultado')).toBeDefined()
       expect(queryByText('Distribución de la cartera')).toBeNull()
     })
   })
