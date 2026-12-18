@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm'
 import { type DB, schema, generateId } from '@soker90/finper-db'
 
-const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits, subscriptionCandidates } = schema
+const { investments, investmentTransactions, investmentSettings, categories, transactions, transactionSplits, subscriptionCandidates, creditCardMovements } = schema
 
 type Investment = typeof investments.$inferSelect
 type NewInvestment = typeof investments.$inferInsert
@@ -59,6 +59,15 @@ const getDeleteBalanceImpact = (
   if (transaction?.type === 'income') return -transaction.amount
   return -getAccountBalanceImpact(operation, transaction)
 }
+
+const isCreditCardSettlement = (tx: DBTransaction, transactionId: string, user: string): boolean =>
+  Boolean(tx.select({ id: creditCardMovements.id })
+    .from(creditCardMovements)
+    .where(and(
+      eq(creditCardMovements.transactionId, transactionId),
+      eq(creditCardMovements.user, user)
+    ))
+    .get())
 
 const getMatchingTransactions = (db: DB, investmentId: string, type: string, user: string) => {
   const settings = db.select()
@@ -169,8 +178,9 @@ export const createInvestmentsRepository = (db: DB) => ({
           .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
           .get()
         if (!transaction) continue
+        const isCardSettlement = isCreditCardSettlement(tx, transaction.id, user)
         if (transaction.type === 'income') {
-          if (!adjustedIncomeTransactions.has(transaction.id)) {
+          if (!isCardSettlement && !adjustedIncomeTransactions.has(transaction.id)) {
             adjustAccountBalance(tx, transaction, -transaction.amount, user)
             adjustedIncomeTransactions.add(transaction.id)
           }
@@ -188,6 +198,7 @@ export const createInvestmentsRepository = (db: DB) => ({
         .run()
 
       for (const transaction of linkedTransactions.values()) {
+        if (isCreditCardSettlement(tx, transaction.id, user)) continue
         tx.delete(subscriptionCandidates)
           .where(and(eq(subscriptionCandidates.transactionId, transaction.id), eq(subscriptionCandidates.user, user)))
           .run()
@@ -291,6 +302,7 @@ export const createInvestmentsRepository = (db: DB) => ({
           .where(and(eq(transactions.id, operation.transactionId), eq(transactions.user, user)))
           .get()
         : undefined
+      const isCardSettlement = transaction ? isCreditCardSettlement(tx, transaction.id, user) : false
       const otherOperations = transaction
         ? tx.select().from(investmentTransactions)
           .where(and(
@@ -301,7 +313,7 @@ export const createInvestmentsRepository = (db: DB) => ({
           .filter(({ id: linkedOperationId }) => linkedOperationId !== id)
         : []
 
-      if (transaction && (transaction.type !== 'income' || otherOperations.length === 0)) {
+      if (transaction && (transaction.type !== 'income' || (otherOperations.length === 0 && !isCardSettlement))) {
         adjustAccountBalance(tx, transaction, getDeleteBalanceImpact(operation, transaction), user)
       }
 
@@ -313,7 +325,7 @@ export const createInvestmentsRepository = (db: DB) => ({
         ))
         .run()
 
-      if (transaction && otherOperations.length === 0) {
+      if (transaction && otherOperations.length === 0 && !isCardSettlement) {
         tx.delete(subscriptionCandidates)
           .where(and(eq(subscriptionCandidates.transactionId, transaction.id), eq(subscriptionCandidates.user, user)))
           .run()
