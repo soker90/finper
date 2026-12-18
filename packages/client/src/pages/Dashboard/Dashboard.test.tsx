@@ -39,7 +39,7 @@ describe('Dashboard', () => {
   // ── KpiSummary ────────────────────────────────────────────────────────────
   describe('KpiSummary', () => {
     it('renders the patrimony breakdown and monthly KPI card titles', async () => {
-      const { findByText, findAllByText } = render(<Dashboard />)
+      const { findByText, findAllByText } = renderWithFreshCache()
 
       expect(await findByText('Resumen')).toBeDefined()
       expect(await findByText('Liquidez')).toBeDefined()
@@ -55,14 +55,14 @@ describe('Dashboard', () => {
   // ── TrendsSection ─────────────────────────────────────────────────────────
   describe('TrendsSection', () => {
     it('renders section title and chart card title', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Tendencias')).toBeDefined()
       expect(await findByText(/Ingresos vs Gastos/)).toBeDefined()
     })
 
     it('renders Tickets pendientes label when module is enabled', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Tickets pendientes')).toBeDefined()
     })
@@ -79,7 +79,7 @@ describe('Dashboard', () => {
     })
 
     it('renders Tasa de Ahorro and Deudas Totales labels', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Tasa de Ahorro (mes actual)')).toBeDefined()
       expect(await findByText('Deudas personales')).toBeDefined()
@@ -89,14 +89,14 @@ describe('Dashboard', () => {
   // ── SpendingRhythm ────────────────────────────────────────────────────────
   describe('SpendingRhythm', () => {
     it('renders section title and velocity card', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Ritmo de gasto')).toBeDefined()
       expect(await findByText('Velocidad de gasto')).toBeDefined()
     })
 
     it('renders daily average and runway KPI titles', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Gasto diario medio')).toBeDefined()
       expect(await findByText('Colchón financiero')).toBeDefined()
@@ -106,7 +106,7 @@ describe('Dashboard', () => {
   // ── BudgetSection ─────────────────────────────────────────────────────────
   describe('BudgetSection', () => {
     it('renders section title and budget card titles', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Presupuesto y distribución')).toBeDefined()
       expect(await findByText('Presupuesto gastos')).toBeDefined()
@@ -123,7 +123,7 @@ describe('Dashboard', () => {
 
   describe('InvestmentsSection', () => {
     it('renders compact cards for each investment category', async () => {
-      const { findByText, queryByText } = render(<Dashboard />)
+      const { findByText, queryByText } = renderWithFreshCache()
 
       expect(await findByText('Cartera total')).toBeDefined()
       expect(await findByText('Otras inversiones')).toBeDefined()
@@ -136,7 +136,7 @@ describe('Dashboard', () => {
   // ── MonthAnalysis ─────────────────────────────────────────────────────────
   describe('MonthAnalysis', () => {
     it('renders section title and both analysis card titles', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Análisis del mes')).toBeDefined()
       expect(await findByText('Top gastos por categoría')).toBeDefined()
@@ -173,7 +173,7 @@ describe('Dashboard', () => {
     }
 
     it('renders section title and score card', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('Salud financiera')).toBeDefined()
       expect(await findByText('Score financiero')).toBeDefined()
@@ -181,7 +181,7 @@ describe('Dashboard', () => {
     })
 
     it('renders all sub-score labels', async () => {
-      const { findByText, findAllByText } = render(<Dashboard />)
+      const { findByText, findAllByText } = renderWithFreshCache()
 
       expect(await findByText('Tasa de ahorro')).toBeDefined()
       expect(await findByText('Ratio deuda')).toBeDefined()
@@ -193,7 +193,7 @@ describe('Dashboard', () => {
     })
 
     it('renders score gauge label "de 100"', async () => {
-      const { findByText } = render(<Dashboard />)
+      const { findByText } = renderWithFreshCache()
 
       expect(await findByText('de 100')).toBeDefined()
     })
