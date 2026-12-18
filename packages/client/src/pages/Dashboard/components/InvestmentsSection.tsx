@@ -1,5 +1,5 @@
 import { Grid, Stack, Typography, Chip } from '@mui/material'
-import { FundOutlined, WalletOutlined, PieChartOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
+import { FundOutlined, WalletOutlined, PieChartOutlined, RiseOutlined, FallOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
 import KpiCard from './KpiCard'
@@ -12,17 +12,18 @@ interface InvestmentsSectionProps {
 const PerformanceChip = ({ value, percentage }: { value: number; percentage?: boolean }) => {
   const isPositive = value >= 0
   const formattedValue = percentage
-    ? `${value > 0 ? '+' : ''}${value.toFixed(2)} %`
-    : `${value > 0 ? '+' : ''}${format.euro(value)}`
+    ? `${Math.abs(value).toFixed(2)} %`
+    : format.euro(Math.abs(value))
 
   return (
     <Chip
       size='small'
-      variant='outlined'
-      color={isPositive ? 'success' : 'error'}
-      icon={isPositive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+      icon={isPositive
+        ? <RiseOutlined style={{ fontSize: '0.75rem' }} />
+        : <FallOutlined style={{ fontSize: '0.75rem' }} />}
       label={formattedValue}
-      sx={{ height: 23, fontWeight: 600, '& .MuiChip-label': { px: 0.75 } }}
+      color={isPositive ? 'success' : 'error'}
+      sx={{ height: 22, fontSize: '0.75rem' }}
     />
   )
 }
@@ -70,8 +71,10 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                 : (
                   <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={0.75}>
                     <Typography variant='caption' color='textSecondary'>Resultado</Typography>
-                    <Stack direction='row' alignItems='center' spacing={0.35}>
-                      <PerformanceChip value={stockResult} />
+                    <Stack direction='row' alignItems='center' spacing={0.5}>
+                      <Typography variant='caption' color='textSecondary' fontWeight={600}>
+                        {stockResult > 0 ? '+' : stockResult < 0 ? '−' : ''}{format.euro(Math.abs(stockResult))}
+                      </Typography>
                       {stockReturnPct !== null && <PerformanceChip value={stockReturnPct} percentage />}
                     </Stack>
                   </Stack>
