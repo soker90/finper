@@ -1,4 +1,4 @@
-import { Grid, Chip } from '@mui/material'
+import { Grid, Stack, Typography, Chip } from '@mui/material'
 import { FundOutlined, WalletOutlined, PieChartOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
@@ -7,6 +7,20 @@ import SectionTitle from './SectionTitle'
 
 interface InvestmentsSectionProps {
   stats: DashboardStats
+}
+
+const Performance = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
+  const isPositive = value >= 0
+  return (
+    <Chip
+      size='small'
+      variant='outlined'
+      color={isPositive ? 'success' : 'error'}
+      icon={isPositive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+      label={`${value > 0 ? '+' : ''}${format.euro(value)}${suffix}`}
+      sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
+    />
+  )
 }
 
 const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
@@ -20,56 +34,9 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
   const totalKnownValue = stats.investmentValue + stats.pensionValue + (stockValue ?? 0)
   const hasCompleteValuation = !stocksLoading && !stocksError && stockValue !== null
 
-  const items = [
-    {
-      title: 'Acciones',
-      value: stockValue,
-      subtitle: stockCost === null ? 'Valor de mercado' : `Coste: ${format.euro(stockCost)}`,
-      trend: stockResult === null
-        ? undefined
-        : (
-          <Chip
-            size='small'
-            variant='outlined'
-            color={stockResult >= 0 ? 'success' : 'error'}
-            icon={stockResult >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-            label={`${stockResult > 0 ? '+' : ''}${format.euro(stockResult)}${stockReturnPct !== null ? ` · ${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %` : ''}`}
-            sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
-          />
-        ),
-      icon: <FundOutlined />,
-      color: stockResult === null ? 'primary' : stockResult >= 0 ? 'success' : 'error'
-    },
-    {
-      title: 'Otras inversiones',
-      value: stats.investmentValue,
-      subtitle: `Capital: ${format.euro(stats.investmentCapital)} · Por cobrar: ${format.euro(stats.investmentPendingReturns)}`,
-      icon: <WalletOutlined />,
-      color: 'info'
-    },
-    {
-      title: 'Planes de pensiones',
-      value: stats.pensionValue,
-      subtitle: 'Rentabilidad acumulada',
-      trend: (
-        <Chip
-          size='small'
-          variant='outlined'
-          color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
-          icon={stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-          label={`${stats.pensionReturnPct >= 0 ? '+' : ''}${stats.pensionReturnPct.toFixed(2)} %`}
-          sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
-        />
-      ),
-      icon: <PieChartOutlined />,
-      color: stats.pensionReturnPct >= 0 ? 'success' : 'error'
-    }
-  ]
-
   return (
     <>
       <SectionTitle>Inversiones</SectionTitle>
-
       <Grid size={{ xs: 12 }}>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -82,22 +49,79 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             />
           </Grid>
 
-          {items.map(item => (
-              <Grid key={item.title} size={{ xs: 12, sm: 6, md: 3 }}>
-                <KpiCard
-                  title={item.title}
-                  value={
-                    item.title === 'Acciones' && stocksLoading
-                      ? 'Cargando…'
-                      : item.value === null ? 'No disponible' : format.euro(item.value)
-                  }
-                  subtitle={item.subtitle}
-                  icon={item.icon}
-                  trend={item.trend}
-                  color={item.color}
-                />
-              </Grid>
-          ))}
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <KpiCard
+              title='Acciones'
+              value={stocksLoading ? 'Cargando…' : stockValue === null ? 'No disponible' : format.euro(stockValue)}
+              subtitle={stockCost === null ? 'Valor de mercado' : `Coste invertido: ${format.euro(stockCost)}`}
+              icon={<FundOutlined />}
+              color={stockResult === null ? 'primary' : stockResult >= 0 ? 'success' : 'error'}
+              footer={stockResult === null
+                ? undefined
+                : (
+                  <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={1}>
+                    <Typography variant='caption' color='textSecondary'>Resultado</Typography>
+                    <Stack direction='row' alignItems='center' spacing={0.75}>
+                      <Performance value={stockResult} />
+                      {stockReturnPct !== null && (
+                        <Chip
+                          size='small'
+                          variant='outlined'
+                          color={stockReturnPct >= 0 ? 'success' : 'error'}
+                          label={`${stockReturnPct > 0 ? '+' : ''}${stockReturnPct.toFixed(2)} %`}
+                          sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
+                        />
+                      )}
+                    </Stack>
+                  </Stack>
+                  )}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <KpiCard
+              title='Otras inversiones'
+              value={format.euro(stats.investmentValue)}
+              subtitle='Capital pendiente y rendimientos por cobrar'
+              icon={<WalletOutlined />}
+              color='info'
+              footer={
+                <Stack spacing={0.75}>
+                  <Stack direction='row' justifyContent='space-between' spacing={1}>
+                    <Typography variant='caption' color='textSecondary'>Capital pendiente</Typography>
+                    <Typography variant='caption' fontWeight={600}>{format.euro(stats.investmentCapital)}</Typography>
+                  </Stack>
+                  <Stack direction='row' justifyContent='space-between' spacing={1}>
+                    <Typography variant='caption' color='textSecondary'>Rendimientos por cobrar</Typography>
+                    <Typography variant='caption' fontWeight={600}>{format.euro(stats.investmentPendingReturns)}</Typography>
+                  </Stack>
+                </Stack>
+              }
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <KpiCard
+              title='Planes de pensiones'
+              value={format.euro(stats.pensionValue)}
+              subtitle='Valor acumulado'
+              icon={<PieChartOutlined />}
+              color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
+              footer={
+                <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={1}>
+                  <Typography variant='caption' color='textSecondary'>Rentabilidad</Typography>
+                  <Chip
+                    size='small'
+                    variant='outlined'
+                    color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
+                    icon={stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+                    label={`${stats.pensionReturnPct >= 0 ? '+' : ''}${stats.pensionReturnPct.toFixed(2)} %`}
+                    sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
+                  />
+                </Stack>
+              }
+            />
+          </Grid>
         </Grid>
       </Grid>
     </>
