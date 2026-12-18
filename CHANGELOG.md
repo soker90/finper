@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **api**: Preserve bank transactions referenced by settled credit-card movements when deleting linked investment operations or investments, and recalculate affected subscription dates after linked transactions are removed.
 - **client**: Clarify that deleting a linked investment operation always reverses its account-balance impact, while the bank movement is deleted only when no other operation references it.
 - **client**: Place all four Dashboard summary KPIs in a single row under a unified summary heading, removing the visual split between Patrimonio and Mes actual.
 
