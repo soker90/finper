@@ -161,8 +161,8 @@ export const createInvestmentsRepository = (db: DB) => ({
       .returning()
       .get(),
 
-  deleteInvestment: (id: string, user: string): void => {
-    db.transaction((tx) => {
+  deleteInvestment: (id: string, user: string): string[] => {
+    return db.transaction((tx) => {
       const operations = tx.select().from(investmentTransactions)
         .where(and(
           eq(investmentTransactions.investmentId, id),
@@ -171,6 +171,7 @@ export const createInvestmentsRepository = (db: DB) => ({
         .all()
       const linkedTransactions = new Map<string, Transaction>()
       const adjustedIncomeTransactions = new Set<string>()
+      const affectedSubscriptions = new Set<string>()
 
       for (const operation of operations) {
         if (!operation.transactionId) continue
@@ -199,6 +200,7 @@ export const createInvestmentsRepository = (db: DB) => ({
 
       for (const transaction of linkedTransactions.values()) {
         if (isCreditCardSettlement(tx, transaction.id, user)) continue
+        if (transaction.subscriptionId) affectedSubscriptions.add(transaction.subscriptionId)
         tx.delete(subscriptionCandidates)
           .where(and(eq(subscriptionCandidates.transactionId, transaction.id), eq(subscriptionCandidates.user, user)))
           .run()
@@ -210,6 +212,7 @@ export const createInvestmentsRepository = (db: DB) => ({
       tx.delete(investments)
         .where(and(eq(investments.id, id), eq(investments.user, user)))
         .run()
+      return [...affectedSubscriptions]
     })
   },
 
@@ -286,8 +289,8 @@ export const createInvestmentsRepository = (db: DB) => ({
       return updated
     }),
 
-  deleteOperation: (id: string, investmentId: string, user: string): void => {
-    db.transaction((tx) => {
+  deleteOperation: (id: string, investmentId: string, user: string): string | null => {
+    return db.transaction((tx) => {
       const operation = tx.select().from(investmentTransactions)
         .where(and(
           eq(investmentTransactions.id, id),
@@ -295,7 +298,7 @@ export const createInvestmentsRepository = (db: DB) => ({
           eq(investmentTransactions.user, user)
         ))
         .get()
-      if (!operation) return
+      if (!operation) return null
 
       const transaction = operation.transactionId
         ? tx.select().from(transactions)
@@ -332,7 +335,9 @@ export const createInvestmentsRepository = (db: DB) => ({
         tx.delete(transactions)
           .where(and(eq(transactions.id, transaction.id), eq(transactions.user, user)))
           .run()
+        return transaction.subscriptionId
       }
+      return null
     })
   },
 
