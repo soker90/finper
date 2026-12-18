@@ -21,7 +21,7 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
 
   return (
     <>
-      <SectionTitle>Patrimonio</SectionTitle>
+      <SectionTitle>Resumen</SectionTitle>
 
       <Grow in timeout={400}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -47,7 +47,6 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
         </Grid>
       </Grow>
 
-      <SectionTitle>Mes actual</SectionTitle>
 
       <Grow in timeout={650}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
