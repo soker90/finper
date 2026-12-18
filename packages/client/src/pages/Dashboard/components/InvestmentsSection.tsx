@@ -70,7 +70,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                 : (
                   <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={0.75}>
                     <Typography variant='caption' color='textSecondary'>Resultado</Typography>
-                    <Stack direction='row' alignItems='center' spacing={0.5}>
+                    <Stack direction='row' alignItems='center' spacing={0.35}>
                       <PerformanceChip value={stockResult} />
                       {stockReturnPct !== null && <PerformanceChip value={stockReturnPct} percentage />}
                     </Stack>
@@ -91,6 +91,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                   <Typography variant='caption' color='textSecondary'>
                     Capital {format.euro(stats.investmentCapital)}
                   </Typography>
+                  <Typography component='span' variant='caption' color='text.disabled'>·</Typography>
                   <Typography variant='caption' color='textSecondary'>
                     Por cobrar {format.euro(stats.investmentPendingReturns)}
                   </Typography>
