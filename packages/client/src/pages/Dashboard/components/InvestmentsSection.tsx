@@ -1,5 +1,5 @@
-import { Box, Grid, Typography, Chip } from '@mui/material'
-import { FundOutlined, WalletOutlined, PieChartOutlined, RiseOutlined, FallOutlined } from '@ant-design/icons'
+import { Box, Chip, Grid, Typography } from '@mui/material'
+import { FallOutlined, FundOutlined, PieChartOutlined, RiseOutlined, WalletOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
 import KpiCard from './KpiCard'
@@ -9,7 +9,13 @@ interface InvestmentsSectionProps {
   stats: DashboardStats
 }
 
-const PerformanceChip = ({ value, percentage, amount }: { value: number; percentage?: boolean; amount?: number }) => {
+interface PerformanceChipProps {
+  value: number
+  amount?: number
+  percentage?: boolean
+}
+
+const PerformanceChip = ({ value, amount, percentage = false }: PerformanceChipProps) => {
   const isPositive = value >= 0
   const formattedValue = percentage
     ? `${amount === undefined ? '' : `${amount > 0 ? '+' : amount < 0 ? '−' : ''}${format.euro(Math.abs(amount))} · `}${Math.abs(value).toFixed(2)} %`
@@ -28,97 +34,115 @@ const PerformanceChip = ({ value, percentage, amount }: { value: number; percent
   )
 }
 
-const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
-  const { summary: stocks, isLoading: stocksLoading, error: stocksError } = useStocksSummary()
-  const stockValue = stocks?.totalValue ?? null
-  const stockCost = stocks?.totalCost ?? null
-  const stockResult = stockValue !== null && stockCost !== null ? stockValue - stockCost : null
-  const stockReturnPct = stockResult !== null && stockCost !== null && stockCost > 0
-    ? (stockResult / stockCost) * 100
+const StockInvestmentCard = () => {
+  const { summary, isLoading, error } = useStocksSummary()
+  const value = summary?.totalValue ?? null
+  const cost = summary?.totalCost ?? null
+  const result = value !== null && cost !== null ? value - cost : null
+  const returnPct = result !== null && cost !== null && cost > 0
+    ? (result / cost) * 100
     : null
-  const totalKnownValue = stats.investmentValue + stats.pensionValue + (stockValue ?? 0)
-  const hasCompleteValuation = !stocksLoading && !stocksError && stockValue !== null
 
   return (
-    <>
-      <SectionTitle>Inversiones</SectionTitle>
-      <Grid size={{ xs: 12 }}>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <KpiCard
-              title='Cartera total'
-              value={stocksLoading ? 'Cargando…' : format.euro(totalKnownValue)}
-              subtitle=''
-              icon={<WalletOutlined />}
-              color='primary'
-              footer={
-                <Typography variant='caption' color='textSecondary'>
-                  3 categorías · {hasCompleteValuation ? 'Valoración actualizada' : 'Valoración parcial'}
-                </Typography>
-              }
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <KpiCard
-              title='Acciones'
-              value={stocksLoading ? 'Cargando…' : stockValue === null ? 'No disponible' : format.euro(stockValue)}
-              subtitle={stockCost === null ? '' : `Coste invertido: ${format.euro(stockCost)}`}
-              icon={<FundOutlined />}
-              color={stockResult === null ? 'primary' : stockResult >= 0 ? 'success' : 'error'}
-              footer={stockResult === null
-                ? <Typography variant='caption' color='textSecondary'>Rentabilidad no disponible</Typography>
-                : (
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
-                    <Typography variant='caption' color='textSecondary'>Resultado</Typography>
-                    {stockReturnPct !== null
-                      ? <PerformanceChip value={stockReturnPct} percentage amount={stockResult} />
-                      : <PerformanceChip value={stockResult} />}
-                  </Box>
-                  )}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <KpiCard
-              title='Otras inversiones'
-              value={format.euro(stats.investmentValue)}
-              subtitle=''
-              icon={<WalletOutlined />}
-              color='info'
-              footer={
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                  <Typography variant='caption' color='textSecondary'>
-                    Capital {format.euro(stats.investmentCapital)}
-                  </Typography>
-                  <Typography component='span' variant='caption' color='text.disabled'>·</Typography>
-                  <Typography variant='caption' color='textSecondary'>
-                    Por cobrar {format.euro(stats.investmentPendingReturns)}
-                  </Typography>
-                </Box>
-              }
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <KpiCard
-              title='Planes de pensiones'
-              value={format.euro(stats.pensionValue)}
-              subtitle=''
-              icon={<PieChartOutlined />}
-              color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
-              footer={
-                <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={1}>
-                  <Typography variant='caption' color='textSecondary'>Rentabilidad</Typography>
-                  <PerformanceChip value={stats.pensionReturnPct} percentage />
-                </Stack>
-              }
-            />
-          </Grid>
-        </Grid>
-      </Grid>
-    </>
+    <KpiCard
+      title='Acciones'
+      value={isLoading ? 'Cargando…' : value === null ? 'No disponible' : format.euro(value)}
+      subtitle={cost === null ? '' : `Coste invertido: ${format.euro(cost)}`}
+      icon={<FundOutlined />}
+      color={result === null ? 'primary' : result >= 0 ? 'success' : 'error'}
+      footer={result === null
+        ? <Typography variant='caption' color='textSecondary'>Rentabilidad no disponible</Typography>
+        : (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
+            <Typography variant='caption' color='textSecondary'>Resultado</Typography>
+            {returnPct === null
+              ? <PerformanceChip value={result} />
+              : <PerformanceChip value={returnPct} amount={result} percentage />}
+          </Box>
+        )}
+    />
   )
 }
+
+const OtherInvestmentsCard = ({ stats }: InvestmentsSectionProps) => (
+  <KpiCard
+    title='Otras inversiones'
+    value={format.euro(stats.investmentValue)}
+    subtitle=''
+    icon={<WalletOutlined />}
+    color='info'
+    footer={(
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+        <Typography variant='caption' color='textSecondary'>
+          Capital {format.euro(stats.investmentCapital)}
+        </Typography>
+        <Typography component='span' variant='caption' color='text.disabled'>·</Typography>
+        <Typography variant='caption' color='textSecondary'>
+          Por cobrar {format.euro(stats.investmentPendingReturns)}
+        </Typography>
+      </Box>
+    )}
+  />
+)
+
+const PensionPlanCard = ({ stats }: InvestmentsSectionProps) => (
+  <KpiCard
+    title='Planes de pensiones'
+    value={format.euro(stats.pensionValue)}
+    subtitle=''
+    icon={<PieChartOutlined />}
+    color={stats.pensionReturnPct >= 0 ? 'success' : 'error'}
+    footer={(
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+        <Typography variant='caption' color='textSecondary'>Rentabilidad</Typography>
+        <PerformanceChip value={stats.pensionReturnPct} percentage />
+      </Box>
+    )}
+  />
+)
+
+const PortfolioTotalCard = ({ stats }: InvestmentsSectionProps) => {
+  const { summary, isLoading, error } = useStocksSummary()
+  const stockValue = summary?.totalValue ?? null
+  const totalKnownValue = stats.investmentValue + stats.pensionValue + (stockValue ?? 0)
+  const hasCompleteValuation = !isLoading && !error && stockValue !== null
+
+  return (
+    <KpiCard
+      title='Cartera total'
+      value={isLoading ? 'Cargando…' : format.euro(totalKnownValue)}
+      subtitle=''
+      icon={<WalletOutlined />}
+      color='primary'
+      footer={(
+        <Typography variant='caption' color='textSecondary'>
+          3 categorías · {hasCompleteValuation ? 'Valoración actualizada' : 'Valoración parcial'}
+        </Typography>
+      )}
+    />
+  )
+}
+
+const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => (
+  <>
+    <SectionTitle>Inversiones</SectionTitle>
+    <Grid size={{ xs: 12 }}>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <PortfolioTotalCard stats={stats} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <StockInvestmentCard />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <OtherInvestmentsCard stats={stats} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <PensionPlanCard stats={stats} />
+        </Grid>
+      </Grid>
+    </Grid>
+  </>
+)
 
 export default InvestmentsSection
