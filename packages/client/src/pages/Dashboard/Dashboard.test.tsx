@@ -122,13 +122,17 @@ describe('Dashboard', () => {
   })
 
   describe('InvestmentsSection', () => {
-    it('renders compact cards for each investment category', async () => {
+    it('renders compact cards for each investment category and stock performance', async () => {
+      server.use(
+        http.get('/stocks/summary', () => HttpResponse.json({ totalCost: 100, totalValue: 125 }))
+      )
+
       const { findByText, queryByText } = renderWithFreshCache()
 
       expect(await findByText('Cartera total')).toBeDefined()
       expect(await findByText('Otras inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText('Resultado')).toBeDefined()
+      expect(await findByText('+25,00 € · 25.00 %')).toBeDefined()
       expect(queryByText('Distribución de la cartera')).toBeNull()
     })
   })
