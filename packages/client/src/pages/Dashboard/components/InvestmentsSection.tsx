@@ -9,10 +9,10 @@ interface InvestmentsSectionProps {
   stats: DashboardStats
 }
 
-const PerformanceChip = ({ value, percentage }: { value: number; percentage?: boolean }) => {
+const PerformanceChip = ({ value, percentage, amount }: { value: number; percentage?: boolean; amount?: number }) => {
   const isPositive = value >= 0
   const formattedValue = percentage
-    ? `${Math.abs(value).toFixed(2)} %`
+    ? `${amount === undefined ? '' : `${amount > 0 ? '+' : amount < 0 ? '−' : ''}${format.euro(Math.abs(amount))} · `}${Math.abs(value).toFixed(2)} %`
     : format.euro(Math.abs(value))
 
   return (
@@ -71,12 +71,9 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                 : (
                   <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={0.75}>
                     <Typography variant='caption' color='textSecondary'>Resultado</Typography>
-                    <Stack direction='row' alignItems='center' spacing={0.5}>
-                      <Typography variant='caption' color='textSecondary' fontWeight={600}>
-                        {stockResult > 0 ? '+' : stockResult < 0 ? '−' : ''}{format.euro(Math.abs(stockResult))}
-                      </Typography>
-                      {stockReturnPct !== null && <PerformanceChip value={stockReturnPct} percentage />}
-                    </Stack>
+                    {stockReturnPct !== null
+                      ? <PerformanceChip value={stockReturnPct} percentage amount={stockResult} />
+                      : <PerformanceChip value={stockResult} />}
                   </Stack>
                   )}
             />
