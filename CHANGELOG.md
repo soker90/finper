@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- **client**: Place all four Dashboard summary KPIs in a single row under a unified summary heading, removing the visual split between Patrimonio and Mes actual.
+
 
 ### Added
 
