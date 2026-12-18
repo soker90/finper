@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **client**: Clarify that deleting a linked investment operation always reverses its account-balance impact, while the bank movement is deleted only when no other operation references it.
 - **client**: Place all four Dashboard summary KPIs in a single row under a unified summary heading, removing the visual split between Patrimonio and Mes actual.
 
 
