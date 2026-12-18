@@ -136,25 +136,25 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
   const stockCost = summary?.totalCost ?? null
 
   return (
-  <>
-    <SectionTitle>Inversiones</SectionTitle>
-    <Grid size={{ xs: 12 }}>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <PortfolioTotalCard stats={stats} stockValue={stockValue} isLoading={isLoading} hasError={Boolean(error)} />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <StockInvestmentCard value={stockValue} cost={stockCost} isLoading={isLoading} />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <OtherInvestmentsCard stats={stats} />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <PensionPlanCard stats={stats} />
+    <>
+      <SectionTitle>Inversiones</SectionTitle>
+      <Grid size={{ xs: 12 }}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <PortfolioTotalCard stats={stats} stockValue={stockValue} isLoading={isLoading} hasError={Boolean(error)} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <StockInvestmentCard value={stockValue} cost={stockCost} isLoading={isLoading} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <OtherInvestmentsCard stats={stats} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <PensionPlanCard stats={stats} />
+          </Grid>
         </Grid>
       </Grid>
-    </Grid>
-  </>
+    </>
   )
 }
 
