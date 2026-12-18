@@ -1,4 +1,4 @@
-import { Grid, Stack, Typography, Chip } from '@mui/material'
+import { Box, Grid, Typography, Chip } from '@mui/material'
 import { FundOutlined, WalletOutlined, PieChartOutlined, RiseOutlined, FallOutlined } from '@ant-design/icons'
 import { type DashboardStats, useStocksSummary } from 'hooks'
 import { format } from 'utils'
@@ -69,12 +69,12 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
               footer={stockResult === null
                 ? <Typography variant='caption' color='textSecondary'>Rentabilidad no disponible</Typography>
                 : (
-                  <Stack direction='row' alignItems='center' justifyContent='space-between' spacing={0.75}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
                     <Typography variant='caption' color='textSecondary'>Resultado</Typography>
                     {stockReturnPct !== null
                       ? <PerformanceChip value={stockReturnPct} percentage amount={stockResult} />
                       : <PerformanceChip value={stockResult} />}
-                  </Stack>
+                  </Box>
                   )}
             />
           </Grid>
@@ -87,7 +87,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
               icon={<WalletOutlined />}
               color='info'
               footer={
-                <Stack direction='row' justifyContent='space-between' spacing={1}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
                   <Typography variant='caption' color='textSecondary'>
                     Capital {format.euro(stats.investmentCapital)}
                   </Typography>
