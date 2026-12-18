@@ -32,8 +32,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
             component='span'
             variant='caption'
             fontWeight={600}
-            color={stockResult >= 0 ? 'success.main' : 'error.main'}
-            sx={{ ml: 1 }}
+            sx={{ ml: 1, color: stockResult >= 0 ? 'success.main' : 'error.main', display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
           >
             {stockResult >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
             {stockResult > 0 ? '+' : ''}{format.euro(stockResult)}
@@ -59,8 +58,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
           component='span'
           variant='caption'
           fontWeight={600}
-          color={stats.pensionReturnPct >= 0 ? 'success.main' : 'error.main'}
-          sx={{ ml: 1 }}
+          sx={{ ml: 1, color: stats.pensionReturnPct >= 0 ? 'success.main' : 'error.main', display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
         >
           {stats.pensionReturnPct >= 0 ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
           {stats.pensionReturnPct >= 0 ? '+' : ''}{stats.pensionReturnPct.toFixed(2)} %
