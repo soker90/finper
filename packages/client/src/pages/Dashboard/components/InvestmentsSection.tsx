@@ -95,7 +95,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
                   <Typography variant='caption' color='textSecondary'>
                     Por cobrar {format.euro(stats.investmentPendingReturns)}
                   </Typography>
-                </Stack>
+                </Box>
               }
             />
           </Grid>
