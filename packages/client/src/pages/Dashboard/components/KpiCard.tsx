@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { Stack, Typography, Avatar } from '@mui/material'
+import { Stack, Typography, Avatar, Divider } from '@mui/material'
 import MainCard from 'components/MainCard'
 import { hoverCardSx } from './shared'
 
@@ -9,11 +9,12 @@ interface KpiCardProps {
   subtitle: string
   icon: ReactNode
   trend?: ReactNode
+  footer?: ReactNode
   color?: string
   testId?: string
 }
 
-const KpiCard = ({ title, value, subtitle, icon, trend, color = 'primary', testId }: KpiCardProps) => (
+const KpiCard = ({ title, value, subtitle, icon, trend, footer, color = 'primary', testId }: KpiCardProps) => (
   <MainCard contentSX={{ p: 2.25 }} sx={hoverCardSx} data-testid={testId}>
     <Stack spacing={0.5}>
       <Stack
@@ -39,6 +40,12 @@ const KpiCard = ({ title, value, subtitle, icon, trend, color = 'primary', testI
         {trend}
       </Stack>
       <Typography variant='body2' color='textSecondary'>{subtitle}</Typography>
+      {footer && (
+        <>
+          <Divider sx={{ my: 1 }} />
+          {footer}
+        </>
+      )}
     </Stack>
   </MainCard>
 )
