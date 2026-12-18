@@ -9,7 +9,7 @@ interface InvestmentsSectionProps {
   stats: DashboardStats
 }
 
-const Performance = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
+const Performance = ({ value }: { value: number }) => {
   const isPositive = value >= 0
   return (
     <Chip
@@ -17,7 +17,7 @@ const Performance = ({ value, suffix = '' }: { value: number; suffix?: string })
       variant='outlined'
       color={isPositive ? 'success' : 'error'}
       icon={isPositive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-      label={`${value > 0 ? '+' : ''}${format.euro(value)}${suffix}`}
+      label={`${value > 0 ? '+' : ''}${format.euro(value)}`}
       sx={{ height: 24, fontWeight: 600, '& .MuiChip-label': { px: 1 } }}
     />
   )
