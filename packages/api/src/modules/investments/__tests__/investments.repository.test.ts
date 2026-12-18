@@ -4,7 +4,7 @@ import { createTestDb, closeTestDb } from '../../../../test/helpers/db'
 import { generateUsername } from '../../../../test/generate-values'
 import { createInvestmentsRepository } from '../investments.repository'
 
-const { users, accounts, categories, transactions, transactionSplits, investments, investmentTransactions, investmentSettings } = schema
+const { users, accounts, categories, transactions, transactionSplits, investments, investmentTransactions, investmentSettings, creditCards, creditCardMovements } = schema
 
 describe('InvestmentsRepository', () => {
   let db: DB
@@ -39,6 +39,8 @@ describe('InvestmentsRepository', () => {
   })
 
   afterEach(() => {
+    db.delete(creditCardMovements).where(eq(creditCardMovements.user, user)).run()
+    db.delete(creditCards).where(eq(creditCards.user, user)).run()
     db.delete(investmentTransactions).where(eq(investmentTransactions.user, user)).run()
     db.delete(investments).where(eq(investments.user, user)).run()
     db.delete(investmentSettings).where(eq(investmentSettings.user, user)).run()
@@ -199,6 +201,75 @@ describe('InvestmentsRepository', () => {
 
     expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(100)
     expect(repository.findTransaction(incomeTransaction, user)).toBeUndefined()
+  })
+
+
+  it('preserves card settlement transactions when deleting a linked investment operation', () => {
+    db.update(accounts).set({ balance: 150 }).where(eq(accounts.id, accountId)).run()
+    const settlement = addTransaction('income', incomeCategoryId, 50)
+    const cardId = generateId()
+    db.insert(creditCards).values({ id: cardId, name: 'Tarjeta', accountId, user }).run()
+    db.insert(creditCardMovements).values({
+      id: generateId(),
+      creditCardId: cardId,
+      date: 1000,
+      categoryId: incomeCategoryId,
+      amount: 50,
+      type: 'income',
+      status: 'paid',
+      paidAt: 1000,
+      transactionId: settlement,
+      tags: [],
+      user
+    }).run()
+    const operation = repository.addOperation({
+      investmentId,
+      type: 'return_collected',
+      amount: 50,
+      date: 1000,
+      transactionId: settlement,
+      user
+    })
+
+    repository.deleteOperation(operation.id, investmentId, user)
+
+    expect(repository.findTransaction(settlement, user)).toBeDefined()
+    expect(db.select().from(creditCardMovements).get()?.transactionId).toBe(settlement)
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(150)
+  })
+
+  it('preserves card settlement transactions when deleting an investment', () => {
+    db.update(accounts).set({ balance: 500 }).where(eq(accounts.id, accountId)).run()
+    const settlement = addTransaction('not_computable', categoryId, 100)
+    const cardId = generateId()
+    db.insert(creditCards).values({ id: cardId, name: 'Tarjeta', accountId, user }).run()
+    db.insert(creditCardMovements).values({
+      id: generateId(),
+      creditCardId: cardId,
+      date: 1000,
+      categoryId,
+      amount: 100,
+      type: 'expense',
+      status: 'paid',
+      paidAt: 1000,
+      transactionId: settlement,
+      tags: [],
+      user
+    }).run()
+    repository.addOperation({
+      investmentId,
+      type: 'contribution',
+      amount: 100,
+      date: 1000,
+      transactionId: settlement,
+      user
+    })
+
+    repository.deleteInvestment(investmentId, user)
+
+    expect(repository.findTransaction(settlement, user)).toBeDefined()
+    expect(db.select().from(creditCardMovements).get()?.transactionId).toBe(settlement)
+    expect(db.select().from(accounts).where(eq(accounts.id, accountId)).get()?.balance).toBe(500)
   })
 
   it('stores settings and updates an existing setting', () => {
