@@ -203,7 +203,6 @@ describe('InvestmentsRepository', () => {
     expect(repository.findTransaction(incomeTransaction, user)).toBeUndefined()
   })
 
-
   it('preserves card settlement transactions when deleting a linked investment operation', () => {
     db.update(accounts).set({ balance: 150 }).where(eq(accounts.id, accountId)).run()
     const settlement = addTransaction('income', incomeCategoryId, 50)
