@@ -20,7 +20,7 @@ const createRepository = (overrides = {}) => ({
   ]),
   create: jest.fn().mockReturnValue(investment),
   updateInvestment: jest.fn().mockReturnValue(investment),
-  deleteInvestment: jest.fn(),
+  deleteInvestment: jest.fn().mockReturnValue([]),
   addOperation: jest.fn().mockImplementation((data) => data),
   findOperation: jest.fn().mockReturnValue(operation()),
   updateOperation: jest.fn().mockImplementation((_id, _investmentId, _user, data) => data),
