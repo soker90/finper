@@ -1,7 +1,6 @@
 import { roundMoney } from '@soker90/finper-db'
-import { db } from '../../db'
 import { debtsService } from '../debts/debts.service'
-import { createPensionPlansRepository } from '../pension-plans/pension-plans.repository'
+import { InvestmentsService } from '../investments/investments.service'
 import { PensionPlansService } from '../pension-plans/pension-plans.service'
 import { computeHealthScore, computeBudgetAdherence, computeHistoricalSavingsRate } from './utils/health-score'
 import { computeFilteredAvgMonthlyExpense } from './utils/cash-runway'
@@ -22,10 +21,13 @@ const buildCumulativeDailyExpenses = (dailyMap: Map<number, number>, daysInMonth
 }
 
 export class DashboardService {
-  constructor (private repository: IDashboardRepository) {}
+  constructor (
+    private repository: IDashboardRepository,
+    private investmentsService: InvestmentsService,
+    private pensionPlansService: PensionPlansService
+  ) {}
 
   getStats ({ user }: { user: string }): DashboardStatsResult {
-    const pensionPlansService = new PensionPlansService(createPensionPlansRepository(db))
     const now = new Date()
     const currentYear = now.getFullYear()
     const currentMonth = now.getMonth() // 0-indexed
@@ -42,7 +44,14 @@ export class DashboardService {
     const repo = this.repository
 
     const debtsResult = debtsService.getDebts(user)
-    const pensionData = pensionPlansService.getAggregateSummary(user)
+    const pensionData = this.pensionPlansService.getAggregateSummary(user)
+    const investments = this.investmentsService.list(user)
+    const investmentCapital = roundMoney(investments.reduce((total, investment) => total + investment.outstanding, 0))
+    const investmentPendingReturns = roundMoney(investments.reduce((total, investment) => {
+      return total + Math.max(investment.returnGenerated - investment.returnCollected, 0)
+    }, 0))
+    const investmentValue = roundMoney(investmentCapital + investmentPendingReturns)
+    const pensionValue = roundMoney(pensionData.total)
 
     // Agregaciones (SQLite, síncronas)
     const totalBalance = repo.sumActiveAccountsBalance(user)
@@ -67,7 +76,8 @@ export class DashboardService {
     const totalDebts = roundMoney(totalOwed)
     const totalReceivable = roundMoney(totalReceiv)
 
-    const netWorth = roundMoney(totalBalance - totalDebts - totalLoansPending - totalCreditCardDebt + totalReceivable)
+    const totalLiabilities = roundMoney(totalDebts + totalLoansPending + totalCreditCardDebt)
+    const netWorth = roundMoney(totalBalance + investmentValue + pensionValue - totalLiabilities + totalReceivable)
 
     const monthlyIncome = roundMoney(currentMonthAgg.income)
     const monthlyExpenses = roundMoney(currentMonthAgg.expenses)
@@ -155,6 +165,11 @@ export class DashboardService {
       totalDebts,
       totalLoansPending,
       totalCreditCardDebt,
+      totalLiabilities,
+      investmentValue,
+      investmentCapital,
+      investmentPendingReturns,
+      pensionValue,
       netWorth,
       monthlyIncome,
       monthlyExpenses,

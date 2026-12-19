@@ -51,6 +51,11 @@ export interface DashboardStats {
   netWorth: number
   totalDebts: number
   totalCreditCardDebt: number
+  totalLiabilities: number
+  investmentValue: number
+  investmentCapital: number
+  investmentPendingReturns: number
+  pensionValue: number
   savingsRate: number
   topExpenseCategories: Array<{ name: string; amount: number; parentName?: string }>
   topStores: Array<{ name: string; amount: number }>

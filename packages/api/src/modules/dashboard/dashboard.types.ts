@@ -28,6 +28,11 @@ export interface DashboardStatsResult {
   totalDebts: number
   totalLoansPending: number
   totalCreditCardDebt: number
+  totalLiabilities: number
+  investmentValue: number
+  investmentCapital: number
+  investmentPendingReturns: number
+  pensionValue: number
   netWorth: number
 
   // Current month

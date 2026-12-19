@@ -72,6 +72,7 @@ export const DeleteInvestmentDialog = ({
   const isInvestmentDeletion = Boolean(investment)
   const dialogOpen = isInvestmentDeletion || Boolean(operation)
   const operationLabel = operation ? labels[operation.operation.type] : ''
+  const hasLinkedOperations = Boolean(investment?.operations.some(item => item.transaction))
   const closeDialog = () => {
     if (!saving) onClose()
   }
@@ -90,8 +91,12 @@ export const DeleteInvestmentDialog = ({
       <Grid size={12}>
         <Typography>
           {investment
-            ? `Se eliminará la inversión «${investment.name}» y todo su histórico. Los movimientos bancarios vinculados no se modificarán.`
-            : `Se eliminará la operación «${operationLabel}». El movimiento bancario vinculado permanecerá intacto.`}
+            ? hasLinkedOperations
+              ? `Se eliminará la inversión «${investment.name}», todas sus operaciones y los movimientos bancarios vinculados. Los saldos de las cuentas se ajustarán.`
+              : `Se eliminará la inversión «${investment.name}» y su histórico de operaciones.`
+            : operation?.operation.transaction
+              ? `Se eliminará la operación «${operationLabel}» y se revertirá su efecto en el saldo de la cuenta. Si era la última operación vinculada, también se eliminará el movimiento bancario.`
+              : `Se eliminará la operación «${operationLabel}».`}
         </Typography>
       </Grid>
       {error && <Grid size={12}><Alert severity='error'>{error}</Alert></Grid>}

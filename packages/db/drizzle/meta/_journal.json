@@ -113,6 +113,13 @@
       "when": 1797170994368,
       "tag": "0015_investments",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797379200000,
+      "tag": "0016_reconcile_investment_movements",
+      "breakpoints": true
     }
   ]
 }

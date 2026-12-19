@@ -44,7 +44,10 @@ const serializeInvestmentDetail = (investment: Investment, operations: Investmen
 }
 
 export class InvestmentsService {
-  constructor (private repository: Repository) {}
+  constructor (
+    private repository: Repository,
+    private onLinkedTransactionDeleted?: (subscriptionId: string) => void
+  ) {}
 
   public list (user: string) {
     const investments = this.repository.list(user)
@@ -89,7 +92,9 @@ export class InvestmentsService {
 
   public delete (id: string, user: string) {
     if (!this.repository.find(id, user)) throw Boom.notFound('Inversión no encontrada').output
-    this.repository.deleteInvestment(id, user)
+    for (const subscriptionId of this.repository.deleteInvestment(id, user)) {
+      this.onLinkedTransactionDeleted?.(subscriptionId)
+    }
   }
 
   private isValidMovement (type: string, transaction: ReturnType<Repository['findTransaction']>, categoryId?: string) {
@@ -118,11 +123,9 @@ export class InvestmentsService {
       const transaction = this.repository.findTransaction(data.transactionId, data.user)
       const settings = this.repository.getSettings(data.user)
       const linkedOperations = this.repository.operationsByTransaction(data.transactionId, data.user)
-      const belongsToAnotherInvestment = linkedOperations.some((operation) => operation.investmentId !== data.investmentId)
-      const alreadyAllocated = linkedOperations.reduce((sum, operation) => sum + toCents(operation.amount), 0)
-      if (!transaction || transaction.yieldId !== null || this.repository.hasSplits(data.transactionId, data.user) || belongsToAnotherInvestment) throw Boom.badData('El movimiento no está disponible para vincular').output
+      if (!transaction || transaction.yieldId !== null || this.repository.hasSplits(data.transactionId, data.user) || linkedOperations.length > 0) throw Boom.badData('El movimiento no está disponible para vincular').output
       if (!this.isValidMovement(data.type, transaction, settings?.categoryId)) throw Boom.badData('El tipo o la categoría del movimiento no coincide con la operación').output
-      if (toCents(amount) + alreadyAllocated > toCents(transaction.amount)) throw Boom.badData('El importe supera el saldo disponible del movimiento bancario').output
+      if (toCents(amount) !== toCents(transaction.amount)) throw Boom.badData('El importe de la operación debe coincidir con el movimiento bancario completo').output
       transactionDate = transaction.date
     }
 
@@ -149,12 +152,10 @@ export class InvestmentsService {
       const settings = this.repository.getSettings(user)
       const movementChanged = type !== current.type || toCents(amount) !== toCents(current.amount)
       const validMovement = !movementChanged || this.isValidMovement(type, transaction, settings?.categoryId)
-      const otherAllocations = this.repository.operationsByTransaction(current.transactionId, user)
-        .filter((operation) => operation.id !== operationId)
-        .reduce((sum, operation) => sum + toCents(operation.amount), 0)
+      const linkedOperations = this.repository.operationsByTransaction(current.transactionId, user)
       if (!transaction || transaction.yieldId !== null || this.repository.hasSplits(current.transactionId, user) ||
-        (movementChanged && (!validMovement || toCents(amount) + otherAllocations > toCents(transaction.amount)))) {
-        throw Boom.badData('Desvincula el movimiento antes de modificar el importe o el tipo de la operación').output
+        (movementChanged && (!validMovement || linkedOperations.length !== 1 || toCents(amount) !== toCents(transaction.amount)))) {
+        throw Boom.badData('El importe debe coincidir con el movimiento completo. Desvincula el movimiento antes de cambiar su tipo').output
       }
       if (!notesOnly) date = transaction.date
     } else if (type !== 'return_generated') {
@@ -180,7 +181,8 @@ export class InvestmentsService {
       const recovered = operations.filter((operation) => operation.type === 'capital_recovery').reduce((sum, operation) => sum + toCents(operation.amount), 0)
       if (recovered > contributed) throw Boom.badData('No se puede eliminar: existen recuperaciones de este capital').output
     }
-    this.repository.deleteOperation(operationId, investmentId, user)
+    const subscriptionId = this.repository.deleteOperation(operationId, investmentId, user)
+    if (subscriptionId) this.onLinkedTransactionDeleted?.(subscriptionId)
   }
 
   public matchingTransactions (investmentId: string, type: string, user: string) {
