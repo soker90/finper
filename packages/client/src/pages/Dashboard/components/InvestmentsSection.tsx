@@ -140,7 +140,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
       <SectionTitle>Inversiones</SectionTitle>
       <Grid size={{ xs: 12 }}>
         <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <PortfolioTotalCard stats={stats} stockValue={stockValue} isLoading={isLoading} hasError={Boolean(error)} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -151,7 +151,7 @@ const InvestmentsSection = ({ stats }: InvestmentsSectionProps) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <PensionPlanCard stats={stats} />
-            </Grid>
+          </Grid>
         </Grid>
       </Grid>
     </>
