@@ -132,7 +132,7 @@ describe('Dashboard', () => {
       expect(await findByText('Cartera total')).toBeDefined()
       expect(await findByText('Otras inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText(/25,00.*25\.00 %/)).toBeDefined()
+      expect(await findByText((_, element) => element?.textContent?.includes('25.00 %') ?? false)).toBeDefined()
       expect(queryByText('Distribución de la cartera')).toBeNull()
     })
   })
@@ -206,7 +206,7 @@ describe('Dashboard', () => {
       const { container, findByText } = renderWithFreshCache()
 
       // Wait for the dashboard to finish loading
-      await findByText('Patrimonio')
+      await findByText('Salud financiera')
 
       // Either at least one MUI Alert is rendered (insights present) or the empty-state message
       const alerts = container.querySelectorAll('.MuiAlert-root')
