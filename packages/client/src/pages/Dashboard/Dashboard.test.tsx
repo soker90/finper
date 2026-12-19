@@ -72,7 +72,7 @@ describe('Dashboard', () => {
         http.get('/tickets', () => HttpResponse.json({ message: 'Tickets module not configured' }, { status: 503 }))
       )
 
-      const { findByText, queryByText } = renderWithFreshCache()
+      const { findByText, findAllByText, queryByText } = renderWithFreshCache()
       await findByText('Tendencias')
 
       expect(queryByText('Tickets pendientes')).toBeNull()
@@ -132,7 +132,7 @@ describe('Dashboard', () => {
       expect(await findByText('Cartera total')).toBeDefined()
       expect(await findByText('Otras inversiones')).toBeDefined()
       expect(await findByText('Planes de pensiones')).toBeDefined()
-      expect(await findByText((_, element) => element?.textContent?.includes('25.00 %') ?? false)).toBeDefined()
+      expect(await findAllByText((_, element) => element?.textContent?.includes('25.00 %') ?? false)).not.toHaveLength(0)
       expect(queryByText('Distribución de la cartera')).toBeNull()
     })
   })
