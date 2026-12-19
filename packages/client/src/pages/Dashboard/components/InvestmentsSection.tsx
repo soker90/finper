@@ -68,7 +68,7 @@ const StockInvestmentCard = ({ value, cost, isLoading }: StockInvestmentCardProp
               ? <PerformanceChip value={result} />
               : <PerformanceChip value={returnPct} amount={result} percentage />}
           </Box>
-        )}
+          )}
     />
   )
 }
