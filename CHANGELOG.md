@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **api/client/db**: Add the Patrimonio module with immutable monthly snapshots, an asset/liability breakdown, valuation completeness for listed shares, and a historical view. Snapshots are captured on first access in each month and retain their actual capture timestamp.
+
+
 ## [2.7.3] - 2026-12-21
 
 ### Added
