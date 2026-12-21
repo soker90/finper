@@ -78,7 +78,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthCharts
                 <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(totalAssets)}</Typography>
               </Stack>
             </>
-          )
+            )
           : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
       </Box>
     )}
