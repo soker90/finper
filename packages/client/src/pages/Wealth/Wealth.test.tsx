@@ -32,7 +32,7 @@ const renderWealth = () => render(
   </SWRConfig>
 )
 
-const mockWealth = (current = currentSnapshot, history = []) => {
+const mockWealth = (current: Record<string, unknown> = currentSnapshot, history: Array<Record<string, unknown>> = []) => {
   server.use(
     http.get('/wealth/current', () => HttpResponse.json(current)),
     http.get('/wealth/history', () => HttpResponse.json(history))
@@ -80,7 +80,7 @@ describe('Wealth page', () => {
 
     expect(await findByText('Valoración parcial')).toBeDefined()
     expect(await findByText(/no se ha podido obtener la cotización de todas las acciones/i)).toBeDefined()
-    expect(await findByText('No disponible')).toBeDefined()
+    expect((await findAllByText('No disponible')).length).toBeGreaterThanOrEqual(2)
   })
 
   it('shows an empty state when no previous snapshots exist', async () => {
