@@ -24,11 +24,13 @@ interface WealthSnapshot {
   valuationComplete: boolean
 }
 
-const currency = (value: number | null) => value === null ? 'No disponible' : format.euro(value)
-const dateTime = (value: number) => new Intl.DateTimeFormat('es-ES', {
+const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
   dateStyle: 'medium',
   timeStyle: 'short'
-}).format(new Date(value))
+})
+
+const currency = (value: number | null) => value === null ? 'No disponible' : format.euro(value)
+const dateTime = (value: number) => dateTimeFormatter.format(new Date(value))
 
 const Metric = ({ label, value, helper }: { label: string, value: string, helper?: string }) => (
   <MainCard contentSX={{ p: 2.5 }} sx={{ height: '100%' }}>
