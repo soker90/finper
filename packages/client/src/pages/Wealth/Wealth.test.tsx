@@ -88,7 +88,7 @@ describe('Wealth page', () => {
 
     const { findByText } = renderWealth()
 
-    expect(await findByText('Todavía no hay fotografías históricas.')).toBeDefined()
+    expect(await findByText('Tu evolución empezará a tomar forma aquí')).toBeDefined()
   })
 
   it('renders historical snapshots in reverse chronological order', async () => {
