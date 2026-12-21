@@ -84,8 +84,8 @@ export class WealthService {
       netWorth,
       valuationComplete,
       breakdown: JSON.stringify({
-        investments: investments.map(({ id, name, type, outstanding, returnGenerated, returnCollected }) => ({
-          id, name, type, outstanding, returnGenerated, returnCollected
+        investments: investments.map(({ _id, name, type, outstanding, returnGenerated, returnCollected }) => ({
+          id: _id, name, type, outstanding, returnGenerated, returnCollected
         })),
         stockPositions: stockPositions.map(({ ticker, name, shares, currentPrice, currentValue }) => ({
           ticker, name, shares, currentPrice, currentValue
