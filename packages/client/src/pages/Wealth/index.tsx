@@ -46,9 +46,11 @@ const Wealth = () => {
 
   if (isLoading) return <LoadingList />
   if (error || !current) {
-    return <Alert severity='error' action={<Button size='small' onClick={() => mutate()}>Reintentar</Button>}>
-      No se ha podido cargar el patrimonio.
-    </Alert>
+    return (
+      <Alert severity='error' action={<Button size='small' onClick={() => mutate()}>Reintentar</Button>}>
+        No se ha podido cargar el patrimonio.
+      </Alert>
+    )
   }
 
   const assets = [
