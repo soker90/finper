@@ -97,6 +97,10 @@ const MainRoutes = {
       element: <Investments />
     },
     {
+      path: 'patrimonio',
+      element: <Wealth />
+    },
+    {
       path: 'acciones',
       element: <Stocks />
     },
