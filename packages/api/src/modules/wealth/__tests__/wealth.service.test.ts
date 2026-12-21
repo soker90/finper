@@ -14,7 +14,7 @@ describe('WealthService', () => {
   }
   const investmentsService = {
     list: jest.fn().mockReturnValue([{
-      id: 'investment-1',
+      _id: 'investment-1',
       name: 'Depósito',
       type: 'deposit',
       outstanding: 200,
@@ -48,7 +48,7 @@ describe('WealthService', () => {
     snapshotRepository.findByPeriod.mockReturnValue(undefined)
     snapshotRepository.createIfMissing.mockImplementation(data => ({ id: 'snapshot-1', ...data }))
     investmentsService.list.mockReturnValue([{
-      id: 'investment-1', name: 'Depósito', type: 'deposit', outstanding: 200, returnGenerated: 50, returnCollected: 10
+      _id: 'investment-1', name: 'Depósito', type: 'deposit', outstanding: 200, returnGenerated: 50, returnCollected: 10
     }])
     stockService.getStocks.mockResolvedValue([{
       ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currentValue: 300
@@ -95,6 +95,7 @@ describe('WealthService', () => {
       valuationComplete: true
     }))
     expect(snapshot.netWorth).toBe(1860)
+    expect(JSON.parse(snapshot.breakdown).investments[0].id).toBe('investment-1')
   })
 
   it('does not publish a net worth when any stock quote is unavailable', async () => {
