@@ -155,5 +155,4 @@ describe('WealthService', () => {
     expect(service.getHistory('eduardo')).toBe(history)
     expect(snapshotRepository.findHistory).toHaveBeenCalledWith('eduardo')
   })
-
 })
