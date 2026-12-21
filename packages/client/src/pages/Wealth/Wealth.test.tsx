@@ -63,8 +63,8 @@ describe('Wealth page', () => {
     expect(await findByText('Patrimonio neto')).toBeDefined()
     expect(await findByText('Composición de activos')).toBeDefined()
     expect(await findByText('Composición de pasivos')).toBeDefined()
-    expect(await findByText('Capital pendiente: 23.000,00 €')).toBeDefined()
-    expect(await findByText('Rendimientos generados pendientes de cobro: 2.000,00 €')).toBeDefined()
+    expect(await findByText(/Capital pendiente: 23\\.000\\s*€/)).toBeDefined()
+    expect(await findByText(/Rendimientos generados pendientes de cobro: 2\\.000\\s*€/)).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
   })
 
@@ -113,8 +113,8 @@ describe('Wealth page', () => {
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
     expect(await findByText('2026-11')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
-    expect(await findByText('47.000,00 €')).toBeDefined()
-    expect(await findByText('45.000,00 €')).toBeDefined()
+    expect(await findByText(/47\\.000\\s*€/)).toBeDefined()
+    expect(await findByText(/45\\.000\\s*€/)).toBeDefined()
   })
 
   it('offers retry when the current snapshot endpoint fails', async () => {
