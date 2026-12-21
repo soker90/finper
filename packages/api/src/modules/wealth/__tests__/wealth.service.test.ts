@@ -100,7 +100,7 @@ describe('WealthService', () => {
       currentValue: null
     }])
 
-    const snapshot = await service.getCurrent('eduardo')
+    await service.getCurrent('eduardo')
 
     expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
       stocksValue: null,
