@@ -1,4 +1,4 @@
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Box, Stack, Typography } from '@mui/material'
 import { format } from 'utils'
 
@@ -17,10 +17,11 @@ interface TrendPoint {
 }
 
 interface WealthChartsProps {
-  mode: 'assets' | 'trend'
+  mode: 'assets' | 'trend' | 'liabilities'
   assets: ChartAsset[]
   totalAssets: number
   trend: TrendPoint[]
+  liabilities: Array<{ label: string; value: number; color: string }>
   colors: {
     primary: string
     success: string
@@ -47,7 +48,7 @@ const WealthTooltip = ({ active, payload, label }: any) => {
   )
 }
 
-const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthChartsProps) => (
+const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => (
   <>
     {mode === 'assets' && (
       <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
@@ -69,6 +70,22 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthCharts
             </>
           )
           : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
+      </Box>
+    )}
+
+    {mode === 'liabilities' && (
+      <Box sx={{ width: '100%', minWidth: 0, height: 190 }}>
+        <ResponsiveContainer width='100%' height='100%' minWidth={0} minHeight={1}>
+          <BarChart data={liabilities} layout='vertical' margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
+            <CartesianGrid stroke={colors.divider} strokeDasharray='3 3' horizontal={false} />
+            <XAxis type='number' tickFormatter={value => format.euro(value)} tick={{ fontSize: 10, fill: colors.text }} axisLine={false} tickLine={false} />
+            <YAxis type='category' dataKey='label' width={118} tick={{ fontSize: 11, fill: colors.text }} axisLine={false} tickLine={false} />
+            <Tooltip formatter={value => format.euro(Number(value))} />
+            <Bar dataKey='value' name='Pendiente' radius={[0, 5, 5, 0]}>
+              {liabilities.map(item => <Cell key={item.label} fill={item.color} />)}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </Box>
     )}
     {mode === 'trend' && trend.length > 1 && (
