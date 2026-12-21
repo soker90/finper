@@ -296,7 +296,6 @@ const Wealth = () => {
               <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={chartColors} />
             </Stack>
           </MainCard>
-        </Grid>
       </Grid>
 
       <MainCard title='Evolución del patrimonio' contentSX={{ p: { xs: 1.5, sm: 2.5 } }}>
@@ -443,8 +442,7 @@ const Wealth = () => {
           <Typography variant='body2' color='text.secondary'>{snapshots.length} capturas disponibles</Typography>
           <Button size='small' onClick={() => setShowHistory(value => !value)}>{showHistory ? 'Ocultar histórico' : 'Consultar histórico'}</Button>
         </Stack>
-        {showHistory && (
-        {historyLoading
+        {showHistory && (historyLoading
           ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
           : (
             <Table>
