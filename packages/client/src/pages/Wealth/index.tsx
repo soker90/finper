@@ -68,7 +68,7 @@ const Wealth = () => {
 
   return (
     <Stack spacing={3}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' } }}>
         <Stack spacing={0.5}>
           <Typography variant='h4'>Patrimonio</Typography>
           <Typography variant='body2' color='text.secondary'>
