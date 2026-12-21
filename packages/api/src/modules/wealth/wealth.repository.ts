@@ -6,9 +6,8 @@ const { wealthSnapshots } = schema
 export const createWealthRepository = (db: DB) => ({
   findByPeriod: (user: string, periodKey: string) => db.select()
     .from(wealthSnapshots)
-    .where(eq(wealthSnapshots.user, user))
-    .all()
-    .find(snapshot => snapshot.periodKey === periodKey),
+    .where(and(eq(wealthSnapshots.user, user), eq(wealthSnapshots.periodKey, periodKey)))
+    .get(),
 
   createIfMissing: (data: Omit<typeof wealthSnapshots.$inferInsert, 'id'>) => {
     db.insert(wealthSnapshots)
@@ -18,9 +17,8 @@ export const createWealthRepository = (db: DB) => ({
 
     return db.select()
       .from(wealthSnapshots)
-      .where(eq(wealthSnapshots.user, data.user))
-      .all()
-      .find(snapshot => snapshot.periodKey === data.periodKey)!
+      .where(and(eq(wealthSnapshots.user, data.user), eq(wealthSnapshots.periodKey, data.periodKey)))
+      .get()!
   },
 
   findHistory: (user: string, limit = 36) => db.select()
