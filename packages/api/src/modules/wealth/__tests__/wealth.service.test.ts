@@ -1,0 +1,111 @@
+import { debtsService } from '../../debts/debts.service'
+import { WealthService } from '../wealth.service'
+
+describe('WealthService', () => {
+  const snapshotRepository = {
+    findByPeriod: jest.fn(),
+    createIfMissing: jest.fn(data => ({ id: 'snapshot-1', ...data })),
+    findHistory: jest.fn()
+  }
+  const dashboardRepository = {
+    sumActiveAccountsBalance: jest.fn().mockReturnValue(1000),
+    sumPendingLoans: jest.fn().mockReturnValue(200),
+    sumPendingCreditCardDebt: jest.fn().mockReturnValue(30)
+  }
+  const investmentsService = {
+    list: jest.fn().mockReturnValue([{
+      id: 'investment-1',
+      name: 'Depósito',
+      type: 'deposit',
+      outstanding: 200,
+      returnGenerated: 50,
+      returnCollected: 10
+    }])
+  }
+  const pensionPlansService = {
+    getAggregateSummary: jest.fn().mockReturnValue({ total: 500 })
+  }
+  const stockService = {
+    getStocks: jest.fn().mockResolvedValue([{
+      ticker: 'ETF.MC',
+      name: 'ETF',
+      shares: 10,
+      currentPrice: 30,
+      currentValue: 300
+    }])
+  }
+
+  const service = new WealthService(
+    snapshotRepository as any,
+    dashboardRepository as any,
+    investmentsService as any,
+    pensionPlansService as any,
+    stockService as any
+  )
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    snapshotRepository.findByPeriod.mockReturnValue(undefined)
+    snapshotRepository.createIfMissing.mockImplementation(data => ({ id: 'snapshot-1', ...data }))
+    jest.spyOn(debtsService, 'getDebts').mockReturnValue({
+      from: [{ amount: 100 }],
+      to: [{ amount: 50 }],
+      debtsByPerson: []
+    } as any)
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('returns the existing monthly snapshot without recalculating it', async () => {
+    const existing = { id: 'existing-snapshot', periodKey: '2026-12', netWorth: 1234 }
+    snapshotRepository.findByPeriod.mockReturnValue(existing)
+
+    await expect(service.getCurrent('eduardo')).resolves.toBe(existing)
+
+    expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
+    expect(dashboardRepository.sumActiveAccountsBalance).not.toHaveBeenCalled()
+    expect(stockService.getStocks).not.toHaveBeenCalled()
+  })
+
+  it('aggregates assets and liabilities without counting collected returns twice', async () => {
+    const snapshot = await service.getCurrent('eduardo')
+
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
+      liquidity: 1000,
+      investmentCapital: 200,
+      investmentPendingReturns: 40,
+      investmentValue: 240,
+      pensionValue: 500,
+      stocksValue: 300,
+      receivables: 100,
+      debtsPayable: 50,
+      loansPending: 200,
+      creditCardDebt: 30,
+      totalAssets: 2140,
+      totalLiabilities: 280,
+      netWorth: 1860,
+      valuationComplete: true
+    }))
+    expect(snapshot.netWorth).toBe(1860)
+  })
+
+  it('does not publish a net worth when any stock quote is unavailable', async () => {
+    stockService.getStocks.mockResolvedValue([{
+      ticker: 'ETF.MC',
+      name: 'ETF',
+      shares: 10,
+      currentPrice: null,
+      currentValue: null
+    }])
+
+    const snapshot = await service.getCurrent('eduardo')
+
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
+      stocksValue: null,
+      valuationComplete: false,
+      netWorth: null
+    }))
+  })
+})
