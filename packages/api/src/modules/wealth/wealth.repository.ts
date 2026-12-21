@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { type DB, generateId, schema } from '@soker90/finper-db'
 
 const { wealthSnapshots } = schema
