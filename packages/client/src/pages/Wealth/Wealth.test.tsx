@@ -76,7 +76,7 @@ describe('Wealth page', () => {
       valuationComplete: false
     })
 
-    const { findByText } = renderWealth()
+    const { findByText, findAllByText } = renderWealth()
 
     expect(await findByText('Valoración parcial')).toBeDefined()
     expect(await findByText(/no se ha podido obtener la cotización de todas las acciones/i)).toBeDefined()
