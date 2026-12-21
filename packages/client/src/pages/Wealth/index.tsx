@@ -170,7 +170,8 @@ const Wealth = () => {
         background: `linear-gradient(115deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
         position: 'relative',
         overflow: 'hidden'
-      }}>
+      }}
+      >
         <Box sx={{ position: 'absolute', width: 280, height: 280, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.12)', right: -75, top: -150 }} />
         <Box sx={{ position: 'absolute', width: 200, height: 200, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.1)', right: -35, top: -110 }} />
         <Stack spacing={2.5} sx={{ position: 'relative' }}>
@@ -309,9 +310,9 @@ const Wealth = () => {
           ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
           : trend.length < 2
             ? <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
-                <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
-                <Typography variant='body2' color='text.secondary'>Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.</Typography>
-              </Stack>
+              <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
+              <Typography variant='body2' color='text.secondary'>Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.</Typography>
+            </Stack>
             : (
               <>
                 <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}>
@@ -330,7 +331,7 @@ const Wealth = () => {
                   <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} colors={chartColors} />
                 </Suspense>
               </>
-            )}
+              )}
       </MainCard>
 
       <MainCard title='Análisis detallado' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
@@ -348,12 +349,15 @@ const Wealth = () => {
           <Grid size={{ xs: 12, sm: 4 }}>
             <Typography variant='body2' color='text.secondary'>Peso de los pasivos</Typography>
             <Typography variant='h6' sx={{ fontWeight: 700 }}>
-              {current.totalAssets > 0 ? `${(current.totalLiabilities / current.totalAssets * 100).toFixed(1)} %` : '—'}
+              {current.totalAssets > 0
+                ? `${(current.totalLiabilities / current.totalAssets * 100).toFixed(1)} %`
+                : '—'}
             </Typography>
             <Typography variant='caption' color='text.secondary'>Pasivos sobre activos conocidos</Typography>
           </Grid>
         </Grid>
-        {(breakdown.investments?.length || breakdown.stockPositions?.length) ? (
+        {Boolean(breakdown.investments?.length || breakdown.stockPositions?.length)
+          ? (
           <>
             <Divider sx={{ my: 2 }} />
             {Boolean(breakdown.investments?.length) && (
@@ -449,7 +453,7 @@ const Wealth = () => {
                 ))}
               </TableBody>
             </Table>
-          )}
+            )}
       </MainCard>
     </Stack>
   )
