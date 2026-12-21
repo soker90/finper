@@ -89,8 +89,8 @@ const Wealth = () => {
     { label: 'Deudas a cobrar', value: current.receivables }
   ]
   const chartAssets = assets
-    .filter((item): item is { label: string; value: number } => item.value !== null && item.value > 0)
     .map((item, index) => ({ ...item, color: assetColors[index] }))
+    .filter((item): item is { label: string; value: number; color: string } => item.value !== null && item.value > 0)
   const liabilities = [
     { label: 'Deudas', value: current.debtsPayable, color: theme.palette.error.light },
     { label: 'Préstamos pendientes', value: current.loansPending, color: theme.palette.error.main },
