@@ -20,6 +20,7 @@ interface WealthChartsProps {
   assets: ChartAsset[]
   totalAssets: number
   trend: TrendPoint[]
+  mode: 'assets' | 'trend'
   colors: {
     primary: string
     success: string
@@ -46,9 +47,9 @@ const WealthTooltip = ({ active, payload, label }: any) => {
   )
 }
 
-const WealthCharts = ({ assets, totalAssets, trend, colors }: WealthChartsProps) => (
+const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthChartsProps) => (
   <>
-    <Box sx={{ width: '100%', height: 250, position: 'relative' }}>
+    {mode === 'assets' && <Box sx={{ width: '100%', height: 250, position: 'relative' }}>
       {assets.length > 0
         ? (
           <>
@@ -67,8 +68,8 @@ const WealthCharts = ({ assets, totalAssets, trend, colors }: WealthChartsProps)
           </>
         )
         : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
-    </Box>
-    {trend.length > 1 && (
+    </Box>}
+    {mode === 'trend' && trend.length > 1 && (
       <ResponsiveContainer width='100%' height={300}>
         <AreaChart data={trend} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
           <defs>
