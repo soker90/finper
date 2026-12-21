@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
+import { fireEvent } from '@testing-library/react'
 import { http, HttpResponse, delay } from 'msw'
 import { SWRConfig } from 'swr'
 import { server } from '../../mock/server'
@@ -128,7 +129,8 @@ describe('Wealth page', () => {
     const { findByText, findAllByText } = renderWealth()
 
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
-    expect(await findByText('Análisis detallado')).toBeDefined()
+    expect(await findByText('Análisis por producto')).toBeDefined()
+    fireEvent.click(await findByText('Ver detalle'))
     expect(await findByText('Depósito a plazo')).toBeDefined()
     expect(await findByText('ETF España')).toBeDefined()
     expect(await findByText('2026-11')).toBeDefined()
