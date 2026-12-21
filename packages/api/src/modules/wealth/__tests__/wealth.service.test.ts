@@ -47,6 +47,12 @@ describe('WealthService', () => {
     jest.clearAllMocks()
     snapshotRepository.findByPeriod.mockReturnValue(undefined)
     snapshotRepository.createIfMissing.mockImplementation(data => ({ id: 'snapshot-1', ...data }))
+    investmentsService.list.mockReturnValue([{
+      id: 'investment-1', name: 'Depósito', type: 'deposit', outstanding: 200, returnGenerated: 50, returnCollected: 10
+    }])
+    stockService.getStocks.mockResolvedValue([{
+      ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currentValue: 300
+    }])
     jest.spyOn(debtsService, 'getDebts').mockReturnValue({
       from: [{ amount: 100 }],
       to: [{ amount: 50 }],
@@ -108,4 +114,45 @@ describe('WealthService', () => {
       netWorth: null
     }))
   })
+
+  it('uses zero as the stock value when there are no open positions', async () => {
+    stockService.getStocks.mockResolvedValue([])
+
+    const snapshot = await service.getCurrent('eduardo')
+
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
+      stocksValue: 0,
+      valuationComplete: true,
+      netWorth: 1560
+    }))
+    expect(snapshot.netWorth).toBe(1560)
+  })
+
+  it('does not count more collected returns than generated returns', async () => {
+    investmentsService.list.mockReturnValue([{
+      id: 'investment-1',
+      name: 'Depósito',
+      type: 'deposit',
+      outstanding: 200,
+      returnGenerated: 10,
+      returnCollected: 25
+    }])
+
+    await service.getCurrent('eduardo')
+
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
+      investmentCapital: 200,
+      investmentPendingReturns: 0,
+      investmentValue: 200
+    }))
+  })
+
+  it('delegates history queries to the repository', () => {
+    const history = [{ id: 'snapshot-1' }]
+    snapshotRepository.findHistory.mockReturnValue(history)
+
+    expect(service.getHistory('eduardo')).toBe(history)
+    expect(snapshotRepository.findHistory).toHaveBeenCalledWith('eduardo')
+  })
+
 })
