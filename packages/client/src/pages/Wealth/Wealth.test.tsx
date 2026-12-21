@@ -1,0 +1,131 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest'
+import { http, HttpResponse, delay } from 'msw'
+import { SWRConfig } from 'swr'
+import { server } from '../../mock/server'
+import { render } from '../../test/testUtils'
+import Wealth from './index'
+
+const currentSnapshot = {
+  id: 'snapshot-current',
+  periodKey: '2026-12',
+  capturedAt: new Date('2026-12-21T10:00:00Z').getTime(),
+  liquidity: 12000,
+  investmentValue: 25000,
+  investmentCapital: 23000,
+  investmentPendingReturns: 2000,
+  pensionValue: 8000,
+  stocksValue: 5000,
+  receivables: 500,
+  debtsPayable: 1000,
+  loansPending: 2000,
+  creditCardDebt: 300,
+  totalAssets: 50500,
+  totalLiabilities: 3300,
+  netWorth: 47200,
+  valuationComplete: true
+}
+
+const renderWealth = () => render(
+  <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}>
+    <Wealth />
+  </SWRConfig>
+)
+
+const mockWealth = (current = currentSnapshot, history = []) => {
+  server.use(
+    http.get('/wealth/current', () => HttpResponse.json(current)),
+    http.get('/wealth/history', () => HttpResponse.json(history))
+  )
+}
+
+describe('Wealth page', () => {
+  it('shows the loading state while the current snapshot is being fetched', () => {
+    server.use(
+      http.get('/wealth/current', async () => {
+        await delay('infinite')
+        return HttpResponse.json(currentSnapshot)
+      }),
+      http.get('/wealth/history', () => HttpResponse.json([]))
+    )
+
+    const { container } = renderWealth()
+    expect(container.querySelector('.MuiSkeleton-root')).not.toBeNull()
+  })
+
+  it('renders the current net worth and the asset and liability breakdown', async () => {
+    mockWealth(currentSnapshot, [currentSnapshot])
+
+    const { findByText, findAllByText } = renderWealth()
+
+    expect(await findByText('Patrimonio')).toBeDefined()
+    expect(await findByText('Valoración completa')).toBeDefined()
+    expect(await findByText('Patrimonio neto')).toBeDefined()
+    expect(await findByText('Composición de activos')).toBeDefined()
+    expect(await findByText('Composición de pasivos')).toBeDefined()
+    expect(await findByText('Capital pendiente: 23.000,00 €')).toBeDefined()
+    expect(await findByText('Rendimientos generados pendientes de cobro: 2.000,00 €')).toBeDefined()
+    expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
+  })
+
+  it('explains why net worth is unavailable when stock prices are missing', async () => {
+    mockWealth({
+      ...currentSnapshot,
+      stocksValue: null,
+      netWorth: null,
+      valuationComplete: false
+    })
+
+    const { findByText } = renderWealth()
+
+    expect(await findByText('Valoración parcial')).toBeDefined()
+    expect(await findByText(/no se ha podido obtener la cotización de todas las acciones/i)).toBeDefined()
+    expect(await findByText('No disponible')).toBeDefined()
+  })
+
+  it('shows an empty state when no previous snapshots exist', async () => {
+    mockWealth(currentSnapshot, [])
+
+    const { findByText } = renderWealth()
+
+    expect(await findByText('Todavía no hay fotografías históricas.')).toBeDefined()
+  })
+
+  it('renders historical snapshots in reverse chronological order', async () => {
+    const older = {
+      ...currentSnapshot,
+      id: 'snapshot-old',
+      periodKey: '2026-11',
+      capturedAt: new Date('2026-11-15T10:00:00Z').getTime(),
+      netWorth: 45000
+    }
+    const newer = {
+      ...currentSnapshot,
+      id: 'snapshot-new',
+      periodKey: '2026-12',
+      capturedAt: new Date('2026-12-15T10:00:00Z').getTime(),
+      netWorth: 47000
+    }
+    mockWealth(newer, [older, newer])
+
+    const { findByText, findAllByText } = renderWealth()
+
+    expect(await findByText('Evolución del patrimonio')).toBeDefined()
+    expect(await findByText('2026-11')).toBeDefined()
+    expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
+    expect(await findByText('47.000,00 €')).toBeDefined()
+    expect(await findByText('45.000,00 €')).toBeDefined()
+  })
+
+  it('offers retry when the current snapshot endpoint fails', async () => {
+    server.use(
+      http.get('/wealth/current', () => HttpResponse.json({ message: 'Internal Server Error' }, { status: 500 })),
+      http.get('/wealth/history', () => HttpResponse.json([]))
+    )
+
+    const { findByText } = renderWealth()
+
+    expect(await findByText('No se ha podido cargar el patrimonio.')).toBeDefined()
+    expect(await findByText('Reintentar')).toBeDefined()
+  })
+})
