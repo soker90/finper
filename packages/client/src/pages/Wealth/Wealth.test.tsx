@@ -23,7 +23,24 @@ const currentSnapshot = {
   totalAssets: 50500,
   totalLiabilities: 3300,
   netWorth: 47200,
-  valuationComplete: true
+  valuationComplete: true,
+  breakdown: JSON.stringify({
+    investments: [{
+      id: 'investment-1',
+      name: 'Depósito a plazo',
+      type: 'deposit',
+      outstanding: 23000,
+      returnGenerated: 2500,
+      returnCollected: 500
+    }],
+    stockPositions: [{
+      ticker: 'ETF.MC',
+      name: 'ETF España',
+      shares: 10,
+      currentPrice: 500,
+      currentValue: 5000
+    }]
+  })
 }
 
 const renderWealth = () => render(
@@ -60,7 +77,7 @@ describe('Wealth page', () => {
 
     expect(await findByText('Patrimonio')).toBeDefined()
     expect(await findByText('Valoración completa')).toBeDefined()
-    expect(await findByText('Patrimonio neto')).toBeDefined()
+    expect((await findAllByText('Patrimonio neto')).length).toBeGreaterThan(0)
     expect(await findByText('Composición de activos')).toBeDefined()
     expect(await findByText('Composición de pasivos')).toBeDefined()
     expect(await findByText(/Capital pendiente: 23\\.000\\s*€/)).toBeDefined()
@@ -111,6 +128,9 @@ describe('Wealth page', () => {
     const { findByText, findAllByText } = renderWealth()
 
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
+    expect(await findByText('Análisis detallado')).toBeDefined()
+    expect(await findByText('Depósito a plazo')).toBeDefined()
+    expect(await findByText('ETF España')).toBeDefined()
     expect(await findByText('2026-11')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
     expect(await findByText(/47\\.000\\s*€/)).toBeDefined()
