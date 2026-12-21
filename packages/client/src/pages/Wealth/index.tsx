@@ -1,5 +1,5 @@
 import useSWR from 'swr'
-import { Alert, Chip, Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Alert, Button, Chip, Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { MainCard, LoadingList } from 'components'
 import { WEALTH_CURRENT, WEALTH_HISTORY } from 'constants/api-paths'
 import { format } from 'utils'
@@ -46,7 +46,7 @@ const Wealth = () => {
 
   if (isLoading) return <LoadingList />
   if (error || !current) {
-    return <Alert severity='error' action={<Typography component='span' onClick={() => mutate()} sx={{ cursor: 'pointer', fontWeight: 600 }}>Reintentar</Typography>}>
+    return <Alert severity='error' action={<Button size='small' onClick={() => mutate()}>Reintentar</Button>}>
       No se ha podido cargar el patrimonio.
     </Alert>
   }
@@ -161,7 +161,7 @@ const Wealth = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {[...history].sort((a, b) => b.capturedAt - a.capturedAt).map(snapshot => (
+                  {[...new Map([...history, current].map(snapshot => [snapshot.id, snapshot])).values()].sort((a, b) => b.capturedAt - a.capturedAt).map(snapshot => (
                     <TableRow key={snapshot.id}>
                       <TableCell>{snapshot.periodKey}</TableCell>
                       <TableCell>{dateTime(snapshot.capturedAt)}</TableCell>
