@@ -283,6 +283,7 @@ const Wealth = () => {
               </Suspense>
             </Stack>
           </MainCard>
+        </Grid>
       </Grid>
 
       <MainCard title='Evolución del patrimonio' contentSX={{ p: { xs: 1.5, sm: 2.5 } }}>
