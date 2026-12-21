@@ -1,6 +1,17 @@
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { lazy, Suspense } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { format } from 'utils'
+
+const Area = lazy(() => import('recharts').then(module => ({ default: module.Area })))
+const AreaChart = lazy(() => import('recharts').then(module => ({ default: module.AreaChart })))
+const CartesianGrid = lazy(() => import('recharts').then(module => ({ default: module.CartesianGrid })))
+const Cell = lazy(() => import('recharts').then(module => ({ default: module.Cell })))
+const Pie = lazy(() => import('recharts').then(module => ({ default: module.Pie })))
+const PieChart = lazy(() => import('recharts').then(module => ({ default: module.PieChart })))
+const ResponsiveContainer = lazy(() => import('recharts').then(module => ({ default: module.ResponsiveContainer })))
+const Tooltip = lazy(() => import('recharts').then(module => ({ default: module.Tooltip })))
+const XAxis = lazy(() => import('recharts').then(module => ({ default: module.XAxis })))
+const YAxis = lazy(() => import('recharts').then(module => ({ default: module.YAxis })))
 
 interface ChartAsset {
   label: string
@@ -17,10 +28,10 @@ interface TrendPoint {
 }
 
 interface WealthChartsProps {
+  mode: 'assets' | 'trend'
   assets: ChartAsset[]
   totalAssets: number
   trend: TrendPoint[]
-  mode: 'assets' | 'trend'
   colors: {
     primary: string
     success: string
@@ -48,27 +59,29 @@ const WealthTooltip = ({ active, payload, label }: any) => {
 }
 
 const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthChartsProps) => (
-  <>
-    {mode === 'assets' && <Box sx={{ width: '100%', height: 250, position: 'relative' }}>
-      {assets.length > 0
-        ? (
-          <>
-            <ResponsiveContainer width='100%' height='100%'>
-              <PieChart>
-                <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
-                  {assets.map(item => <Cell key={item.label} fill={item.color} />)}
-                </Pie>
-                <Tooltip formatter={value => format.euro(Number(value))} />
-              </PieChart>
-            </ResponsiveContainer>
-            <Stack sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }} spacing={0.25}>
-              <Typography variant='caption' color='text.secondary'>Total activos</Typography>
-              <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(totalAssets)}</Typography>
-            </Stack>
-          </>
-        )
-        : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
-    </Box>}
+  <Suspense fallback={<Box sx={{ height: mode === 'assets' ? 250 : 300 }} />}>
+    {mode === 'assets' && (
+      <Box sx={{ width: '100%', height: 250, position: 'relative' }}>
+        {assets.length > 0
+          ? (
+            <>
+              <ResponsiveContainer width='100%' height='100%'>
+                <PieChart>
+                  <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
+                    {assets.map(item => <Cell key={item.label} fill={item.color} />)}
+                  </Pie>
+                  <Tooltip formatter={value => format.euro(Number(value))} />
+                </PieChart>
+              </ResponsiveContainer>
+              <Stack sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }} spacing={0.25}>
+                <Typography variant='caption' color='text.secondary'>Total activos</Typography>
+                <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(totalAssets)}</Typography>
+              </Stack>
+            </>
+          )
+          : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
+      </Box>
+    )}
     {mode === 'trend' && trend.length > 1 && (
       <ResponsiveContainer width='100%' height={300}>
         <AreaChart data={trend} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
@@ -88,7 +101,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, colors }: WealthCharts
         </AreaChart>
       </ResponsiveContainer>
     )}
-  </>
+  </Suspense>
 )
 
 export default WealthCharts
