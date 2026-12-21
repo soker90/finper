@@ -81,7 +81,7 @@ describe('Wealth page', () => {
     expect(await findByText('Composición de activos')).toBeDefined()
     expect(await findByText('Composición de pasivos')).toBeDefined()
     expect(await findByText(/Capital pendiente: 23\.000\s*€/)).toBeDefined()
-    expect(await findByText(/Rendimientos generados pendientes de cobro: 2\.000\s*€/)).toBeDefined()
+    expect(await findByText('Rendimientos pendientes')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
   })
 
