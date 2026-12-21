@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import useSWR from 'swr'
 import { Alert, Box, Button, Chip, Divider, Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
@@ -121,7 +121,7 @@ const Wealth = () => {
   const netWorthChangePercentage = netWorthChange !== null && previousSnapshot?.netWorth
     ? netWorthChange / previousSnapshot.netWorth * 100
     : null
-  const breakdown = useMemo(() => parseBreakdown(current.breakdown), [current.breakdown])
+  const breakdown = parseBreakdown(current.breakdown)
   const trendSnapshots = historyRange === 'all'
     ? snapshots
     : snapshots.slice(-({ '6m': 6, '1y': 12, '3y': 36 }[historyRange]))
