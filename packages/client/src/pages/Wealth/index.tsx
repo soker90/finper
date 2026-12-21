@@ -268,21 +268,6 @@ const Wealth = () => {
                 </Stack>
               </Grid>
             </Grid>
-            {current.investmentValue > 0 && (
-              <Box sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-                <Typography variant='subtitle2' sx={{ mb: 1, fontWeight: 700 }}>Detalle de inversiones</Typography>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 6 }}>
-                    <Typography variant='body2' color='text.secondary'>Capital pendiente</Typography>
-                    <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>Capital pendiente: {format.euro(current.investmentCapital)}</Typography>
-                  </Grid>
-                  <Grid size={{ xs: 6 }}>
-                    <Typography variant='body2' color='text.secondary'>Rendimientos pendientes</Typography>
-                    <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>Rendimientos generados pendientes de cobro: {format.euro(current.investmentPendingReturns)}</Typography>
-                  </Grid>
-                </Grid>
-              </Box>
-            )}
           </MainCard>
         </Grid>
 
@@ -293,7 +278,9 @@ const Wealth = () => {
                 <Typography variant='h5' sx={{ fontWeight: 700 }}>{format.euro(current.totalLiabilities)}</Typography>
                 <Typography variant='body2' color='text.secondary'>Distribución de obligaciones pendientes</Typography>
               </Box>
-              <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={chartColors} />
+              <Suspense fallback={<Box sx={{ height: 190 }} />}>
+                <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={chartColors} />
+              </Suspense>
             </Stack>
           </MainCard>
       </Grid>
