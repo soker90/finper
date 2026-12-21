@@ -73,6 +73,8 @@ const parseBreakdown = (value?: string): WealthBreakdown => {
 const Wealth = () => {
   const theme = useTheme()
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
+  const [showDetails, setShowDetails] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT)
   const { data: history = [], isLoading: historyLoading } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
 
@@ -214,12 +216,34 @@ const Wealth = () => {
       </Box>
 
       <Grid container spacing={2}>
+        {[
+          { label: 'Liquidez', value: current.liquidity, helper: 'Disponible en cuentas', color: theme.palette.info.main },
+          { label: 'Inversiones', value: current.investmentValue, helper: 'Capital y rendimientos pendientes', color: theme.palette.primary.main },
+          { label: 'Planes de pensiones', value: current.pensionValue, helper: 'Ahorro previsional', color: theme.palette.success.main },
+          { label: 'Pasivos', value: current.totalLiabilities, helper: 'Obligaciones pendientes', color: theme.palette.error.main }
+        ].map(metric => (
+          <Grid key={metric.label} size={{ xs: 6, md: 3 }}>
+            <MainCard contentSX={{ p: 2 }}>
+              <Stack spacing={1}>
+                <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+                  <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: metric.color }} />
+                  <Typography variant='body2' color='text.secondary'>{metric.label}</Typography>
+                </Stack>
+                <Typography variant='h5' sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>{format.euro(metric.value)}</Typography>
+                <Typography variant='caption' color='text.secondary'>{metric.helper}</Typography>
+              </Stack>
+            </MainCard>
+          </Grid>
+        ))}
+      </Grid>
+
+      <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 7 }} sx={{ minWidth: 0 }}>
           <MainCard title='Composición de activos' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
             <Grid container spacing={2} sx={{ alignItems: 'center' }}>
               <Grid size={{ xs: 12, sm: 6 }} sx={{ minWidth: 0 }}>
                 <Suspense fallback={<Box sx={{ height: 250 }} />}>
-                  <WealthCharts mode='assets' assets={chartAssets} totalAssets={current.totalAssets} trend={[]} colors={chartColors} />
+                  <WealthCharts mode='assets' assets={chartAssets} totalAssets={current.totalAssets} trend={[]} liabilities={[]} colors={chartColors} />
                 </Suspense>
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -263,28 +287,13 @@ const Wealth = () => {
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }} sx={{ minWidth: 0 }}>
-          <MainCard title='Composición de pasivos' sx={{ height: '100%' }} contentSX={{ p: 2.5 }}>
-            <Stack spacing={2.5}>
+          <MainCard title='Pasivos' sx={{ height: '100%' }} contentSX={{ p: 2.5 }}>
+            <Stack spacing={1.5}>
               <Box>
                 <Typography variant='h5' sx={{ fontWeight: 700 }}>{format.euro(current.totalLiabilities)}</Typography>
-                <Typography variant='body2' color='text.secondary'>Total de obligaciones pendientes</Typography>
+                <Typography variant='body2' color='text.secondary'>Distribución de obligaciones pendientes</Typography>
               </Box>
-              <Stack direction='row' spacing={0.5} sx={{ height: 12, borderRadius: 10, overflow: 'hidden', bgcolor: 'action.hover' }}>
-                {liabilities.map(item => item.value > 0 && (
-                  <Box key={item.label} sx={{ width: `${item.value / maxLiability * 100}%`, bgcolor: item.color, minWidth: 2 }} />
-                ))}
-              </Stack>
-              <Stack spacing={2}>
-                {liabilities.map(item => (
-                  <Stack key={item.label} direction='row' sx={{ justifyContent: 'space-between', alignItems: 'center' }} spacing={2}>
-                    <Stack direction='row' sx={{ alignItems: 'center', minWidth: 0 }} spacing={1}>
-                      <Box sx={{ width: 10, height: 10, borderRadius: 0.75, bgcolor: item.color, flexShrink: 0 }} />
-                      <Typography variant='body2' color='text.secondary'>{item.label}</Typography>
-                    </Stack>
-                    <Typography variant='subtitle2' sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{format.euro(item.value)}</Typography>
-                  </Stack>
-                ))}
-              </Stack>
+              <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={chartColors} />
             </Stack>
           </MainCard>
         </Grid>
@@ -328,13 +337,18 @@ const Wealth = () => {
                   ))}
                 </Stack>
                 <Suspense fallback={<Box sx={{ height: 300 }} />}>
-                  <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} colors={chartColors} />
+                  <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={chartColors} />
                 </Suspense>
               </>
               )}
       </MainCard>
 
-      <MainCard title='Análisis detallado' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
+      <MainCard title='Análisis por producto' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
+        <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }} spacing={2}>
+          <Typography variant='body2' color='text.secondary'>Consulta el capital, rendimientos y posiciones individuales cuando necesites más detalle.</Typography>
+          <Button size='small' onClick={() => setShowDetails(value => !value)}>{showDetails ? 'Ocultar detalle' : 'Ver detalle'}</Button>
+        </Stack>
+        {showDetails && <>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 4 }}>
             <Typography variant='body2' color='text.secondary'>Capital invertido</Typography>
@@ -421,9 +435,15 @@ const Wealth = () => {
             El desglose por producto aparecerá aquí cuando la captura incluya posiciones detalladas.
           </Typography>
         )}
+        </>}
       </MainCard>
 
-      <MainCard title='Histórico de capturas' contentSX={{ p: 0 }}>
+      <MainCard title='Histórico de capturas' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
+        <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }} spacing={2}>
+          <Typography variant='body2' color='text.secondary'>{snapshots.length} capturas disponibles</Typography>
+          <Button size='small' onClick={() => setShowHistory(value => !value)}>{showHistory ? 'Ocultar histórico' : 'Consultar histórico'}</Button>
+        </Stack>
+        {showHistory && (
         {historyLoading
           ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
           : (
@@ -454,6 +474,7 @@ const Wealth = () => {
               </TableBody>
             </Table>
             )}
+        )}
       </MainCard>
     </Stack>
   )
