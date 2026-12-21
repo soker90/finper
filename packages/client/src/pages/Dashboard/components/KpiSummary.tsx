@@ -26,9 +26,9 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
       <Grow in timeout={400}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <KpiCard
-            title='Balance Total'
+            title='Liquidez'
             value={format.euro(stats.totalBalance)}
-            subtitle='Suma de todas las cuentas'
+            subtitle='Saldo de cuentas activas'
             icon={<WalletOutlined />}
             color='primary'
           />
@@ -40,14 +40,14 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
           <KpiCard
             title='Patrimonio Neto'
             value={format.euro(stats.netWorth)}
-            subtitle='Balance menos deudas'
+            subtitle='Activos y derechos de cobro menos deudas'
             icon={<SafetyOutlined />}
             color='success'
           />
         </Grid>
       </Grow>
 
-      <Grow in timeout={600}>
+      <Grow in timeout={650}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <KpiCard
             title='Ingresos del Mes'

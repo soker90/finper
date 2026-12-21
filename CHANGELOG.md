@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.7.3] - 2026-12-21
+
+### Added
+
+- **api/client**: Include investments and pension plans in Dashboard net worth, with a breakdown of liquidity, investments, pension plans and liabilities. Investment value includes outstanding capital and generated returns not yet collected; collected returns are not counted twice. ([#981](https://github.com/soker90/finper/pull/981))
+
+### Fixed
+
+- **api/db**: Reconcile historical linked non-computable investment operations once during migration and keep account balances consistent when creating, editing or deleting linked operations. Preserve bank transactions referenced by settled credit-card movements and recalculate affected subscription dates after linked transactions are removed. ([#981](https://github.com/soker90/finper/pull/981))
+- **client**: Improve the Dashboard summary KPI layout and clarify the balance and bank-movement effects when deleting linked investment operations. ([#981](https://github.com/soker90/finper/pull/981))
+
 ## [2.7.2] - 2026-12-15
 
 ### Changed
@@ -192,15 +203,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **client/api**: Passkey (WebAuthn) login. Users can enable a device passkey right after signing in with username/password; from then on the login screen offers "Entrar con huella" and authenticates with the device's fingerprint/biometric sensor instead of typing credentials again, with a "usar contraseña" fallback always available. ([#881](https://github.com/soker90/finper/pull/881))
-- **api**: New `passkeys` module (`/api/auth/webauthn/*`) using `@simplewebauthn/server` to generate/verify WebAuthn registration and authentication ceremonies, backed by a new `passkeys` table (per-device credentials, FK to `users.username`).
-- **client**: WebAuthn feature detection (`utils/webauthn.ts`), passkey registration/login in `authService`, and a dedicated login flow (`PasskeyLogin`, `usePasskeyLogin`) with graceful self-healing if a device's passkey is revoked or missing server-side.
+- **api**: New `passkeys` module (`/api/auth/webauthn/*`) using `@simplewebauthn/server` to generate/verify registration and authentication ceremonies, backed by a new `passkeys` table (per-device credentials, FK to `users.username`).
+- **client**: WebAuthn feature detection (`utils/webauthn.ts`), passkey registration/login in `authService`, and a dedicated login flow (`PasskeyLogin`) with graceful self-healing if a device's passkey is revoked or missing server-side.
 
 ### Changed
 
 - **api**: JWT session timeout reduced from `1h` to `30m`.
 - **api**: `WEBAUTHN_CHALLENGE_SECRET`/`JWT_SECRET` are now required in production — the server fails fast at startup instead of silently signing challenge tokens with a public default secret.
 - **client**: nginx now scopes the `no-cache` header to `index.html` and the service worker files only; hashed static assets (`.js`, `.css`, images) get long-lived, immutable caching. Fixed a pre-existing regex that never actually matched `sw.js`/`registerSW.js`.
-- **client**: PWA service worker now sets `skipWaiting`/`clientsClaim`/`cleanupOutdatedCaches` so a new deployment takes effect on the next load instead of requiring the app to be fully closed and reopened.
+- **client**: PWA service worker now sets `skipWaiting`/`clientsClaim`/`cleanupOutdatedCaches` so a new deployment takes effect on the next load instead of requiring the app to be fully closed or reopened.
 
 ### Dependencies
 
@@ -220,10 +231,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **client/api**: New yields (rendimientos) module: settlements management, annual breakdown
-  tables, category and tax-category support for cashback yields, date range/category filters,
-  and direct linking of transactions to yields.
-
+- **client/api**: New yields (rendimientos) module: settlements management, annual breakdown tables, category and tax-category support for cashback yields, date range/category filters, and direct linking of transactions to yields.
 - **client/api**: Track remunerated accounts (TAE, average balance and accrued interest).
 
 ### Changed
@@ -250,7 +258,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **client**: Simplify `runwayTime` using `Intl.ListFormat` and a `pluralize` helper. ([#834](https://github.com/soker90/finper/pull/834))
-
 - **ci**: Configure Dependabot to scan the root directory for pnpm workspaces. ([#835](https://github.com/soker90/finper/pull/835))
 
 ### Dependencies
@@ -266,11 +273,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **api**: Improve application shutdown process to prevent database corruption. The server now
-  ensures all pending data is safely saved to the database before completely closing down. ([#831](https://github.com/soker90/finper/pull/831))
-
-- **docker**: Configure a 15-second shutdown grace period for containers to allow the database enough
-  time to finish saving all pending data safely. ([#831](https://github.com/soker90/finper/pull/831))
+- **api**: Improve application shutdown process to prevent database corruption. The server now ensures all pending data is safely saved to the database before completely closing down. ([#831](https://github.com/soker90/finper/pull/831))
+- **docker**: Configure a 15-second shutdown grace period for containers to allow the database enough time to finish saving all pending data safely. ([#831](https://github.com/soker90/finper/pull/831))
 
 ---
 
@@ -278,8 +282,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **client**: Fix store filter in transactions page. Initialize search filter state with empty default
-  filters instead of an empty object to avoid undefined parameters on initial render. ([#830](https://github.com/soker90/finper/pull/830))
+- **client**: Fix store filter in transactions page. Initialize search filter state with empty default filters instead of an empty object to avoid undefined parameters on initial render. ([#830](https://github.com/soker90/finper/pull/830))
 
 ---
 
@@ -287,37 +290,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **api**: Move `drizzle-orm` and `better-sqlite3` from `devDependencies` to `dependencies`.
-  Both packages are imported at runtime in `server.ts` to apply Drizzle migrations on startup.
-  The Docker production stage (`pnpm deploy --prod`) excludes `devDependencies`, causing the
-  container to crash immediately with `MODULE_NOT_FOUND`. ([#819](https://github.com/soker90/finper/pull/819))
-
-
-- **client**: Restore transaction amount colors broken by the MUI v9 upgrade.
-  `Typography` color prop in MUI v9 only accepts first-level palette tokens (`success`, `error`,
-  `secondary`). The dot-notation previously used (`success.main`, `error.main`) is no longer
-  resolved and produced no color. ([#817](https://github.com/soker90/finper/pull/817))
+- **api**: Move `drizzle-orm` and `better-sqlite3` from `devDependencies` to `dependencies`. Both packages are imported at runtime in `server.ts` to apply Drizzle migrations on startup. The Docker production stage (`pnpm deploy --prod`) excludes `devDependencies`, causing the container to crash immediately with `MODULE_NOT_FOUND`. ([#819](https://github.com/soker90/finper/pull/819))
+- **client**: Restore transaction amount colors broken by the MUI v9 upgrade. ([#817](https://github.com/soker90/finper/pull/817))
 
 ### Changed
 
-- **docker**: Remove hardcoded `ENV DATABASE_FILE` from the API `Dockerfile` — the database path
-  is a deployment concern, not an image concern. ([#819](https://github.com/soker90/finper/pull/819))
-
-- **docker**: Pin pnpm to `10.29.3` in the `Dockerfile` instead of `@latest` for deterministic
-  builds. ([#819](https://github.com/soker90/finper/pull/819))
-
-- **docker**: `DATABASE_FILE` in `docker-compose.yml` and `docker-compose.prod.yml` is now
-  interpolated from `.env` with a default of `/home/node/app/data/finper.db`
-  (`${DATABASE_FILE:-/home/node/app/data/finper.db}`). The SQLite file path inside the volume
-  can now be overridden via `.env` without editing the compose file. ([#819](https://github.com/soker90/finper/pull/819))
+- **docker**: Remove hardcoded `ENV DATABASE_FILE` from the `Dockerfile` — the database path is a deployment concern, not an image concern. ([#819](https://github.com/soker90/finper/pull/819))
+- **docker**: Pin pnpm to `10.29.3` in the `Dockerfile` instead of `@latest` for deterministic builds. ([#819](https://github.com/soker90/finper/pull/819))
+- **docker**: `DATABASE_FILE` in `docker-compose.yml` and `docker-compose.prod.yml` is now interpolated from `.env` with a default of `/home/node/app/data/finper.db` (`${DATABASE_FILE:-/home/node/app/data/finper.db}`). The SQLite file path inside the volume can now be overridden via `.env` without editing the compose file. ([#819](https://github.com/soker90/finper/pull/819))
 
 ### Documentation
 
-- **env**: Updated `.env.example` to document `DATABASE_FILE` usage for both local and Docker
-  deployments. ([#819](https://github.com/soker90/finper/pull/819))
-
-- **docs**: Replaced stale MongoDB environment variable table in `AGENTS.md` and
-  `docs/ARCHITECTURE.md` with the current SQLite variables. ([#819](https://github.com/soker90/finper/pull/819))
+- **env**: Updated `.env.example` to document `DATABASE_FILE` usage for both local and Docker deployments. ([#819](https://github.com/soker90/finper/pull/819))
+- **docs**: Replaced stale MongoDB environment variable table in `AGENTS.md` and `docs/ARCHITECTURE.md` with the current SQLite variables. ([#819](https://github.com/soker90/finper/pull/819))
 
 ---
 

@@ -4,9 +4,15 @@ import { db } from '../../db'
 import { createInvestmentsRepository } from './investments.repository'
 import { InvestmentsService } from './investments.service'
 import { InvestmentsController } from './investments.controller'
+import { createSubscriptionsRepository } from '../subscriptions/subscriptions.repository'
+import { SubscriptionsService } from '../subscriptions/subscriptions.service'
 
 export const investmentsRoutes = Router()
-const service = new InvestmentsService(createInvestmentsRepository(db))
+const subscriptionsService = new SubscriptionsService(createSubscriptionsRepository(db))
+const service = new InvestmentsService(
+  createInvestmentsRepository(db),
+  (subscriptionId) => subscriptionsService.recalculateNextPaymentDate(subscriptionId)
+)
 const controller = new InvestmentsController(service)
 
 investmentsRoutes.get('/settings', authMiddleware, controller.settings.bind(controller))
