@@ -98,6 +98,23 @@ describe('WealthService', () => {
     expect(JSON.parse(snapshot.breakdown).investments[0].id).toBe('investment-1')
   })
 
+  it('reads local financial values before awaiting market quotes', async () => {
+    let resolveStocks!: (positions: Array<{ ticker: string; name: string; shares: number; currentPrice: number; currentValue: number }>) => void
+    stockService.getStocks.mockReturnValue(new Promise(resolve => { resolveStocks = resolve }))
+
+    const snapshotPromise = service.getCurrent('eduardo')
+
+    expect(debtsService.getDebts).toHaveBeenCalledWith('eduardo')
+    expect(investmentsService.list).toHaveBeenCalledWith('eduardo')
+    expect(pensionPlansService.getAggregateSummary).toHaveBeenCalledWith('eduardo')
+    expect(dashboardRepository.sumActiveAccountsBalance).toHaveBeenCalledWith('eduardo')
+    expect(dashboardRepository.sumPendingLoans).toHaveBeenCalledWith('eduardo')
+    expect(dashboardRepository.sumPendingCreditCardDebt).toHaveBeenCalledWith('eduardo')
+
+    resolveStocks([{ ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currentValue: 300 }])
+    await snapshotPromise
+  })
+
   it('does not publish a net worth when any stock quote is unavailable', async () => {
     stockService.getStocks.mockResolvedValue([{
       ticker: 'ETF.MC',
