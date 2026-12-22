@@ -1,6 +1,10 @@
 import { Box, Stack, Typography } from '@mui/material'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { use } from 'react'
 import { format } from 'utils'
+
+// The renderer itself is lazy-loaded; keep Recharts behind a second dynamic
+// boundary so the charting library is only requested when this module is used.
+const rechartsPromise = import('recharts')
 
 interface ChartAsset {
   label: string
@@ -48,7 +52,7 @@ interface AssetTooltipProps {
   payload?: Array<{
     name?: string
     value?: number | string
-    payload: { color?: string }
+    payload?: { color?: string }
   }>
 }
 
@@ -58,7 +62,7 @@ const WealthTooltip = ({ active, payload, label }: WealthTooltipProps) => {
   return (
     <Box sx={{ p: 1.5, bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, boxShadow: 3 }}>
       <Typography variant='caption' color='text.secondary'>{label}</Typography>
-      {payload.map((item: any) => (
+      {payload.map(item => (
         <Stack key={item.dataKey ?? item.name} direction='row' spacing={1} sx={{ alignItems: 'center' }}>
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
           <Typography variant='body2'>{item.name}: <strong>{format.euro(item.value)}</strong></Typography>
@@ -98,7 +102,10 @@ const AssetTooltip = ({ active, payload }: AssetTooltipProps) => {
   )
 }
 
-const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => (
+const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => {
+  const { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } = use(rechartsPromise)
+
+  return (
   <>
     {mode === 'assets' && (
       <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
@@ -161,6 +168,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
       </Box>
     )}
   </>
-)
+  )
+}
 
 export default WealthCharts
