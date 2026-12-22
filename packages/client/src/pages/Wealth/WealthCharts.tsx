@@ -48,6 +48,36 @@ const WealthTooltip = ({ active, payload, label }: any) => {
   )
 }
 
+const AssetTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null
+
+  const item = payload[0]
+  return (
+    <Box
+      sx={{
+        px: 1.5,
+        py: 1,
+        bgcolor: 'background.paper',
+        color: 'text.primary',
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: 1.5,
+        boxShadow: 4,
+        opacity: 1,
+        whiteSpace: 'nowrap'
+      }}
+    >
+      <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+        <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.payload.color, flexShrink: 0 }} />
+        <Typography variant='body2' sx={{ fontWeight: 600 }}>{item.name}</Typography>
+      </Stack>
+      <Typography variant='body2' sx={{ mt: 0.25, fontWeight: 700 }}>
+        {format.euro(Number(item.value))}
+      </Typography>
+    </Box>
+  )
+}
+
 const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => (
   <>
     {mode === 'assets' && (
@@ -60,7 +90,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
                   <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
                     {assets.map(item => <Cell key={item.label} fill={item.color} />)}
                   </Pie>
-                  <Tooltip formatter={value => format.euro(Number(value))} />
+                  <Tooltip content={<AssetTooltip />} wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }} />
                 </PieChart>
               </ResponsiveContainer>
               <Stack sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }} spacing={0.25}>
