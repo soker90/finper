@@ -22,11 +22,11 @@ const WealthHistory = ({ snapshots, loading, error, onRetry }: WealthHistoryProp
         <Button size='small' onClick={() => setExpanded(value => !value)}>{expanded ? 'Ocultar histórico' : 'Consultar histórico'}</Button>
       </Stack>
       {expanded && (error
-        ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico.</Alert>
-        : loading
-        ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
-        : (
-          <Table>
+          ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico.</Alert>
+          : loading
+            ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
+            : (
+              <Table>
             <TableHead>
               <TableRow>
                 <TableCell>Periodo</TableCell>
@@ -51,8 +51,8 @@ const WealthHistory = ({ snapshots, loading, error, onRetry }: WealthHistoryProp
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-          ))}
+              </Table>
+              ))}
     </MainCard>
   )
 }
