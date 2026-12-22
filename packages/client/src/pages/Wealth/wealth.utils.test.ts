@@ -43,14 +43,23 @@ describe('wealth utilities', () => {
     })
   })
 
-  it('limits history ranges without mutating the source array', () => {
-    const snapshots = Array.from({ length: 40 }, (_, index) => createSnapshot({ id: String(index) }))
+  it('limits history ranges by calendar period without mutating the source array', () => {
+    const snapshots = Array.from({ length: 40 }, (_, index) => {
+      const date = new Date(2023, 8 + index, 1)
+      const periodKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+      return createSnapshot({ id: String(index), periodKey })
+    })
 
     expect(getTrendSnapshots(snapshots, '6m')).toHaveLength(6)
+    expect(getTrendSnapshots(snapshots, '6m')[0].periodKey).toBe('2026-07')
     expect(getTrendSnapshots(snapshots, '1y')).toHaveLength(12)
     expect(getTrendSnapshots(snapshots, '3y')).toHaveLength(36)
     expect(getTrendSnapshots(snapshots, 'all')).toBe(snapshots)
     expect(snapshots).toHaveLength(40)
+  })
+
+  it('does not invert percentage changes when the previous net worth is negative', () => {
+    expect(getNetWorthChange(createSnapshot({ netWorth: -500 }), createSnapshot({ netWorth: -1000 }))).toEqual({ amount: 500, percentage: null })
   })
 
   it('builds one shared asset breakdown and excludes unavailable values from the chart', () => {
@@ -89,6 +98,7 @@ describe('wealth utilities', () => {
       assets: 4600,
       liabilities: 350
     }])
+    expect(getWealthTrend([createSnapshot({ valuationComplete: false, netWorth: null })])[0]).toMatchObject({ netWorth: null, assets: null })
   })
 
   it('formats snapshot dates with the shared Spanish date formatter', () => {
