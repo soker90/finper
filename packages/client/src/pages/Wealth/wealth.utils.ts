@@ -57,25 +57,12 @@ export const getAssetBreakdown = (snapshot: WealthSnapshot, colors: string[]): W
 export const getChartAssets = (
   snapshot: WealthSnapshot,
   colors: string[]
-): WealthChartAsset[] => {
-  const assets = [
-    { label: 'Liquidez', value: snapshot.liquidity },
-    { label: 'Inversiones', value: snapshot.investmentValue },
-    { label: 'Planes de pensiones', value: snapshot.pensionValue },
-    { label: 'Acciones', value: snapshot.stocksValue },
-    { label: 'Deudas a cobrar', value: snapshot.receivables }
-  ]
-
-  return assets
-    .map((asset, index) => ({
-      ...asset,
-      color: colors[index],
-      percentage: asset.value === null || snapshot.totalAssets <= 0
-        ? 0
-        : asset.value / snapshot.totalAssets * 100
-    }))
-    .filter((asset): asset is WealthChartAsset => asset.value !== null && asset.value > 0)
-}
+): WealthChartAsset[] => (
+  getAssetBreakdown(snapshot, colors)
+    .filter((asset): asset is WealthAssetBreakdown & { value: number; percentage: number } => (
+      asset.value !== null && asset.percentage !== null && asset.value > 0
+    ))
+)
 
 export const getWealthLiabilities = (snapshot: WealthSnapshot, colors: string[]) => [
   { label: 'Deudas a pagar', value: snapshot.debtsPayable, color: colors[0] },
