@@ -33,11 +33,12 @@ export class WealthService {
     const existing = this.repository.findByPeriod(user, periodKey)
     if (existing) return existing
 
+    // Read every local value before awaiting market data. This prevents a bank
+    // operation completed during the quote request from mixing old investment
+    // totals with new account balances in the same immutable monthly snapshot.
     const debts = debtsService.getDebts(user)
     const investments = this.investmentsService.list(user)
     const pension = this.pensionPlansService.getAggregateSummary(user)
-    const stockPositions = await this.stockService.getStocks(user)
-
     const liquidity = this.dashboardRepository.sumActiveAccountsBalance(user)
     const investmentCapital = roundMoney(investments.reduce((sum, item) => sum + item.outstanding, 0))
     const investmentPendingReturns = roundMoney(investments.reduce(
@@ -50,6 +51,10 @@ export class WealthService {
     const loansPending = this.dashboardRepository.sumPendingLoans(user)
     const creditCardDebt = this.dashboardRepository.sumPendingCreditCardDebt(user)
     const totalLiabilities = roundMoney(debtsPayable + loansPending + creditCardDebt)
+
+    // Quotes are the only remote part of the snapshot and must not delay the
+    // local financial read above.
+    const stockPositions = await this.stockService.getStocks(user)
 
     const hasMissingStockPrices = stockPositions.some(position => position.currentValue === null)
     const stocksValue = hasMissingStockPrices
