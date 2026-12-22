@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Stack, Typography } from '@mui/material'
+import { Alert, Button, Grid, Stack, Typography } from '@mui/material'
 import { LoadingList } from 'components'
 import { useWealthData } from './useWealthData'
 import { formatSnapshotDate } from './wealth.utils'
@@ -40,10 +40,10 @@ const Wealth = () => {
 
       <WealthNetWorthCard snapshot={current} change={netWorthChange} />
 
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+      <Grid container spacing={2}>
         <AssetComposition assets={assetBreakdown} chartAssets={chartAssets} totalAssets={current.totalAssets} colors={chartColors} />
         <LiabilitiesSummary total={current.totalLiabilities} liabilities={liabilities} colors={chartColors} />
-      </Stack>
+      </Grid>
 
       <WealthEvolution range={historyRange} onRangeChange={setHistoryRange} loading={historyLoading} trend={trend} colors={chartColors} />
 
