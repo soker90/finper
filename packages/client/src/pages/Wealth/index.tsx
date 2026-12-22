@@ -1,14 +1,10 @@
 import { useState } from 'react'
 import { Alert, Button, Grid, Stack, Typography } from '@mui/material'
 import { LoadingList } from 'components'
-import { useWealthData } from './useWealthData'
+import { useWealthData } from './hooks/useWealthData'
 import { formatSnapshotDate } from './wealth.utils'
 import type { HistoryRange } from './wealth.types'
-import WealthNetWorthCard from './WealthNetWorthCard'
-import AssetComposition from './AssetComposition'
-import LiabilitiesSummary from './LiabilitiesSummary'
-import WealthEvolution from './WealthEvolution'
-import WealthHistory from './WealthHistory'
+import { AssetComposition, LiabilitiesSummary, WealthEvolution, WealthHistory, WealthNetWorthCard } from './components'
 
 const Wealth = () => {
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
