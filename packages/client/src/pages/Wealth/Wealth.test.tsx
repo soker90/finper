@@ -134,6 +134,9 @@ describe('Wealth page', () => {
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
     expect((await findAllByText(/47\.000\s*€/)).length).toBeGreaterThan(0)
     expect((await findAllByText(/45\.000\s*€/)).length).toBeGreaterThan(0)
+    const periods = Array.from(container.querySelectorAll('tbody tr')).map(row => row.textContent)
+    expect(periods[0]).toContain('2026-12')
+    expect(periods[1]).toContain('2026-11')
   })
 
   it('offers retry when the current snapshot endpoint fails', async () => {
