@@ -125,7 +125,7 @@ describe('Wealth page', () => {
     }
     mockWealth(newer, [older, newer])
 
-    const { findByText, findAllByText, getByRole } = renderWealth()
+    const { findByText, findAllByText, getByRole, container } = renderWealth()
 
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
     expect(await findByText('Histórico de capturas')).toBeDefined()
