@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { Box, Button, MainCard, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
+import { MainCard } from 'components'
 import type { HistoryRange, WealthChartColors, WealthTrendPoint } from './wealth.types'
 
 const WealthCharts = lazy(() => import('./WealthCharts'))
