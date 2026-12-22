@@ -21,10 +21,9 @@ export const createWealthRepository = (db: DB) => ({
       .get()!
   },
 
-  findHistory: (user: string, limit = 36) => db.select()
+  findHistory: (user: string) => db.select()
     .from(wealthSnapshots)
     .where(eq(wealthSnapshots.user, user))
     .orderBy(desc(wealthSnapshots.capturedAt))
-    .limit(limit)
     .all()
 })
