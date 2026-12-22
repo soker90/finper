@@ -1,50 +1,18 @@
 import { lazy, Suspense, useState } from 'react'
-import useSWR from 'swr'
 import { Alert, Box, Button, Chip, Divider, Grid, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import { useTheme } from '@mui/material/styles'
 import { MainCard, LoadingList } from 'components'
-import { WEALTH_CURRENT, WEALTH_HISTORY } from 'constants/api-paths'
 import { format } from 'utils'
+import { useWealthData } from './useWealthData'
+import { formatCurrency, formatSnapshotDate } from './wealth.utils'
 
 const WealthCharts = lazy(() => import('./WealthCharts'))
 
-interface WealthSnapshot {
-  id: string
-  periodKey: string
-  capturedAt: number
-  liquidity: number
-  investmentValue: number
-  investmentCapital: number
-  investmentPendingReturns: number
-  pensionValue: number
-  stocksValue: number | null
-  receivables: number
-  debtsPayable: number
-  loansPending: number
-  creditCardDebt: number
-  totalAssets: number
-  totalLiabilities: number
-  netWorth: number | null
-  valuationComplete: boolean
-  breakdown?: string
-}
-
 type HistoryRange = '6m' | '1y' | '3y' | 'all'
 
-const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
-  dateStyle: 'medium',
-  timeStyle: 'short'
-})
-
-const currency = (value: number | null) => value === null ? 'No disponible' : format.euro(value)
-const dateTime = (value: number) => dateTimeFormatter.format(new Date(value))
-
 const Wealth = () => {
-  const theme = useTheme()
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
   const [showHistory, setShowHistory] = useState(false)
-  const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT)
-  const { data: history = [], isLoading: historyLoading } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
+  const { current, error, isLoading, mutate, historyLoading, assetColors, chartColors, snapshots, chartAssets, liabilities, netWorthChange, trend } = useWealthData(historyRange)
 
   if (isLoading) return <LoadingList />
   if (error || !current) {
@@ -55,59 +23,6 @@ const Wealth = () => {
     )
   }
 
-  const assetColors = [
-    theme.palette.primary.main,
-    theme.palette.success.main,
-    theme.palette.info.main,
-    theme.palette.warning.main,
-    theme.palette.secondary.main
-  ]
-  const assets = [
-    { label: 'Liquidez', value: current.liquidity },
-    { label: 'Inversiones', value: current.investmentValue },
-    { label: 'Planes de pensiones', value: current.pensionValue },
-    { label: 'Acciones', value: current.stocksValue },
-    { label: 'Deudas a cobrar', value: current.receivables }
-  ]
-  const chartAssets = assets
-    .map((item, index) => ({
-      ...item,
-      color: assetColors[index],
-      percentage: item.value === null || current.totalAssets <= 0 ? 0 : item.value / current.totalAssets * 100
-    }))
-    .filter((item): item is { label: string; value: number; color: string; percentage: number } => item.value !== null && item.value > 0)
-
-  const liabilities = [
-    { label: 'Deudas a pagar', value: current.debtsPayable, color: theme.palette.error.light },
-    { label: 'Préstamos pendientes', value: current.loansPending, color: theme.palette.error.main },
-    { label: 'Tarjetas pendientes', value: current.creditCardDebt, color: theme.palette.error.dark }
-  ]
-  const snapshots = [...new Map([...history, current].map(snapshot => [snapshot.id, snapshot])).values()]
-    .sort((a, b) => a.capturedAt - b.capturedAt)
-  const previousSnapshot = snapshots.length > 1 ? snapshots[snapshots.length - 2] : undefined
-  const netWorthChange = current.netWorth !== null && previousSnapshot?.netWorth !== null && previousSnapshot?.netWorth !== undefined
-    ? current.netWorth - previousSnapshot.netWorth
-    : null
-  const netWorthChangePercentage = netWorthChange !== null && previousSnapshot?.netWorth
-    ? netWorthChange / previousSnapshot.netWorth * 100
-    : null
-  const trendSnapshots = historyRange === 'all'
-    ? snapshots
-    : snapshots.slice(-({ '6m': 6, '1y': 12, '3y': 36 }[historyRange]))
-  const trend = trendSnapshots.map(snapshot => ({
-    period: snapshot.periodKey,
-    netWorth: snapshot.netWorth,
-    assets: snapshot.totalAssets,
-    liabilities: snapshot.totalLiabilities
-  }))
-  const chartColors = {
-    primary: theme.palette.primary.main,
-    success: theme.palette.success.main,
-    error: theme.palette.error.main,
-    divider: theme.palette.divider,
-    text: theme.palette.text.secondary,
-    background: theme.palette.background.paper
-  }
 
   return (
     <Stack spacing={3}>
@@ -115,7 +30,7 @@ const Wealth = () => {
         <Stack spacing={0.5}>
           <Typography variant='h4'>Patrimonio</Typography>
           <Typography variant='body2' color='text.secondary'>
-            Fotografía de {current.periodKey} · Capturada el {dateTime(current.capturedAt)}
+            Fotografía de {current.periodKey} · Capturada el {formatSnapshotDate(current.capturedAt)}
           </Typography>
         </Stack>
       </Stack>
@@ -149,19 +64,19 @@ const Wealth = () => {
                 fontSize: { xs: '2rem', sm: '2.6rem' }
               }}
             >
-              {currency(current.netWorth)}
+              {formatCurrency(current.netWorth, format.euro)}
             </Typography>
-            {netWorthChange !== null && (
+            {netWorthChange.amount !== null && (
               <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mt: 1, flexWrap: 'wrap' }}>
                 <Chip
                   size='small'
-                  label={`${netWorthChange > 0 ? '+' : ''}${format.euro(netWorthChange)}`}
-                  color={netWorthChange > 0 ? 'success' : netWorthChange < 0 ? 'error' : 'default'}
+                  label={`${netWorthChange.amount! > 0 ? '+' : ''}${format.euro(netWorthChange.amount!)}`}
+                  color={netWorthChange > 0 ? 'success' : netWorthChange.amount! < 0 ? 'error' : 'default'}
                   variant='outlined'
                 />
-                {netWorthChangePercentage !== null && (
+                {netWorthChange.percentage !== null && (
                   <Typography variant='body2' color='text.secondary'>
-                    {netWorthChangePercentage > 0 ? '+' : ''}{netWorthChangePercentage.toFixed(1)} % frente a la captura anterior
+                    {netWorthChange.percentage! > 0 ? '+' : ''}{netWorthChange.percentage!.toFixed(1)} % frente a la captura anterior
                   </Typography>
                 )}
               </Stack>
@@ -202,7 +117,7 @@ const Wealth = () => {
                         <Box sx={{ width: 10, height: 10, borderRadius: 0.75, bgcolor: item.value === null ? 'action.disabled' : assetColors[index], flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                           <Typography variant='body2' color='text.secondary'>{item.label}</Typography>
-                          <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>{currency(item.value)}</Typography>
+                          <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>{formatCurrency(item.value, format.euro)}</Typography>
                         </Box>
                         <Typography variant='caption' color='text.secondary'>
                           {item.value === null || current.totalAssets <= 0 ? '—' : `${(item.value / current.totalAssets * 100).toFixed(1)} %`}
@@ -320,7 +235,7 @@ const Wealth = () => {
                 {[...snapshots].sort((a, b) => b.capturedAt - a.capturedAt).map(snapshot => (
                   <TableRow key={snapshot.id}>
                     <TableCell>{snapshot.periodKey}</TableCell>
-                    <TableCell>{dateTime(snapshot.capturedAt)}</TableCell>
+                    <TableCell>{formatSnapshotDate(snapshot.capturedAt)}</TableCell>
                     <TableCell align='right'>{currency(snapshot.netWorth)}</TableCell>
                     <TableCell align='right'>{format.euro(snapshot.totalAssets)}</TableCell>
                     <TableCell align='right'>{format.euro(snapshot.totalLiabilities)}</TableCell>
