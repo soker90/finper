@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WealthSnapshot } from './wealth.types'
-import { formatCurrency, getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots, getUniqueSnapshots, getWealthLiabilities, getWealthTrend } from './wealth.utils'
+import { formatCurrency, formatSnapshotDate, getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots, getUniqueSnapshots, getWealthLiabilities, getWealthTrend } from './wealth.utils'
 
 const createSnapshot = (overrides: Partial<WealthSnapshot> = {}): WealthSnapshot => ({
   id: 'snapshot-current',
@@ -89,6 +89,10 @@ describe('wealth utilities', () => {
       assets: 4600,
       liabilities: 350
     }])
+  })
+
+  it('formats snapshot dates with the shared Spanish date formatter', () => {
+    expect(formatSnapshotDate(new Date('2026-12-21T10:00:00Z').getTime())).toContain('2026')
   })
 
   it('formats nullable currency values consistently', () => {
