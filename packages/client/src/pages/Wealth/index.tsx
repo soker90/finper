@@ -29,28 +29,6 @@ interface WealthSnapshot {
   breakdown?: string
 }
 
-interface InvestmentDetail {
-  id: string
-  name: string
-  type: string
-  outstanding: number
-  returnGenerated: number
-  returnCollected: number
-}
-
-interface StockDetail {
-  ticker: string
-  name: string
-  shares: number
-  currentPrice: number | null
-  currentValue: number | null
-}
-
-interface WealthBreakdown {
-  investments?: InvestmentDetail[]
-  stockPositions?: StockDetail[]
-}
-
 type HistoryRange = '6m' | '1y' | '3y' | 'all'
 
 const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
@@ -61,19 +39,9 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
 const currency = (value: number | null) => value === null ? 'No disponible' : format.euro(value)
 const dateTime = (value: number) => dateTimeFormatter.format(new Date(value))
 
-const parseBreakdown = (value?: string): WealthBreakdown => {
-  if (!value) return {}
-  try {
-    return JSON.parse(value) as WealthBreakdown
-  } catch {
-    return {}
-  }
-}
-
 const Wealth = () => {
   const theme = useTheme()
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
-  const [showDetails, setShowDetails] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT)
   const { data: history = [], isLoading: historyLoading } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
@@ -123,7 +91,6 @@ const Wealth = () => {
   const netWorthChangePercentage = netWorthChange !== null && previousSnapshot?.netWorth
     ? netWorthChange / previousSnapshot.netWorth * 100
     : null
-  const breakdown = parseBreakdown(current.breakdown)
   const trendSnapshots = historyRange === 'all'
     ? snapshots
     : snapshots.slice(-({ '6m': 6, '1y': 12, '3y': 36 }[historyRange]))
@@ -328,101 +295,6 @@ const Wealth = () => {
                 </Suspense>
               </>
               )}
-      </MainCard>
-
-      <MainCard title='Análisis por producto' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
-        <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }} spacing={2}>
-          <Typography variant='body2' color='text.secondary'>Consulta el capital, rendimientos y posiciones individuales cuando necesites más detalle.</Typography>
-          <Button size='small' onClick={() => setShowDetails(value => !value)}>{showDetails ? 'Ocultar detalle' : 'Ver detalle'}</Button>
-        </Stack>
-        {showDetails && <>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <Typography variant='body2' color='text.secondary'>Capital invertido</Typography>
-            <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(current.investmentCapital)}</Typography>
-            <Typography variant='caption' color='text.secondary'>Capital pendiente en inversiones</Typography>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <Typography variant='body2' color='text.secondary'>Rendimientos pendientes</Typography>
-            <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(current.investmentPendingReturns)}</Typography>
-            <Typography variant='caption' color='text.secondary'>Generados y aún no cobrados</Typography>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <Typography variant='body2' color='text.secondary'>Peso de los pasivos</Typography>
-            <Typography variant='h6' sx={{ fontWeight: 700 }}>
-              {current.totalAssets > 0
-                ? `${(current.totalLiabilities / current.totalAssets * 100).toFixed(1)} %`
-                : '—'}
-            </Typography>
-            <Typography variant='caption' color='text.secondary'>Pasivos sobre activos conocidos</Typography>
-          </Grid>
-        </Grid>
-        {Boolean(breakdown.investments?.length || breakdown.stockPositions?.length)
-          ? (
-          <>
-            <Divider sx={{ my: 2 }} />
-            {Boolean(breakdown.investments?.length) && (
-              <>
-                <Typography variant='subtitle1' sx={{ mb: 1, fontWeight: 700 }}>Productos de inversión</Typography>
-                <Table size='small'>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Producto</TableCell>
-                      <TableCell align='right'>Capital</TableCell>
-                      <TableCell align='right'>Generado</TableCell>
-                      <TableCell align='right'>Cobrado</TableCell>
-                      <TableCell align='right'>Pendiente</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {breakdown.investments?.map(item => (
-                      <TableRow key={item.id}>
-                        <TableCell>{item.name}</TableCell>
-                        <TableCell align='right'>{format.euro(item.outstanding)}</TableCell>
-                        <TableCell align='right'>{format.euro(item.returnGenerated)}</TableCell>
-                        <TableCell align='right'>{format.euro(item.returnCollected)}</TableCell>
-                        <TableCell align='right'>{format.euro(Math.max(item.returnGenerated - item.returnCollected, 0))}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </>
-            )}
-            {Boolean(breakdown.stockPositions?.length) && (
-              <>
-                <Typography variant='subtitle1' sx={{ mt: 2, mb: 1, fontWeight: 700 }}>Acciones y posiciones cotizadas</Typography>
-                <Table size='small'>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Activo</TableCell>
-                      <TableCell align='right'>Títulos</TableCell>
-                      <TableCell align='right'>Cotización</TableCell>
-                      <TableCell align='right'>Valor actual</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {breakdown.stockPositions?.map(item => (
-                      <TableRow key={item.ticker}>
-                        <TableCell>
-                          <Typography variant='body2' sx={{ fontWeight: 600 }}>{item.name}</Typography>
-                          <Typography variant='caption' color='text.secondary'>{item.ticker}</Typography>
-                        </TableCell>
-                        <TableCell align='right'>{item.shares}</TableCell>
-                        <TableCell align='right'>{currency(item.currentPrice)}</TableCell>
-                        <TableCell align='right'>{currency(item.currentValue)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </>
-            )}
-          </>
-        ) : (
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 2 }}>
-            El desglose por producto aparecerá aquí cuando la captura incluya posiciones detalladas.
-          </Typography>
-        )}
-        </>}
       </MainCard>
 
       <MainCard title='Histórico de capturas' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
