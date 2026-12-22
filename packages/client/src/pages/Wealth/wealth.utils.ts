@@ -55,10 +55,9 @@ export const getAssetBreakdown = (snapshot: WealthSnapshot, colors: string[]): W
 }
 
 export const getChartAssets = (
-  snapshot: WealthSnapshot,
-  colors: string[]
+  assets: WealthAssetBreakdown[]
 ): WealthChartAsset[] => (
-  getAssetBreakdown(snapshot, colors)
+  assets
     .filter((asset): asset is WealthAssetBreakdown & { value: number; percentage: number } => (
       asset.value !== null && asset.percentage !== null && asset.value > 0
     ))
