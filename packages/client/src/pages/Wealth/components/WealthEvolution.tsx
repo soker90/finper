@@ -40,27 +40,27 @@ const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend,
           ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
           : trend.length < 2
             ? (
-          <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
-            <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
-            <Typography variant='body2' color='text.secondary'>Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.</Typography>
-          </Stack>
-          )
+              <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
+                <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
+                <Typography variant='body2' color='text.secondary'>Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.</Typography>
+              </Stack>
+              )
             : (
               <>
                 <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}>
-              {[
-                { label: 'Patrimonio neto', color: colors.primary },
-                { label: 'Activos', color: colors.success },
-                { label: 'Pasivos', color: colors.error }
-              ].map(item => (
-                <Stack key={item.label} direction='row' spacing={0.75} sx={{ alignItems: 'center' }}>
-                  <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.color }} />
-                  <Typography variant='caption' color='text.secondary'>{item.label}</Typography>
-                </Stack>
-              ))}
+                  {[
+                    { label: 'Patrimonio neto', color: colors.primary },
+                    { label: 'Activos', color: colors.success },
+                    { label: 'Pasivos', color: colors.error }
+                  ].map(item => (
+                    <Stack key={item.label} direction='row' spacing={0.75} sx={{ alignItems: 'center' }}>
+                      <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.color }} />
+                      <Typography variant='caption' color='text.secondary'>{item.label}</Typography>
+                    </Stack>
+                  ))}
                 </Stack>
                 <Suspense fallback={<Box sx={{ height: 300 }} />}>
-              <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
+                  <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
                 </Suspense>
               </>
               )}
