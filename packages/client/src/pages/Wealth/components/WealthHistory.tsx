@@ -27,30 +27,30 @@ const WealthHistory = ({ snapshots, loading, error, onRetry }: WealthHistoryProp
             ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
             : (
               <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Periodo</TableCell>
-                <TableCell>Fecha de captura</TableCell>
-                <TableCell align='right'>Patrimonio neto</TableCell>
-                <TableCell align='right'>Activos conocidos</TableCell>
-                <TableCell align='right'>Pasivos</TableCell>
-                <TableCell>Estado</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {[...snapshots].sort((first, second) => second.capturedAt - first.capturedAt).map(snapshot => (
-                <TableRow key={snapshot.id}>
-                  <TableCell>{snapshot.periodKey}</TableCell>
-                  <TableCell>{formatSnapshotDate(snapshot.capturedAt)}</TableCell>
-                  <TableCell align='right'>{formatCurrency(snapshot.netWorth, format.euro)}</TableCell>
-                  <TableCell align='right'>{format.euro(snapshot.totalAssets)}</TableCell>
-                  <TableCell align='right'>{format.euro(snapshot.totalLiabilities)}</TableCell>
-                  <TableCell>
-                    <Chip size='small' label={snapshot.valuationComplete ? 'Completa' : 'Parcial'} color={snapshot.valuationComplete ? 'success' : 'warning'} variant='outlined' />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Periodo</TableCell>
+                    <TableCell>Fecha de captura</TableCell>
+                    <TableCell align='right'>Patrimonio neto</TableCell>
+                    <TableCell align='right'>Activos conocidos</TableCell>
+                    <TableCell align='right'>Pasivos</TableCell>
+                    <TableCell>Estado</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {[...snapshots].sort((first, second) => second.capturedAt - first.capturedAt).map(snapshot => (
+                    <TableRow key={snapshot.id}>
+                      <TableCell>{snapshot.periodKey}</TableCell>
+                      <TableCell>{formatSnapshotDate(snapshot.capturedAt)}</TableCell>
+                      <TableCell align='right'>{formatCurrency(snapshot.netWorth, format.euro)}</TableCell>
+                      <TableCell align='right'>{format.euro(snapshot.totalAssets)}</TableCell>
+                      <TableCell align='right'>{format.euro(snapshot.totalLiabilities)}</TableCell>
+                      <TableCell>
+                        <Chip size='small' label={snapshot.valuationComplete ? 'Completa' : 'Parcial'} color={snapshot.valuationComplete ? 'success' : 'warning'} variant='outlined' />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
               </Table>
               ))}
     </MainCard>
