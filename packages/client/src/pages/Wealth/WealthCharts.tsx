@@ -1,19 +1,6 @@
-import { lazy, Suspense } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { format } from 'utils'
-
-const Area = lazy(() => import('recharts').then(module => ({ default: module.Area })))
-const AreaChart = lazy(() => import('recharts').then(module => ({ default: module.AreaChart })))
-const Bar = lazy(() => import('recharts').then(module => ({ default: module.Bar })))
-const BarChart = lazy(() => import('recharts').then(module => ({ default: module.BarChart })))
-const CartesianGrid = lazy(() => import('recharts').then(module => ({ default: module.CartesianGrid })))
-const Cell = lazy(() => import('recharts').then(module => ({ default: module.Cell })))
-const Pie = lazy(() => import('recharts').then(module => ({ default: module.Pie })))
-const PieChart = lazy(() => import('recharts').then(module => ({ default: module.PieChart })))
-const ResponsiveContainer = lazy(() => import('recharts').then(module => ({ default: module.ResponsiveContainer })))
-const Tooltip = lazy(() => import('recharts').then(module => ({ default: module.Tooltip })))
-const XAxis = lazy(() => import('recharts').then(module => ({ default: module.XAxis })))
-const YAxis = lazy(() => import('recharts').then(module => ({ default: module.YAxis })))
 
 interface ChartAsset {
   label: string
@@ -92,14 +79,13 @@ const AssetTooltip = ({ active, payload }: any) => {
 }
 
 const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => (
-  <Suspense fallback={<Box sx={{ width: '100%', height: mode === 'liabilities' ? 190 : mode === 'trend' ? 300 : 250 }} />}>
     <>
       {mode === 'assets' && (
         <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
           {assets.length > 0
             ? (
               <>
-                <ResponsiveContainer width='100%' height='100%' minWidth={0} minHeight={1}>
+                <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
                   <PieChart>
                     <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
                       {assets.map(item => <Cell key={item.label} fill={item.color} />)}
@@ -116,7 +102,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
             : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
         </Box>
       )}
-  
+
       {mode === 'liabilities' && (
         <Box sx={{ width: '100%', minWidth: 0, height: 190 }}>
           <ResponsiveContainer width='100%' height='100%' minWidth={0} minHeight={1}>
@@ -154,7 +140,6 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
         </Box>
       )}
     </>
-  </Suspense>
 )
 
 export default WealthCharts
