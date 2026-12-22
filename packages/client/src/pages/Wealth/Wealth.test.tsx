@@ -82,7 +82,7 @@ describe('Wealth page', () => {
     expect(await findByText('Composición de activos')).toBeDefined()
     expect((await findAllByText('Pasivos')).length).toBeGreaterThan(0)
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
-    expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
+    expect(await findByText(/Fotografía de\s*2026-12/)).toBeDefined()
   })
 
   it('explains why net worth is unavailable when stock prices are missing', async () => {
