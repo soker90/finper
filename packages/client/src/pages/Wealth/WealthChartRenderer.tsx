@@ -92,7 +92,7 @@ const AssetTooltip = ({ active, payload }: AssetTooltipProps) => {
       }}
     >
       <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-        <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.payload.color, flexShrink: 0 }} />
+        <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.payload?.color, flexShrink: 0 }} />
         <Typography variant='body2' sx={{ fontWeight: 600 }}>{item.name}</Typography>
       </Stack>
       <Typography variant='body2' sx={{ mt: 0.25, fontWeight: 700 }}>
