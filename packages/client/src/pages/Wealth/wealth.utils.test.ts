@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest'
+import type { WealthSnapshot } from './wealth.types'
+import { formatCurrency, getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots, getUniqueSnapshots, getWealthLiabilities, getWealthTrend } from './wealth.utils'
+
+const createSnapshot = (overrides: Partial<WealthSnapshot> = {}): WealthSnapshot => ({
+  id: 'snapshot-current',
+  periodKey: '2026-12',
+  capturedAt: 3000,
+  liquidity: 1000,
+  investmentValue: 2000,
+  investmentCapital: 1800,
+  investmentPendingReturns: 200,
+  pensionValue: 500,
+  stocksValue: 1000,
+  receivables: 100,
+  debtsPayable: 100,
+  loansPending: 200,
+  creditCardDebt: 50,
+  totalAssets: 4600,
+  totalLiabilities: 350,
+  netWorth: 4250,
+  valuationComplete: true,
+  ...overrides
+})
+
+describe('wealth utilities', () => {
+  it('deduplicates snapshots by id and sorts them chronologically', () => {
+    const old = createSnapshot({ id: 'old', capturedAt: 1000 })
+    const current = createSnapshot()
+    const updatedCurrent = createSnapshot({ netWorth: 4300 })
+
+    expect(getUniqueSnapshots([current, old], updatedCurrent)).toEqual([old, updatedCurrent])
+  })
+
+  it('calculates net worth change and avoids dividing by a zero baseline', () => {
+    expect(getNetWorthChange(createSnapshot(), createSnapshot({ netWorth: 4000 }))).toEqual({
+      amount: 250,
+      percentage: 6.25
+    })
+    expect(getNetWorthChange(createSnapshot(), createSnapshot({ netWorth: 0 }))).toEqual({
+      amount: 4250,
+      percentage: null
+    })
+  })
+
+  it('limits history ranges without mutating the source array', () => {
+    const snapshots = Array.from({ length: 40 }, (_, index) => createSnapshot({ id: String(index) }))
+
+    expect(getTrendSnapshots(snapshots, '6m')).toHaveLength(6)
+    expect(getTrendSnapshots(snapshots, '1y')).toHaveLength(12)
+    expect(getTrendSnapshots(snapshots, '3y')).toHaveLength(36)
+    expect(getTrendSnapshots(snapshots, 'all')).toBe(snapshots)
+    expect(snapshots).toHaveLength(40)
+  })
+
+  it('builds one shared asset breakdown and excludes unavailable values from the chart', () => {
+    const snapshot = createSnapshot({ stocksValue: null })
+    const breakdown = getAssetBreakdown(snapshot, ['a', 'b', 'c', 'd', 'e'])
+
+    expect(breakdown.find(asset => asset.label === 'Acciones')).toMatchObject({
+      value: null,
+      percentage: null,
+      color: 'd'
+    })
+    expect(getChartAssets(snapshot, ['a', 'b', 'c', 'd', 'e'])).toEqual([
+      { label: 'Liquidez', value: 1000, color: 'a', percentage: 1000 / 4600 * 100 },
+      { label: 'Inversiones', value: 2000, color: 'b', percentage: 2000 / 4600 * 100 },
+      { label: 'Planes de pensiones', value: 500, color: 'c', percentage: 500 / 4600 * 100 },
+      { label: 'Deudas a cobrar', value: 100, color: 'e', percentage: 100 / 4600 * 100 }
+    ])
+  })
+
+  it('does not calculate percentages when assets have no positive total', () => {
+    const breakdown = getAssetBreakdown(createSnapshot({ totalAssets: 0 }), ['a', 'b', 'c', 'd', 'e'])
+
+    expect(breakdown.every(asset => asset.percentage === null)).toBe(true)
+  })
+
+  it('maps liabilities and trend points from the snapshot', () => {
+    const snapshot = createSnapshot()
+    expect(getWealthLiabilities(snapshot, ['light', 'main', 'dark'])).toEqual([
+      { label: 'Deudas a pagar', value: 100, color: 'light' },
+      { label: 'Préstamos pendientes', value: 200, color: 'main' },
+      { label: 'Tarjetas pendientes', value: 50, color: 'dark' }
+    ])
+    expect(getWealthTrend([snapshot])).toEqual([{
+      period: '2026-12',
+      netWorth: 4250,
+      assets: 4600,
+      liabilities: 350
+    }])
+  })
+
+  it('formats nullable currency values consistently', () => {
+    expect(formatCurrency(null, value => `${value} EUR`)).toBe('No disponible')
+    expect(formatCurrency(12, value => `${value} EUR`)).toBe('12 EUR')
+  })
+})
