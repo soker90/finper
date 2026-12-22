@@ -71,12 +71,12 @@ describe('WealthRepository', () => {
     expect(db.select().from(wealthSnapshots).where(eq(wealthSnapshots.user, user)).all()).toHaveLength(1)
   })
 
-  it('returns snapshots ordered newest first and respects the requested limit', () => {
+  it('returns the complete snapshot history ordered newest first', () => {
     repository.createIfMissing(createSnapshot({ periodKey: '2026-10', capturedAt: 1000 }))
     repository.createIfMissing(createSnapshot({ periodKey: '2026-11', capturedAt: 2000 }))
     repository.createIfMissing(createSnapshot({ periodKey: '2026-12', capturedAt: 3000 }))
 
-    expect(repository.findHistory(user, 2).map(snapshot => snapshot.periodKey)).toEqual(['2026-12', '2026-11'])
+    expect(repository.findHistory(user).map(snapshot => snapshot.periodKey)).toEqual(['2026-12', '2026-11', '2026-10'])
   })
 
   it('keeps histories isolated between users', () => {
