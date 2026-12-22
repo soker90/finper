@@ -79,7 +79,7 @@ const AssetTooltip = ({ active, payload }: any) => {
 }
 
 const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }: WealthChartsProps) => (
-    <>
+  <>
       {mode === 'assets' && (
         <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
           {assets.length > 0
