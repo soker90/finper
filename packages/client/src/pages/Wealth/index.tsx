@@ -312,7 +312,7 @@ const Wealth = () => {
                 ))}
               </TableBody>
             </Table>
-          )
+            )
         )}
       </MainCard>
     </Stack>
