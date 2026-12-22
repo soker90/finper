@@ -1,6 +1,5 @@
-import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react'
+import { Component, lazy, Suspense, type ComponentProps, type ErrorInfo, type ReactNode } from 'react'
 import { Box } from '@mui/material'
-import type { ComponentProps } from 'react'
 
 const WealthChartRenderer = lazy(() => import('./WealthChartRenderer'))
 
