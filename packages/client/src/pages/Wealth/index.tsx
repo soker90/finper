@@ -259,15 +259,26 @@ const Wealth = () => {
             </Stack>
             : (
               <>
-                <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}>
+                <Stack
+                  direction='row'
+                  spacing={2}
+                  sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}
+                >
                   {[
                     { label: 'Patrimonio neto', color: theme.palette.primary.main },
                     { label: 'Activos', color: theme.palette.success.main },
                     { label: 'Pasivos', color: theme.palette.error.main }
                   ].map(item => (
-                    <Stack key={item.label} direction='row' spacing={0.75} sx={{ alignItems: 'center' }}>
+                    <Stack
+                      key={item.label}
+                      direction='row'
+                      spacing={0.75}
+                      sx={{ alignItems: 'center' }}
+                    >
                       <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: item.color }} />
-                      <Typography variant='caption' color='text.secondary'>{item.label}</Typography>
+                      <Typography variant='caption' color='text.secondary'>
+                        {item.label}
+                      </Typography>
                     </Stack>
                   ))}
                 </Stack>
