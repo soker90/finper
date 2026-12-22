@@ -18,7 +18,7 @@ const WealthHistory = ({ snapshots, loading, error, onRetry }: WealthHistoryProp
   return (
     <MainCard title='Histórico de capturas' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
       <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between' }} spacing={2}>
-        <Typography variant='body2' color='text.secondary'>{snapshots.length} capturas disponibles</Typography>
+        <Typography variant='body2' color='text.secondary'>{error ? 'Histórico no disponible' : `${snapshots.length} capturas disponibles`}</Typography>
         <Button size='small' onClick={() => setExpanded(value => !value)}>{expanded ? 'Ocultar histórico' : 'Consultar histórico'}</Button>
       </Stack>
       {expanded && (error
