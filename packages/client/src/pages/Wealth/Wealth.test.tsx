@@ -153,6 +153,7 @@ describe('Wealth page', () => {
 
     const { findByText, findAllByRole, getByRole } = renderWealth()
 
+    expect(await findByText('Patrimonio')).toBeDefined()
     fireEvent.click(getByRole('button', { name: 'Consultar histórico' }))
     expect(await findByText('No se ha podido cargar el histórico.')).toBeDefined()
     fireEvent.click(getByRole('button', { name: 'Reintentar' }))
