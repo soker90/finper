@@ -151,12 +151,12 @@ describe('Wealth page', () => {
       })
     )
 
-    const { findByText, getByRole } = renderWealth()
+    const { findByText, findAllByRole, getByRole } = renderWealth()
 
     fireEvent.click(getByRole('button', { name: 'Consultar histórico' }))
     expect(await findByText('No se ha podido cargar el histórico.')).toBeDefined()
     fireEvent.click(getByRole('button', { name: 'Reintentar' }))
-    expect(await findByText('2026-12')).toBeDefined()
+    expect(await findAllByRole('row')).toHaveLength(2)
   })
 
   it('offers retry when the current snapshot endpoint fails', async () => {
