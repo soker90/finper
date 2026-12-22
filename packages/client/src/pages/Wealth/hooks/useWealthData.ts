@@ -7,7 +7,7 @@ import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots
 export const useWealthData = (historyRange: HistoryRange) => {
   const theme = useTheme()
   const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT)
-  const { data: history = [], isLoading: historyLoading } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
+  const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
 
   const assetColors = [
     theme.palette.primary.main,
@@ -47,6 +47,8 @@ export const useWealthData = (historyRange: HistoryRange) => {
     error,
     isLoading,
     historyLoading,
+    historyError,
+    mutateHistory,
     mutate,
     chartColors,
     assetColors,
