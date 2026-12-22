@@ -8,7 +8,7 @@ import { AssetComposition, LiabilitiesSummary, WealthEvolution, WealthHistory, W
 
 const Wealth = () => {
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
-  const { current, error, isLoading, mutate, historyLoading, chartColors, snapshots, assetBreakdown, chartAssets, liabilities, netWorthChange, trend } = useWealthData(historyRange)
+  const { current, error, isLoading, mutate, historyLoading, historyError, mutateHistory, chartColors, snapshots, assetBreakdown, chartAssets, liabilities, netWorthChange, trend } = useWealthData(historyRange)
 
   if (isLoading) return <LoadingList />
   if (error || !current) {
@@ -41,9 +41,9 @@ const Wealth = () => {
         <LiabilitiesSummary total={current.totalLiabilities} liabilities={liabilities} colors={chartColors} />
       </Grid>
 
-      <WealthEvolution range={historyRange} onRangeChange={setHistoryRange} loading={historyLoading} trend={trend} colors={chartColors} />
+      <WealthEvolution range={historyRange} onRangeChange={setHistoryRange} loading={historyLoading} error={historyError} onRetry={() => mutateHistory()} trend={trend} colors={chartColors} />
 
-      <WealthHistory snapshots={snapshots} loading={historyLoading} />
+      <WealthHistory snapshots={snapshots} loading={historyLoading} error={historyError} onRetry={() => mutateHistory()} />
     </Stack>
   )
 }
