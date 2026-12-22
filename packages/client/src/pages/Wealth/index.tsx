@@ -118,11 +118,6 @@ const Wealth = () => {
             Fotografía de {current.periodKey} · Capturada el {dateTime(current.capturedAt)}
           </Typography>
         </Stack>
-        <Chip
-          label={current.valuationComplete ? 'Valoración completa' : 'Valoración parcial'}
-          color={current.valuationComplete ? 'success' : 'warning'}
-          variant='outlined'
-        />
       </Stack>
 
       {!current.valuationComplete && (
