@@ -1,4 +1,4 @@
-import type { WealthSnapshot, HistoryRange, WealthChartAsset, WealthTrendPoint } from './wealth.types'
+import type { WealthSnapshot, HistoryRange, WealthChartAsset, WealthTrendPoint, WealthAssetBreakdown } from './wealth.types'
 
 const HISTORY_LIMITS: Record<Exclude<HistoryRange, 'all'>, number> = {
   '6m': 6,
@@ -34,6 +34,25 @@ export const getWealthTrend = (snapshots: WealthSnapshot[]): WealthTrendPoint[] 
     liabilities: snapshot.totalLiabilities
   }))
 )
+
+
+export const getAssetBreakdown = (snapshot: WealthSnapshot, colors: string[]): WealthAssetBreakdown[] => {
+  const assets = [
+    { label: 'Liquidez', value: snapshot.liquidity },
+    { label: 'Inversiones', value: snapshot.investmentValue },
+    { label: 'Planes de pensiones', value: snapshot.pensionValue },
+    { label: 'Acciones', value: snapshot.stocksValue },
+    { label: 'Deudas a cobrar', value: snapshot.receivables }
+  ]
+
+  return assets.map((asset, index) => ({
+    ...asset,
+    color: colors[index],
+    percentage: asset.value === null || snapshot.totalAssets <= 0
+      ? null
+      : asset.value / snapshot.totalAssets * 100
+  }))
+}
 
 export const getChartAssets = (
   snapshot: WealthSnapshot,
