@@ -28,12 +28,16 @@ export const useWealthData = (historyRange: HistoryRange) => {
   }), [theme.palette])
 
   const snapshots = useMemo(
-    () => current ? getUniqueSnapshots(history, current) : [],
+    () => (
+      current ? getUniqueSnapshots(history, current) : []
+    ),
     [current, history]
   )
   const previousSnapshot = snapshots.length > 1 ? snapshots[snapshots.length - 2] : undefined
   const netWorthChange = useMemo(
-    () => current ? getNetWorthChange(current, previousSnapshot) : { amount: null, percentage: null },
+    () => (
+      current ? getNetWorthChange(current, previousSnapshot) : { amount: null, percentage: null }
+    ),
     [current, previousSnapshot]
   )
   const trend = useMemo(
@@ -41,15 +45,22 @@ export const useWealthData = (historyRange: HistoryRange) => {
     [snapshots, historyRange]
   )
   const assetBreakdown = useMemo(
-    () => current ? getAssetBreakdown(current, assetColors) : [],
+    () => (
+      current ? getAssetBreakdown(current, assetColors) : []
+    ),
     [current, assetColors]
   )
   const chartAssets = useMemo(() => getChartAssets(assetBreakdown), [assetBreakdown])
-  const liabilities = useMemo(() => current ? getWealthLiabilities(current, [
-    theme.palette.error.light,
-    theme.palette.error.main,
-    theme.palette.error.dark
-  ]) : [], [current, theme.palette])
+  const liabilities = useMemo(
+    () => (
+      current ? getWealthLiabilities(current, [
+        theme.palette.error.light,
+        theme.palette.error.main,
+        theme.palette.error.dark
+      ]) : []
+    ),
+    [current, theme.palette]
+  )
 
   return {
     current,
