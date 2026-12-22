@@ -32,14 +32,34 @@ interface WealthChartsProps {
   }
 }
 
-const WealthTooltip = ({ active, payload, label }: any) => {
+interface WealthTooltipProps {
+  active?: boolean
+  payload?: Array<{
+    dataKey?: string | number
+    color?: string
+    name?: string
+    value?: number | string
+  }>
+  label?: string | number
+}
+
+interface AssetTooltipProps {
+  active?: boolean
+  payload?: Array<{
+    name?: string
+    value?: number | string
+    payload: { color?: string }
+  }>
+}
+
+const WealthTooltip = ({ active, payload, label }: WealthTooltipProps) => {
   if (!active || !payload?.length) return null
 
   return (
     <Box sx={{ p: 1.5, bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 2, boxShadow: 3 }}>
       <Typography variant='caption' color='text.secondary'>{label}</Typography>
       {payload.map((item: any) => (
-        <Stack key={item.dataKey} direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+        <Stack key={item.dataKey ?? item.name} direction='row' spacing={1} sx={{ alignItems: 'center' }}>
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
           <Typography variant='body2'>{item.name}: <strong>{format.euro(item.value)}</strong></Typography>
         </Stack>
@@ -48,7 +68,7 @@ const WealthTooltip = ({ active, payload, label }: any) => {
   )
 }
 
-const AssetTooltip = ({ active, payload }: any) => {
+const AssetTooltip = ({ active, payload }: AssetTooltipProps) => {
   if (!active || !payload?.length) return null
 
   const item = payload[0]
