@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import type { HistoryRange, WealthChartColors, WealthTrendPoint } from '../wealth.types'
 
@@ -9,6 +9,8 @@ interface WealthEvolutionProps {
   range: HistoryRange
   onRangeChange: (range: HistoryRange) => void
   loading: boolean
+  error?: Error
+  onRetry: () => void
   trend: WealthTrendPoint[]
   colors: WealthChartColors
 }
@@ -20,7 +22,7 @@ const RANGE_OPTIONS: Array<{ value: HistoryRange; label: string }> = [
   { value: 'all', label: 'Todo' }
 ]
 
-const WealthEvolution = ({ range, onRangeChange, loading, trend, colors }: WealthEvolutionProps) => (
+const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend, colors }: WealthEvolutionProps) => (
   <MainCard title='Evolución del patrimonio' contentSX={{ p: { xs: 1.5, sm: 2.5 } }}>
     <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 2 }} spacing={1}>
       <Typography variant='body2' color='text.secondary'>Evolución de activos, pasivos y patrimonio neto según las capturas mensuales.</Typography>
@@ -32,7 +34,9 @@ const WealthEvolution = ({ range, onRangeChange, loading, trend, colors }: Wealt
         ))}
       </Stack>
     </Stack>
-    {loading
+    {error
+      ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico de patrimonio.</Alert>
+      : loading
       ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
       : trend.length < 2
         ? (
