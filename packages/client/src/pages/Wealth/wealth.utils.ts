@@ -35,7 +35,6 @@ export const getWealthTrend = (snapshots: WealthSnapshot[]): WealthTrendPoint[] 
   }))
 )
 
-
 export const getAssetBreakdown = (snapshot: WealthSnapshot, colors: string[]): WealthAssetBreakdown[] => {
   const assets = [
     { label: 'Liquidez', value: snapshot.liquidity },
