@@ -62,7 +62,7 @@ describe('wealth utilities', () => {
       percentage: null,
       color: 'd'
     })
-    expect(getChartAssets(snapshot, ['a', 'b', 'c', 'd', 'e'])).toEqual([
+    expect(getChartAssets(breakdown)).toEqual([
       { label: 'Liquidez', value: 1000, color: 'a', percentage: 1000 / 4600 * 100 },
       { label: 'Inversiones', value: 2000, color: 'b', percentage: 2000 / 4600 * 100 },
       { label: 'Planes de pensiones', value: 500, color: 'c', percentage: 500 / 4600 * 100 },
