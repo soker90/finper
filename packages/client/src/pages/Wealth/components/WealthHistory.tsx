@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Alert, Button, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import { format } from 'utils'
 import type { WealthSnapshot } from '../wealth.types'
@@ -8,9 +8,11 @@ import { formatCurrency, formatSnapshotDate } from '../wealth.utils'
 interface WealthHistoryProps {
   snapshots: WealthSnapshot[]
   loading: boolean
+  error?: Error
+  onRetry: () => void
 }
 
-const WealthHistory = ({ snapshots, loading }: WealthHistoryProps) => {
+const WealthHistory = ({ snapshots, loading, error, onRetry }: WealthHistoryProps) => {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -19,7 +21,9 @@ const WealthHistory = ({ snapshots, loading }: WealthHistoryProps) => {
         <Typography variant='body2' color='text.secondary'>{snapshots.length} capturas disponibles</Typography>
         <Button size='small' onClick={() => setExpanded(value => !value)}>{expanded ? 'Ocultar histórico' : 'Consultar histórico'}</Button>
       </Stack>
-      {expanded && (loading
+      {expanded && (error
+        ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico.</Alert>
+        : loading
         ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
         : (
           <Table>
