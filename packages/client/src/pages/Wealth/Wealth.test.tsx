@@ -139,6 +139,26 @@ describe('Wealth page', () => {
     expect(periods[1]).toContain('2026-11')
   })
 
+  it('shows and retries a failed history request independently from the current snapshot', async () => {
+    let attempts = 0
+    server.use(
+      http.get('/wealth/current', () => HttpResponse.json(currentSnapshot)),
+      http.get('/wealth/history', () => {
+        attempts += 1
+        return attempts === 1
+          ? HttpResponse.json({ message: 'Unavailable' }, { status: 500 })
+          : HttpResponse.json([currentSnapshot])
+      })
+    )
+
+    const { findByText, getByRole } = renderWealth()
+
+    fireEvent.click(getByRole('button', { name: 'Consultar histórico' }))
+    expect(await findByText('No se ha podido cargar el histórico.')).toBeDefined()
+    fireEvent.click(getByRole('button', { name: 'Reintentar' }))
+    expect(await findByText('2026-12')).toBeDefined()
+  })
+
   it('offers retry when the current snapshot endpoint fails', async () => {
     server.use(
       http.get('/wealth/current', () => HttpResponse.json({ message: 'Internal Server Error' }, { status: 500 })),
