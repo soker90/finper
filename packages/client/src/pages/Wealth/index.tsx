@@ -12,7 +12,7 @@ type HistoryRange = '6m' | '1y' | '3y' | 'all'
 const Wealth = () => {
   const [historyRange, setHistoryRange] = useState<HistoryRange>('1y')
   const [showHistory, setShowHistory] = useState(false)
-  const { current, error, isLoading, mutate, historyLoading, assetColors, chartColors, snapshots, chartAssets, liabilities, netWorthChange, trend } = useWealthData(historyRange)
+  const { current, error, isLoading, mutate, historyLoading, chartColors, snapshots, assetBreakdown, chartAssets, liabilities, netWorthChange, trend } = useWealthData(historyRange)
 
   if (isLoading) return <LoadingList />
   if (error || !current) {
@@ -22,7 +22,6 @@ const Wealth = () => {
       </Alert>
     )
   }
-
 
   return (
     <Stack spacing={3}>
@@ -71,7 +70,7 @@ const Wealth = () => {
                 <Chip
                   size='small'
                   label={`${netWorthChange.amount! > 0 ? '+' : ''}${format.euro(netWorthChange.amount!)}`}
-                  color={netWorthChange > 0 ? 'success' : netWorthChange.amount! < 0 ? 'error' : 'default'}
+                  color={netWorthChange.amount! > 0 ? 'success' : netWorthChange.amount! < 0 ? 'error' : 'default'}
                   variant='outlined'
                 />
                 {netWorthChange.percentage !== null && (
@@ -111,20 +110,20 @@ const Wealth = () => {
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Stack spacing={2}>
-                  {assets.map((item, index) => (
+                  {assetBreakdown.map(item => (
                     <Box key={item.label}>
                       <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-                        <Box sx={{ width: 10, height: 10, borderRadius: 0.75, bgcolor: item.value === null ? 'action.disabled' : assetColors[index], flexShrink: 0 }} />
+                        <Box sx={{ width: 10, height: 10, borderRadius: 0.75, bgcolor: item.value === null ? 'action.disabled' : item.color, flexShrink: 0 }} />
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                           <Typography variant='body2' color='text.secondary'>{item.label}</Typography>
                           <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>{formatCurrency(item.value, format.euro)}</Typography>
                         </Box>
                         <Typography variant='caption' color='text.secondary'>
-                          {item.value === null || current.totalAssets <= 0 ? '—' : `${(item.value / current.totalAssets * 100).toFixed(1)} %`}
+                          {item.percentage === null ? '—' : `${item.percentage.toFixed(1)} %`}
                         </Typography>
                       </Stack>
                       <Box sx={{ height: 5, mt: 0.75, borderRadius: 5, bgcolor: 'action.hover', overflow: 'hidden' }}>
-                        <Box sx={{ height: '100%', width: `${item.value === null || current.totalAssets <= 0 ? 0 : item.value / current.totalAssets * 100}%`, bgcolor: item.value === null ? 'action.disabled' : assetColors[index], borderRadius: 5 }} />
+                        <Box sx={{ height: '100%', width: `${item.percentage ?? 0}%`, bgcolor: item.color, borderRadius: 5 }} />
                       </Box>
                     </Box>
                   ))}
@@ -188,9 +187,9 @@ const Wealth = () => {
                   sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}
                 >
                   {[
-                    { label: 'Patrimonio neto', color: theme.palette.primary.main },
-                    { label: 'Activos', color: theme.palette.success.main },
-                    { label: 'Pasivos', color: theme.palette.error.main }
+                    { label: 'Patrimonio neto', color: chartColors.primary },
+                    { label: 'Activos', color: chartColors.success },
+                    { label: 'Pasivos', color: chartColors.error }
                   ].map(item => (
                     <Stack
                       key={item.label}
@@ -236,7 +235,7 @@ const Wealth = () => {
                   <TableRow key={snapshot.id}>
                     <TableCell>{snapshot.periodKey}</TableCell>
                     <TableCell>{formatSnapshotDate(snapshot.capturedAt)}</TableCell>
-                    <TableCell align='right'>{currency(snapshot.netWorth)}</TableCell>
+                    <TableCell align='right'>{formatCurrency(snapshot.netWorth, format.euro)}</TableCell>
                     <TableCell align='right'>{format.euro(snapshot.totalAssets)}</TableCell>
                     <TableCell align='right'>{format.euro(snapshot.totalLiabilities)}</TableCell>
                     <TableCell>
