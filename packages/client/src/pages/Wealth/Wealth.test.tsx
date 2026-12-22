@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
+import { fireEvent } from '@testing-library/react'
 import { http, HttpResponse, delay } from 'msw'
 import { SWRConfig } from 'swr'
 import { server } from '../../mock/server'
@@ -79,7 +80,7 @@ describe('Wealth page', () => {
     expect(await findByText('Valoración completa')).toBeDefined()
     expect((await findAllByText('Patrimonio neto')).length).toBeGreaterThan(0)
     expect(await findByText('Composición de activos')).toBeDefined()
-    expect(await findByText('Pasivos')).toBeDefined()
+    expect((await findAllByText('Pasivos')).length).toBeGreaterThan(0)
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
   })
@@ -124,10 +125,11 @@ describe('Wealth page', () => {
     }
     mockWealth(newer, [older, newer])
 
-    const { findByText, findAllByText } = renderWealth()
+    const { findByText, findAllByText, getByRole } = renderWealth()
 
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
     expect(await findByText('Histórico de capturas')).toBeDefined()
+    fireEvent.click(getByRole('button', { name: 'Consultar histórico' }))
     expect(await findByText('2026-11')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
     expect((await findAllByText(/47\.000\s*€/)).length).toBeGreaterThan(0)
