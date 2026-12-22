@@ -16,7 +16,7 @@ interface AssetCompositionProps {
 
 const AssetComposition = ({ assets, chartAssets, totalAssets, colors }: AssetCompositionProps) => (
   <Grid size={{ xs: 12, md: 7 }} sx={{ minWidth: 0 }}>
-      <MainCard title='Composición de activos' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
+    <MainCard title='Composición de activos' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
         <Grid container spacing={2} sx={{ alignItems: 'center' }}>
           <Grid size={{ xs: 12, sm: 6 }} sx={{ minWidth: 0 }}>
             <Suspense fallback={<Box sx={{ height: 250 }} />}>
@@ -45,7 +45,7 @@ const AssetComposition = ({ assets, chartAssets, totalAssets, colors }: AssetCom
             </Stack>
           </Grid>
         </Grid>
-      </MainCard>
+    </MainCard>
   </Grid>
 )
 
