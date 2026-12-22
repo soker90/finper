@@ -1,5 +1,10 @@
 import type { WealthSnapshot, HistoryRange, WealthChartAsset, WealthTrendPoint, WealthAssetBreakdown } from './wealth.types'
 
+const SNAPSHOT_DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'medium',
+  timeStyle: 'short'
+})
+
 const HISTORY_LIMITS: Record<Exclude<HistoryRange, 'all'>, number> = {
   '6m': 6,
   '1y': 12,
@@ -68,9 +73,7 @@ export const getWealthLiabilities = (snapshot: WealthSnapshot, colors: string[])
   { label: 'Tarjetas pendientes', value: snapshot.creditCardDebt, color: colors[2] }
 ]
 
-export const formatSnapshotDate = (value: number) => (
-  new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-)
+export const formatSnapshotDate = (value: number) => SNAPSHOT_DATE_FORMATTER.format(new Date(value))
 
 export const formatCurrency = (value: number | null, formatEuro: (amount: number) => string) => (
   value === null ? 'No disponible' : formatEuro(value)
