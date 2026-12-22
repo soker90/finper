@@ -1,7 +1,6 @@
 import useSWR from 'swr'
 import { useTheme } from '@mui/material/styles'
 import { WEALTH_CURRENT, WEALTH_HISTORY } from 'constants/api-paths'
-import { format } from 'utils'
 import type { HistoryRange, WealthSnapshot } from './wealth.types'
 import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots, getUniqueSnapshots, getWealthLiabilities, getWealthTrend } from './wealth.utils'
 
@@ -41,7 +40,7 @@ export const useWealthData = (historyRange: HistoryRange) => {
     assetColors,
     snapshots,
     assetBreakdown: current ? getAssetBreakdown(current, assetColors) : [],
-    chartAssets: current ? getChartAssets(current, assetColors) : [],
+    chartAssets: current ? getChartAssets(getAssetBreakdown(current, assetColors)) : [],
     liabilities: current ? getWealthLiabilities(current, [
       theme.palette.error.light,
       theme.palette.error.main,
