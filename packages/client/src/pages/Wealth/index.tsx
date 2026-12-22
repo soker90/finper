@@ -100,7 +100,6 @@ const Wealth = () => {
     assets: snapshot.totalAssets,
     liabilities: snapshot.totalLiabilities
   }))
-  const maxLiability = Math.max(current.totalLiabilities, 1)
   const chartColors = {
     primary: theme.palette.primary.main,
     success: theme.palette.success.main,
@@ -132,77 +131,64 @@ const Wealth = () => {
         </Alert>
       )}
 
-      <Box sx={{
-        p: { xs: 2.5, md: 3.5 },
-        borderRadius: 3,
-        color: '#fff',
-        background: `linear-gradient(115deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-        position: 'relative',
-        overflow: 'hidden'
-      }}
+      <MainCard
+        title='Patrimonio neto'
+        secondary={(
+          <Chip
+            label={current.valuationComplete ? 'Valoración completa' : 'Valoración parcial'}
+            color={current.valuationComplete ? 'success' : 'warning'}
+            variant='outlined'
+            size='small'
+          />
+        )}
+        contentSX={{ p: { xs: 2.5, sm: 3 } }}
       >
-        <Box sx={{ position: 'absolute', width: 280, height: 280, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.12)', right: -75, top: -150 }} />
-        <Box sx={{ position: 'absolute', width: 200, height: 200, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.1)', right: -35, top: -110 }} />
-        <Stack spacing={2.5} sx={{ position: 'relative' }}>
+        <Stack spacing={2.5}>
           <Box>
-            <Typography variant='subtitle1' sx={{ color: 'rgba(255,255,255,0.78)' }}>Patrimonio neto</Typography>
-            <Typography variant='h3' sx={{ mt: 0.5, fontWeight: 700, letterSpacing: '-0.035em', overflowWrap: 'anywhere', fontSize: { xs: '2rem', sm: '2.6rem', md: '3rem' } }}>
+            <Typography
+              variant='h3'
+              sx={{
+                fontWeight: 700,
+                letterSpacing: '-0.035em',
+                overflowWrap: 'anywhere',
+                fontSize: { xs: '2rem', sm: '2.6rem' }
+              }}
+            >
               {currency(current.netWorth)}
             </Typography>
             {netWorthChange !== null && (
-              <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mt: 1 }}>
+              <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mt: 1, flexWrap: 'wrap' }}>
                 <Chip
                   size='small'
                   label={`${netWorthChange > 0 ? '+' : ''}${format.euro(netWorthChange)}`}
-                  sx={{ bgcolor: 'rgba(255,255,255,0.16)', color: '#fff', fontWeight: 700 }}
+                  color={netWorthChange > 0 ? 'success' : netWorthChange < 0 ? 'error' : 'default'}
+                  variant='outlined'
                 />
                 {netWorthChangePercentage !== null && (
-                  <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.82)' }}>
+                  <Typography variant='body2' color='text.secondary'>
                     {netWorthChangePercentage > 0 ? '+' : ''}{netWorthChangePercentage.toFixed(1)} % frente a la captura anterior
                   </Typography>
                 )}
               </Stack>
             )}
           </Box>
-          <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)' }} />
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 6, sm: 4 }}>
-              <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.72)' }}>Activos</Typography>
+          <Divider />
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 4 }}>
+              <Typography variant='body2' color='text.secondary'>Activos</Typography>
               <Typography variant='h6' sx={{ fontWeight: 600 }}>{format.euro(current.totalAssets)}</Typography>
             </Grid>
             <Grid size={{ xs: 6, sm: 4 }}>
-              <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.72)' }}>Pasivos</Typography>
+              <Typography variant='body2' color='text.secondary'>Pasivos</Typography>
               <Typography variant='h6' sx={{ fontWeight: 600 }}>{format.euro(current.totalLiabilities)}</Typography>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.72)' }}>Liquidez disponible</Typography>
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <Typography variant='body2' color='text.secondary'>Liquidez disponible</Typography>
               <Typography variant='h6' sx={{ fontWeight: 600 }}>{format.euro(current.liquidity)}</Typography>
             </Grid>
           </Grid>
         </Stack>
-      </Box>
-
-      <Grid container spacing={2}>
-        {[
-          { label: 'Liquidez', value: current.liquidity, helper: 'Disponible en cuentas', color: theme.palette.info.main },
-          { label: 'Inversiones', value: current.investmentValue, helper: 'Capital y rendimientos pendientes', color: theme.palette.primary.main },
-          { label: 'Planes de pensiones', value: current.pensionValue, helper: 'Ahorro previsional', color: theme.palette.success.main },
-          { label: 'Pasivos', value: current.totalLiabilities, helper: 'Obligaciones pendientes', color: theme.palette.error.main }
-        ].map(metric => (
-          <Grid key={metric.label} size={{ xs: 6, md: 3 }}>
-            <MainCard contentSX={{ p: 2 }}>
-              <Stack spacing={1}>
-                <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-                  <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: metric.color }} />
-                  <Typography variant='body2' color='text.secondary'>{metric.label}</Typography>
-                </Stack>
-                <Typography variant='h5' sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>{format.euro(metric.value)}</Typography>
-                <Typography variant='caption' color='text.secondary'>{metric.helper}</Typography>
-              </Stack>
-            </MainCard>
-          </Grid>
-        ))}
-      </Grid>
+      </MainCard>
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 7 }} sx={{ minWidth: 0 }}>
