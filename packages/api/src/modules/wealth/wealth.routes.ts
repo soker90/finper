@@ -21,6 +21,8 @@ const service = new WealthService(
 )
 const controller = new WealthController(service)
 
+// The first authenticated read intentionally creates the user's immutable monthly snapshot.
+// Subsequent reads are idempotent and return the already captured period.
 router.get('/current', authMiddleware, controller.current)
 router.get('/history', authMiddleware, controller.history)
 
