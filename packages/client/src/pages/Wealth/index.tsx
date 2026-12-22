@@ -250,20 +250,24 @@ const Wealth = () => {
             ))}
           </Stack>
         </Stack>
-        {historyLoading ? (
-          <Stack sx={{ p: 3 }}>
-            <Typography color='text.secondary'>Cargando histórico…</Typography>
-          </Stack>
-        ) : trend.length < 2 ? (
-          <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
-            <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
-            <Typography variant='body2' color='text.secondary'>
-              Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.
-            </Typography>
-          </Stack>
-        ) : (
-          <>
-            <Stack
+        {historyLoading
+          ? (
+            <Stack sx={{ p: 3 }}>
+              <Typography color='text.secondary'>Cargando histórico…</Typography>
+            </Stack>
+            )
+          : trend.length < 2
+            ? (
+              <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
+                <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.
+                </Typography>
+              </Stack>
+              )
+            : (
+              <>
+                <Stack
                   direction='row'
                   spacing={2}
                   sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}
@@ -289,8 +293,8 @@ const Wealth = () => {
                 <Suspense fallback={<Box sx={{ height: 300 }} />}>
                   <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={chartColors} />
                 </Suspense>
-          </>
-        )}
+              </>
+              )}
       </MainCard>
 
       <MainCard title='Histórico de capturas' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
