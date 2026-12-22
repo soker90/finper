@@ -35,19 +35,19 @@ const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend,
       </Stack>
     </Stack>
     {error
-      ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico de patrimonio.</Alert>
-      : loading
-      ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
-      : trend.length < 2
-        ? (
+        ? <Alert severity='error' action={<Button size='small' onClick={onRetry}>Reintentar</Button>}>No se ha podido cargar el histórico de patrimonio.</Alert>
+        : loading
+          ? <Stack sx={{ p: 3 }}><Typography color='text.secondary'>Cargando histórico…</Typography></Stack>
+          : trend.length < 2
+            ? (
           <Stack spacing={0.5} sx={{ p: 2, alignItems: 'center', textAlign: 'center' }}>
             <Typography variant='subtitle1'>Tu evolución empezará a tomar forma aquí</Typography>
             <Typography variant='body2' color='text.secondary'>Necesitamos al menos dos fotografías mensuales para mostrar una tendencia.</Typography>
           </Stack>
           )
-        : (
-          <>
-            <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}>
+            : (
+              <>
+                <Stack direction='row' spacing={2} sx={{ flexWrap: 'wrap', mb: 1.5, px: 1 }}>
               {[
                 { label: 'Patrimonio neto', color: colors.primary },
                 { label: 'Activos', color: colors.success },
@@ -58,12 +58,12 @@ const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend,
                   <Typography variant='caption' color='text.secondary'>{item.label}</Typography>
                 </Stack>
               ))}
-            </Stack>
-            <Suspense fallback={<Box sx={{ height: 300 }} />}>
+                </Stack>
+                <Suspense fallback={<Box sx={{ height: 300 }} />}>
               <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
-            </Suspense>
-          </>
-          )}
+                </Suspense>
+              </>
+              )}
   </MainCard>
 )
 
