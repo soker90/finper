@@ -29,6 +29,7 @@ export const useWealthData = (historyRange: HistoryRange) => {
   const previousSnapshot = snapshots.length > 1 ? snapshots[snapshots.length - 2] : undefined
   const netWorthChange = current ? getNetWorthChange(current, previousSnapshot) : { amount: null, percentage: null }
   const trendSnapshots = getTrendSnapshots(snapshots, historyRange)
+  const assetBreakdown = current ? getAssetBreakdown(current, assetColors) : []
 
   return {
     current,
@@ -39,8 +40,8 @@ export const useWealthData = (historyRange: HistoryRange) => {
     chartColors,
     assetColors,
     snapshots,
-    assetBreakdown: current ? getAssetBreakdown(current, assetColors) : [],
-    chartAssets: current ? getChartAssets(getAssetBreakdown(current, assetColors)) : [],
+    assetBreakdown,
+    chartAssets: getChartAssets(assetBreakdown),
     liabilities: current ? getWealthLiabilities(current, [
       theme.palette.error.light,
       theme.palette.error.main,
