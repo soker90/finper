@@ -36,9 +36,9 @@ class ChartErrorBoundary extends Component<ChartErrorBoundaryProps, ChartErrorBo
 
 const WealthCharts = (props: WealthChartsProps) => (
   <ChartErrorBoundary>
-  <Suspense fallback={<Box sx={{ width: '100%', height: props.mode === 'liabilities' ? 190 : props.mode === 'trend' ? 300 : 250 }} />}>
-    <WealthChartRenderer {...props} />
-  </Suspense>
+    <Suspense fallback={<Box sx={{ width: '100%', height: props.mode === 'liabilities' ? 190 : props.mode === 'trend' ? 300 : 250 }} />}>
+      <WealthChartRenderer {...props} />
+    </Suspense>
   </ChartErrorBoundary>
 )
 
