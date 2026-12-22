@@ -129,7 +129,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
             : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
         </Box>
       )}
-  
+
       {mode === 'liabilities' && (
         <Box sx={{ width: '100%', minWidth: 0, height: 190 }}>
           <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
@@ -145,7 +145,7 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
           </ResponsiveContainer>
         </Box>
       )}
-  
+
       {mode === 'trend' && trend.length > 1 && (
         <Box sx={{ width: '100%', minWidth: 0, height: 300 }}>
           <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
