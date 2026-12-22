@@ -46,7 +46,7 @@ export interface WealthChartColors {
 export interface WealthTrendPoint {
   period: string
   netWorth: number | null
-  assets: number
+  assets: number | null
   liabilities: number
 }
 
