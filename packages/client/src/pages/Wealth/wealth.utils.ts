@@ -22,20 +22,29 @@ export const getNetWorthChange = (current: WealthSnapshot, previous?: WealthSnap
   }
 
   const amount = current.netWorth - previous.netWorth
-  const percentage = previous.netWorth === 0 ? null : amount / previous.netWorth * 100
+  const percentage = previous.netWorth <= 0 ? null : amount / previous.netWorth * 100
 
   return { amount, percentage }
 }
 
-export const getTrendSnapshots = (snapshots: WealthSnapshot[], range: HistoryRange) => (
-  range === 'all' ? snapshots : snapshots.slice(-HISTORY_LIMITS[range])
-)
+export const getTrendSnapshots = (snapshots: WealthSnapshot[], range: HistoryRange) => {
+  if (range === 'all' || snapshots.length === 0) return snapshots
+
+  const [year, month] = snapshots[snapshots.length - 1].periodKey.split('-').map(Number)
+  const currentPeriod = year * 12 + month - 1
+  const earliestPeriod = currentPeriod - HISTORY_LIMITS[range] + 1
+
+  return snapshots.filter(snapshot => {
+    const [snapshotYear, snapshotMonth] = snapshot.periodKey.split('-').map(Number)
+    return snapshotYear * 12 + snapshotMonth - 1 >= earliestPeriod
+  })
+}
 
 export const getWealthTrend = (snapshots: WealthSnapshot[]): WealthTrendPoint[] => (
   snapshots.map(snapshot => ({
     period: snapshot.periodKey,
     netWorth: snapshot.netWorth,
-    assets: snapshot.totalAssets,
+    assets: snapshot.valuationComplete ? snapshot.totalAssets : null,
     liabilities: snapshot.totalLiabilities
   }))
 )
