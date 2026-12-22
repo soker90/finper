@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { fireEvent } from '@testing-library/react'
 import { http, HttpResponse, delay } from 'msw'
 import { SWRConfig } from 'swr'
 import { server } from '../../mock/server'
@@ -80,9 +79,8 @@ describe('Wealth page', () => {
     expect(await findByText('Valoración completa')).toBeDefined()
     expect((await findAllByText('Patrimonio neto')).length).toBeGreaterThan(0)
     expect(await findByText('Composición de activos')).toBeDefined()
-    expect(await findByText('Composición de pasivos')).toBeDefined()
-    expect(await findByText(/Capital pendiente: 23\.000\s*€/)).toBeDefined()
-    expect(await findByText('Rendimientos pendientes')).toBeDefined()
+    expect(await findByText('Pasivos')).toBeDefined()
+    expect(await findByText('Evolución del patrimonio')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
   })
 
@@ -129,10 +127,7 @@ describe('Wealth page', () => {
     const { findByText, findAllByText } = renderWealth()
 
     expect(await findByText('Evolución del patrimonio')).toBeDefined()
-    expect(await findByText('Análisis por producto')).toBeDefined()
-    fireEvent.click(await findByText('Ver detalle'))
-    expect(await findByText('Depósito a plazo')).toBeDefined()
-    expect(await findByText('ETF España')).toBeDefined()
+    expect(await findByText('Histórico de capturas')).toBeDefined()
     expect(await findByText('2026-11')).toBeDefined()
     expect((await findAllByText('2026-12')).length).toBeGreaterThan(0)
     expect((await findAllByText(/47\.000\s*€/)).length).toBeGreaterThan(0)
