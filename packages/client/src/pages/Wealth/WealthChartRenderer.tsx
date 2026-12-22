@@ -65,7 +65,7 @@ const WealthTooltip = ({ active, payload, label }: WealthTooltipProps) => {
       {payload.map(item => (
         <Stack key={item.dataKey ?? item.name} direction='row' spacing={1} sx={{ alignItems: 'center' }}>
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
-          <Typography variant='body2'>{item.name}: <strong>{format.euro(item.value)}</strong></Typography>
+          <Typography variant='body2'>{item.name}: <strong>{format.euro(Number(item.value))}</strong></Typography>
         </Stack>
       ))}
     </Box>
@@ -106,68 +106,68 @@ const WealthCharts = ({ mode, assets, totalAssets, trend, liabilities, colors }:
   const { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } = use(rechartsPromise)
 
   return (
-  <>
-    {mode === 'assets' && (
-      <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
-        {assets.length > 0
-          ? (
-            <>
-              <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
-                <PieChart>
-                  <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
-                    {assets.map(item => <Cell key={item.label} fill={item.color} />)}
-                  </Pie>
-                  <Tooltip content={<AssetTooltip />} wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }} />
-                </PieChart>
-              </ResponsiveContainer>
-              <Stack sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }} spacing={0.25}>
-                <Typography variant='caption' color='text.secondary'>Total activos</Typography>
-                <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(totalAssets)}</Typography>
-              </Stack>
-            </>
-            )
-          : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
-      </Box>
-    )}
-
-    {mode === 'liabilities' && (
-      <Box sx={{ width: '100%', minWidth: 0, height: 190 }}>
-        <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
-          <BarChart data={liabilities} layout='vertical' margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
-            <CartesianGrid stroke={colors.divider} strokeDasharray='3 3' horizontal={false} />
-            <XAxis type='number' tickFormatter={value => format.euro(value)} tick={{ fontSize: 10, fill: colors.text }} axisLine={false} tickLine={false} />
-            <YAxis type='category' dataKey='label' width={118} tick={{ fontSize: 11, fill: colors.text }} axisLine={false} tickLine={false} />
-            <Tooltip formatter={value => format.euro(Number(value))} />
-            <Bar dataKey='value' name='Pendiente' radius={[0, 5, 5, 0]}>
-              {liabilities.map(item => <Cell key={item.label} fill={item.color} />)}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </Box>
-    )}
-
-    {mode === 'trend' && trend.length > 1 && (
-      <Box sx={{ width: '100%', minWidth: 0, height: 300 }}>
-        <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
-          <AreaChart data={trend} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
-            <defs>
-              <linearGradient id='wealthNetWorth' x1='0' y1='0' x2='0' y2='1'>
-                <stop offset='0%' stopColor={colors.primary} stopOpacity={0.22} />
-                <stop offset='95%' stopColor={colors.primary} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke={colors.divider} strokeDasharray='3 3' vertical={false} />
-            <XAxis dataKey='period' tick={{ fontSize: 12, fill: colors.text }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={value => format.euro(value)} tick={{ fontSize: 11, fill: colors.text }} axisLine={false} tickLine={false} width={78} />
-            <Tooltip content={<WealthTooltip />} />
-            <Area type='monotone' dataKey='netWorth' name='Patrimonio neto' stroke={colors.primary} strokeWidth={3} fill='url(#wealthNetWorth)' connectNulls={false} />
-            <Area type='monotone' dataKey='assets' name='Activos' stroke={colors.success} strokeWidth={2} fill='none' />
-            <Area type='monotone' dataKey='liabilities' name='Pasivos' stroke={colors.error} strokeWidth={2} fill='none' />
-          </AreaChart>
-        </ResponsiveContainer>
-      </Box>
-    )}
-  </>
+    <>
+      {mode === 'assets' && (
+        <Box sx={{ width: '100%', minWidth: 0, height: 250, position: 'relative' }}>
+          {assets.length > 0
+            ? (
+              <>
+                <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
+                  <PieChart>
+                    <Pie data={assets} dataKey='value' nameKey='label' innerRadius='66%' outerRadius='90%' paddingAngle={2} stroke='none'>
+                      {assets.map(item => <Cell key={item.label} fill={item.color} />)}
+                    </Pie>
+                    <Tooltip content={<AssetTooltip />} wrapperStyle={{ zIndex: 10, pointerEvents: 'none' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <Stack sx={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }} spacing={0.25}>
+                  <Typography variant='caption' color='text.secondary'>Total activos</Typography>
+                  <Typography variant='h6' sx={{ fontWeight: 700 }}>{format.euro(totalAssets)}</Typography>
+                </Stack>
+              </>
+              )
+            : <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}><Typography color='text.secondary'>Sin activos para representar</Typography></Stack>}
+        </Box>
+      )}
+  
+      {mode === 'liabilities' && (
+        <Box sx={{ width: '100%', minWidth: 0, height: 190 }}>
+          <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
+            <BarChart data={liabilities} layout='vertical' margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
+              <CartesianGrid stroke={colors.divider} strokeDasharray='3 3' horizontal={false} />
+              <XAxis type='number' tickFormatter={value => format.euro(value)} tick={{ fontSize: 10, fill: colors.text }} axisLine={false} tickLine={false} />
+              <YAxis type='category' dataKey='label' width={118} tick={{ fontSize: 11, fill: colors.text }} axisLine={false} tickLine={false} />
+              <Tooltip formatter={value => format.euro(Number(value))} />
+              <Bar dataKey='value' name='Pendiente' radius={[0, 5, 5, 0]}>
+                {liabilities.map(item => <Cell key={item.label} fill={item.color} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </Box>
+      )}
+  
+      {mode === 'trend' && trend.length > 1 && (
+        <Box sx={{ width: '100%', minWidth: 0, height: 300 }}>
+          <ResponsiveContainer width='100%' height='100%' minWidth={1} minHeight={1}>
+            <AreaChart data={trend} margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
+              <defs>
+                <linearGradient id='wealthNetWorth' x1='0' y1='0' x2='0' y2='1'>
+                  <stop offset='0%' stopColor={colors.primary} stopOpacity={0.22} />
+                  <stop offset='95%' stopColor={colors.primary} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke={colors.divider} strokeDasharray='3 3' vertical={false} />
+              <XAxis dataKey='period' tick={{ fontSize: 12, fill: colors.text }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={value => format.euro(value)} tick={{ fontSize: 11, fill: colors.text }} axisLine={false} tickLine={false} width={78} />
+              <Tooltip content={<WealthTooltip />} />
+              <Area type='monotone' dataKey='netWorth' name='Patrimonio neto' stroke={colors.primary} strokeWidth={3} fill='url(#wealthNetWorth)' connectNulls={false} />
+              <Area type='monotone' dataKey='assets' name='Activos' stroke={colors.success} strokeWidth={2} fill='none' />
+              <Area type='monotone' dataKey='liabilities' name='Pasivos' stroke={colors.error} strokeWidth={2} fill='none' />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Box>
+      )}
+    </>
   )
 }
 
