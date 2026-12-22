@@ -49,3 +49,10 @@ export interface WealthTrendPoint {
   assets: number
   liabilities: number
 }
+
+export interface WealthAssetBreakdown {
+  label: string
+  value: number | null
+  color: string
+  percentage: number | null
+}
