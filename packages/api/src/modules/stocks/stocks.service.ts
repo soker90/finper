@@ -126,7 +126,8 @@ export class StockService implements IStockService {
     if (totalShares <= 0) return null
 
     const avgCost = totalCost / totalShares
-    const currentPrice = await this.priceProvider.getPrice(ticker)
+    const quote = await this.priceProvider.getQuote(ticker)
+    const { price: currentPrice, currency } = quote
     const currentValue = currentPrice !== null ? currentPrice * totalShares : null
     const gainLoss = currentValue !== null ? currentValue - totalCost : null
     const gainLossPct = gainLoss !== null && totalCost > 0
@@ -141,6 +142,7 @@ export class StockService implements IStockService {
       avgCost: roundMoney(avgCost),
       totalCost: roundMoney(totalCost),
       currentPrice,
+      currency,
       currentValue: currentValue !== null ? roundMoney(currentValue) : null,
       gainLoss: gainLoss !== null ? roundMoney(gainLoss) : null,
       gainLossPct,
