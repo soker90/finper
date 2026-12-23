@@ -4,7 +4,7 @@ import { FINPER_TOKEN, FINPER_HAS_PASSKEY, FINPER_LAST_USERNAME } from 'config'
 import { isTokenPresent } from 'utils/isTokenPresent'
 import { registerPasskey as startPasskeyRegistration, authenticateWithPasskey } from 'utils/webauthn'
 
-const decodeToken = (accessToken: string): { exp?: number } | null => {
+const decodeToken = (accessToken: string): { exp?: number; username?: string } | null => {
   try {
     return jwtDecode(accessToken)
   } catch {
@@ -147,6 +147,12 @@ class AuthService {
     } else {
       clearStoredSession()
     }
+  }
+
+  getSessionIdentity = (): string | null => {
+    const accessToken = this.getAccessToken()
+    if (!accessToken) return null
+    return decodeToken(accessToken)?.username ?? null
   }
 
   getAccessToken = (): string | null => {
