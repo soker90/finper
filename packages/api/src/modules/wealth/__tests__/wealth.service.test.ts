@@ -171,12 +171,12 @@ describe('WealthService', () => {
 
     const snapshot = await service.getCurrent('eduardo')
 
-    expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
-    expect(snapshot).toEqual(expect.objectContaining({
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
       stocksValue: null,
       valuationComplete: false,
       netWorth: null
     }))
+    expect(snapshot.id).toBe('snapshot-1')
   })
 
   it('uses zero as the stock value when there are no open positions', async () => {
