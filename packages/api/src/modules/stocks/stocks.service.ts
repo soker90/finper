@@ -16,6 +16,7 @@ export interface StockPosition {
   dividendShares: number
   avgCost: number
   currentPrice: number | null
+  currency: string | null
   totalCost: number
   currentValue: number | null
   gainLoss: number | null
