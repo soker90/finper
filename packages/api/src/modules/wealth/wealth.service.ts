@@ -37,7 +37,7 @@ export class WealthService {
     // operation completed during the quote request from mixing old investment
     // totals with new account balances in the same immutable monthly snapshot.
     const debts = debtsService.getDebts(user)
-    const investments = this.investmentsService.list(user)
+    const investments = this.investmentsService.list(user).map(investment => ({ ...investment }))
     const pension = this.pensionPlansService.getAggregateSummary(user)
     const liquidity = this.dashboardRepository.sumActiveAccountsBalance(user)
     const investmentCapital = roundMoney(investments.reduce((sum, item) => sum + item.outstanding, 0))
