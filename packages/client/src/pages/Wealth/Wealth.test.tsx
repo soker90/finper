@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { fireEvent } from '@testing-library/react'
+import { fireEvent, waitFor } from '@testing-library/react'
 import { http, HttpResponse, delay } from 'msw'
 import { SWRConfig } from 'swr'
 import { FINPER_TOKEN } from 'config'
@@ -54,9 +54,9 @@ const renderWealth = () => {
   )
 
   return render(
-  <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}>
-    <Wealth />
-  </SWRConfig>
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}>
+      <Wealth />
+    </SWRConfig>
   )
 }
 
@@ -68,7 +68,7 @@ const mockWealth = (current: Record<string, unknown> = currentSnapshot, history:
 }
 
 describe('Wealth page', () => {
-  it('shows the loading state while the current snapshot is being fetched', () => {
+  it('shows the loading state while the current snapshot is being fetched', async () => {
     server.use(
       http.get('/wealth/current', async () => {
         await delay('infinite')
@@ -78,7 +78,9 @@ describe('Wealth page', () => {
     )
 
     const { container } = renderWealth()
-    expect(container.querySelector('.MuiSkeleton-root')).not.toBeNull()
+    await waitFor(() => {
+      expect(container.querySelector('.MuiSkeleton-root')).not.toBeNull()
+    })
   })
 
   it('renders the current net worth and the asset and liability breakdown', async () => {
