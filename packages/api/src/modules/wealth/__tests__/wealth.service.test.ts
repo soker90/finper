@@ -116,6 +116,28 @@ describe('WealthService', () => {
     await snapshotPromise
   })
 
+  it('retries an incomplete quote and persists the first complete monthly snapshot', async () => {
+    stockService.getStocks
+      .mockResolvedValueOnce([{
+        ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: null, currency: null, currentValue: null
+      }])
+      .mockResolvedValueOnce([{
+        ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currency: 'EUR', currentValue: 300
+      }])
+
+    const partial = await service.getCurrent('eduardo')
+    expect(partial.valuationComplete).toBe(false)
+    expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
+
+    const complete = await service.getCurrent('eduardo')
+    expect(complete.valuationComplete).toBe(true)
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledTimes(1)
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledWith(expect.objectContaining({
+      stocksValue: 300,
+      netWorth: 1860
+    }))
+  })
+
   it('does not publish a net worth when any stock quote is unavailable', async () => {
     stockService.getStocks.mockResolvedValue([{
       ticker: 'ETF.MC',
