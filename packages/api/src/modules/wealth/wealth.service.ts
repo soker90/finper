@@ -99,9 +99,10 @@ export class WealthService {
       })
     }
 
-    // Incomplete quotes are transient: do not make a temporary provider outage
-    // the immutable monthly record. A later request can retry and capture a full valuation.
-    if (!valuationComplete) {
+    // Missing prices are transient and can be retried. A known quote in a
+    // non-EUR currency is different: without an FX conversion it cannot be
+    // included in an EUR total, so persist an explicitly partial monthly capture.
+    if (hasMissingStockPrices) {
       return { ...snapshot, id: `pending-${periodKey}` }
     }
 
