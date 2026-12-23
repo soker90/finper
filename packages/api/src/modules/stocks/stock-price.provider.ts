@@ -13,12 +13,17 @@ export interface StockQuote {
 }
 
 export interface IStockPriceProvider {
-  getQuote(ticker: string): Promise<StockQuote>
+  getPrice(ticker: string): Promise<number | null>
+  getQuote?(ticker: string): Promise<StockQuote>
 }
 
 export class YahooPriceProvider implements IStockPriceProvider {
   private cache = new Map<string, PriceCache>()
   private yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] })
+
+  public async getPrice (ticker: string): Promise<number | null> {
+    return (await this.getQuote(ticker)).price
+  }
 
   public async getQuote (ticker: string): Promise<StockQuote> {
     const cached = this.cache.get(ticker)
