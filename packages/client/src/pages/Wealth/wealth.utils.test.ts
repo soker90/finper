@@ -25,7 +25,7 @@ const createSnapshot = (overrides: Partial<WealthSnapshot> = {}): WealthSnapshot
 
 describe('wealth utilities', () => {
   it('deduplicates snapshots by id and sorts them chronologically', () => {
-    const old = createSnapshot({ id: 'old', capturedAt: 1000 })
+    const old = createSnapshot({ id: 'old', periodKey: '2026-11', capturedAt: 1000 })
     const current = createSnapshot()
     const updatedCurrent = createSnapshot({ netWorth: 4300 })
 
