@@ -12,9 +12,12 @@ const decodeToken = (accessToken: string): { exp?: number; username?: string } |
   }
 }
 
+const SESSION_CHANGE_EVENT = 'finper:session-change'
+
 const clearStoredSession = () => {
   localStorage.removeItem(FINPER_TOKEN)
   delete axios.defaults.headers.common.Authorization
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
 class AuthService {
@@ -144,14 +147,24 @@ class AuthService {
     if (isTokenPresent(accessToken)) {
       localStorage.setItem(FINPER_TOKEN, accessToken)
       axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`
+      window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
     } else {
       clearStoredSession()
     }
   }
 
+  subscribeToSession = (callback: () => void): (() => void) => {
+    window.addEventListener(SESSION_CHANGE_EVENT, callback)
+    window.addEventListener('storage', callback)
+    return () => {
+      window.removeEventListener(SESSION_CHANGE_EVENT, callback)
+      window.removeEventListener('storage', callback)
+    }
+  }
+
   getSessionIdentity = (): string | null => {
-    const accessToken = this.getAccessToken()
-    if (!accessToken) return null
+    const accessToken = localStorage.getItem(FINPER_TOKEN)
+    if (!isTokenPresent(accessToken)) return null
     return decodeToken(accessToken)?.username ?? null
   }
 
