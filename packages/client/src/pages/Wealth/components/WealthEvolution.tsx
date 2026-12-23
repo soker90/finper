@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import type { HistoryRange, WealthChartColors, WealthTrendPoint } from '../wealth.types'
@@ -56,7 +55,6 @@ const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend,
           ))}
         </Stack>
         <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
-        </Suspense>
       </>
     )
   }
