@@ -51,6 +51,9 @@ describe('WealthService', () => {
     investmentsService.list.mockReturnValue([{
       _id: 'investment-1', name: 'Depósito', type: 'deposit', outstanding: 200, returnGenerated: 50, returnCollected: 10
     }])
+    dashboardRepository.sumActiveAccountsBalance.mockReturnValue(1000)
+    dashboardRepository.sumPendingLoans.mockReturnValue(200)
+    dashboardRepository.sumPendingCreditCardDebt.mockReturnValue(30)
     stockService.getStocks.mockResolvedValue([{
       ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currency: 'EUR', currentValue: 300
     }])
