@@ -56,8 +56,12 @@ export class WealthService {
     // local financial read above.
     const stockPositions = await this.stockService.getStocks(user)
 
-    const hasMissingStockPrices = stockPositions.some(position => position.currentValue === null)
-    const hasUnsupportedStockCurrency = stockPositions.some(position => position.currency !== 'EUR')
+    const hasMissingStockPrices = stockPositions.some(position => (
+      position.currentValue === null || position.currency === null
+    ))
+    const hasUnsupportedStockCurrency = stockPositions.some(position => (
+      position.currency !== null && position.currency !== 'EUR'
+    ))
     const stocksValue = hasMissingStockPrices || hasUnsupportedStockCurrency
       ? null
       : roundMoney(stockPositions.reduce((sum, position) => sum + (position.currentValue ?? 0), 0))
