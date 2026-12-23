@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { Box, Stack, Typography, Grid } from '@mui/material'
 import { MainCard } from 'components'
 import { format } from 'utils'
