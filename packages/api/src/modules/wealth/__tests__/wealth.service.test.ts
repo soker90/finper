@@ -31,6 +31,7 @@ describe('WealthService', () => {
       name: 'ETF',
       shares: 10,
       currentPrice: 30,
+      currency: 'EUR',
       currentValue: 300
     }])
   }
@@ -51,7 +52,7 @@ describe('WealthService', () => {
       _id: 'investment-1', name: 'Depósito', type: 'deposit', outstanding: 200, returnGenerated: 50, returnCollected: 10
     }])
     stockService.getStocks.mockResolvedValue([{
-      ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currentValue: 300
+      ticker: 'ETF.MC', name: 'ETF', shares: 10, currentPrice: 30, currency: 'EUR', currentValue: 300
     }])
     jest.spyOn(debtsService, 'getDebts').mockReturnValue({
       from: [{ amount: 100 }],
@@ -121,6 +122,7 @@ describe('WealthService', () => {
       name: 'ETF',
       shares: 10,
       currentPrice: null,
+      currency: null,
       currentValue: null
     }])
 
@@ -129,6 +131,26 @@ describe('WealthService', () => {
     expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
     expect(snapshot).toEqual(expect.objectContaining({
       id: 'pending-' + snapshot.periodKey,
+      stocksValue: null,
+      valuationComplete: false,
+      netWorth: null
+    }))
+  })
+
+  it('does not include stock quotes in other currencies in the EUR total', async () => {
+    stockService.getStocks.mockResolvedValue([{
+      ticker: 'AAPL',
+      name: 'Apple',
+      shares: 1,
+      currentPrice: 200,
+      currency: 'USD',
+      currentValue: 200
+    }])
+
+    const snapshot = await service.getCurrent('eduardo')
+
+    expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
+    expect(snapshot).toEqual(expect.objectContaining({
       stocksValue: null,
       valuationComplete: false,
       netWorth: null
