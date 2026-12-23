@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import useSWR from 'swr'
 import axios from 'axios'
 import authService from 'services/authService'
@@ -8,11 +9,17 @@ import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots
 
 export const useWealthData = (historyRange: HistoryRange) => {
   const theme = useTheme()
-  // Include the authenticated session in each cache key so data from a previous
-  // login can never be reused while the next session revalidates.
-  const sessionToken = authService.getAccessToken()
-  const currentKey = sessionToken ? [WEALTH_CURRENT, sessionToken] as const : null
-  const historyKey = sessionToken ? [WEALTH_HISTORY, sessionToken] as const : null
+  // The username is stable across JWT refreshes and changes when accounts switch.
+  const [sessionIdentity, setSessionIdentity] = useState(() => authService.getSessionIdentity())
+
+  useEffect(() => {
+    const syncSession = () => setSessionIdentity(authService.getSessionIdentity())
+    window.addEventListener('storage', syncSession)
+    return () => window.removeEventListener('storage', syncSession)
+  }, [])
+
+  const currentKey = sessionIdentity ? [WEALTH_CURRENT, sessionIdentity] as const : null
+  const historyKey = sessionIdentity ? [WEALTH_HISTORY, sessionIdentity] as const : null
   const fetchWealth = async ([url]: readonly [string, string]) => (await axios.get(url)).data
   const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
   const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(historyKey, fetchWealth)
