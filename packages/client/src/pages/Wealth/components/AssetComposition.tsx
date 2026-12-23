@@ -1,11 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Box, Grid, Stack, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import { format } from 'utils'
 import type { WealthAssetBreakdown, WealthChartAsset, WealthChartColors } from '../wealth.types'
 import { formatCurrency } from '../wealth.utils'
 
-const WealthCharts = lazy(() => import('./WealthCharts'))
+import WealthCharts from './WealthCharts'
 
 interface AssetCompositionProps {
   assets: WealthAssetBreakdown[]
@@ -19,8 +19,7 @@ const AssetComposition = ({ assets, chartAssets, totalAssets, colors }: AssetCom
     <MainCard title='Composición de activos' contentSX={{ p: { xs: 2, sm: 2.5 } }}>
       <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid size={{ xs: 12, sm: 6 }} sx={{ minWidth: 0 }}>
-          <Suspense fallback={<Box sx={{ height: 250 }} />}>
-            <WealthCharts mode='assets' assets={chartAssets} totalAssets={totalAssets} trend={[]} liabilities={[]} colors={colors} />
+          <WealthCharts mode='assets' assets={chartAssets} totalAssets={totalAssets} trend={[]} liabilities={[]} colors={colors} />
           </Suspense>
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
