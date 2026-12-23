@@ -19,8 +19,10 @@ export const useWealthData = (historyRange: HistoryRange) => {
   const currentKey = sessionIdentity ? [WEALTH_CURRENT, sessionIdentity] as const : null
   const historyKey = sessionIdentity ? [WEALTH_HISTORY, sessionIdentity] as const : null
   const fetchWealth = async ([url]: readonly [string, string]) => (await axios.get(url)).data
-  const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
+  const { data: fetchedCurrent, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
   const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(historyKey, fetchWealth)
+  const persistedCurrent = history.find(snapshot => snapshot.periodKey === fetchedCurrent?.periodKey && !snapshot.id.startsWith('pending-'))
+  const current = persistedCurrent ?? fetchedCurrent
 
   const assetColors = [
     theme.palette.primary.main,
