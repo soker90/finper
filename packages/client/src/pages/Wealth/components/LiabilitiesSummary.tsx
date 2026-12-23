@@ -1,10 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Box, Stack, Typography, Grid } from '@mui/material'
 import { MainCard } from 'components'
 import { format } from 'utils'
 import type { WealthChartColors, WealthLiability } from '../wealth.types'
 
-const WealthCharts = lazy(() => import('./WealthCharts'))
+import WealthCharts from './WealthCharts'
 
 interface LiabilitiesSummaryProps {
   total: number
@@ -20,8 +20,7 @@ const LiabilitiesSummary = ({ total, liabilities, colors }: LiabilitiesSummaryPr
           <Typography variant='h5' sx={{ fontWeight: 700 }}>{format.euro(total)}</Typography>
           <Typography variant='body2' color='text.secondary'>Distribución de obligaciones pendientes</Typography>
         </Box>
-        <Suspense fallback={<Box sx={{ height: 190 }} />}>
-          <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={colors} />
+        <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={colors} />
         </Suspense>
       </Stack>
     </MainCard>
