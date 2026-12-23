@@ -18,7 +18,19 @@ export const useWealthData = (historyRange: HistoryRange) => {
 
   const currentKey = sessionIdentity ? [WEALTH_CURRENT, sessionIdentity] as const : null
   const historyKey = sessionIdentity ? [WEALTH_HISTORY, sessionIdentity] as const : null
-  const fetchWealth = async ([url]: readonly [string, string]) => (await axios.get(url)).data
+  const fetchWealth = async ([url, expectedIdentity]: readonly [string, string]) => {
+    if (authService.getSessionIdentity() !== expectedIdentity) {
+      throw new axios.CanceledError('Discarded wealth request from an outdated session')
+    }
+
+    const { data } = await axios.get(url)
+
+    if (authService.getSessionIdentity() !== expectedIdentity) {
+      throw new axios.CanceledError('Discarded wealth response from an outdated session')
+    }
+
+    return data
+  }
   const { data: fetchedCurrent, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
   const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(historyKey, fetchWealth)
   const persistedCurrent = history.find(snapshot => snapshot.periodKey === fetchedCurrent?.periodKey && !snapshot.id.startsWith('pending-'))
