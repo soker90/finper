@@ -12,8 +12,19 @@ const HISTORY_LIMITS: Record<Exclude<HistoryRange, 'all'>, number> = {
 }
 
 export const getUniqueSnapshots = (history: WealthSnapshot[], current: WealthSnapshot) => {
-  const snapshots = [...new Map([...history, current].map(snapshot => [snapshot.id, snapshot])).values()]
-  return snapshots.sort((first, second) => first.capturedAt - second.capturedAt)
+  const snapshotsByPeriod = new Map<string, WealthSnapshot>()
+
+  for (const snapshot of [...history, current]) {
+    const existing = snapshotsByPeriod.get(snapshot.periodKey)
+    const isPending = snapshot.id.startsWith('pending-')
+    const existingIsPending = existing?.id.startsWith('pending-') ?? false
+
+    if (!existing || (existingIsPending && !isPending) || (!isPending && snapshot.id === current.id)) {
+      snapshotsByPeriod.set(snapshot.periodKey, snapshot)
+    }
+  }
+
+  return [...snapshotsByPeriod.values()].sort((first, second) => first.capturedAt - second.capturedAt)
 }
 
 export const getNetWorthChange = (current: WealthSnapshot, previous?: WealthSnapshot) => {
