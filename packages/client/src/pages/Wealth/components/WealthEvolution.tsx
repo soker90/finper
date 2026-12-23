@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { MainCard } from 'components'
 import type { HistoryRange, WealthChartColors, WealthTrendPoint } from '../wealth.types'
 
-const WealthCharts = lazy(() => import('./WealthCharts'))
+import WealthCharts from './WealthCharts'
 
 interface WealthEvolutionProps {
   range: HistoryRange
@@ -55,8 +55,7 @@ const WealthEvolution = ({ range, onRangeChange, loading, error, onRetry, trend,
             </Stack>
           ))}
         </Stack>
-        <Suspense fallback={<Box sx={{ height: 300 }} />}>
-          <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
+        <WealthCharts mode='trend' assets={[]} totalAssets={0} trend={trend} liabilities={[]} colors={colors} />
         </Suspense>
       </>
     )
