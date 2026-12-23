@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent } from '@testing-library/react'
 import { http, HttpResponse, delay } from 'msw'
 import { SWRConfig } from 'swr'
+import { FINPER_TOKEN } from 'config'
 import { server } from '../../mock/server'
 import { render } from '../../test/testUtils'
 import Wealth from './index'
@@ -44,11 +45,20 @@ const currentSnapshot = {
   })
 }
 
-const renderWealth = () => render(
+const TEST_SESSION_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InRlc3QiLCJpYXQiOjE2NTc0MDg5NDEsImV4cCI6MjA1NzQxMjU0MX0.rkv9hF9TF0f9ebqgzEUJlsetHTFPdvzA9oyps1SF1l4'
+
+const renderWealth = () => {
+  localStorage.setItem(FINPER_TOKEN, TEST_SESSION_TOKEN)
+  server.use(
+    http.get('/auth/me', () => new HttpResponse(null, { headers: { Token: TEST_SESSION_TOKEN } }))
+  )
+
+  return render(
   <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}>
     <Wealth />
   </SWRConfig>
-)
+  )
+}
 
 const mockWealth = (current: Record<string, unknown> = currentSnapshot, history: Array<Record<string, unknown>> = []) => {
   server.use(
