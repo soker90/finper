@@ -19,7 +19,6 @@ const AssetComposition = ({ assets, chartAssets, totalAssets, colors }: AssetCom
       <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid size={{ xs: 12, sm: 6 }} sx={{ minWidth: 0 }}>
           <WealthCharts mode='assets' assets={chartAssets} totalAssets={totalAssets} trend={[]} liabilities={[]} colors={colors} />
-          </Suspense>
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           <Stack spacing={2}>
