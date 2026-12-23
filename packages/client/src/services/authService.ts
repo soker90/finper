@@ -26,8 +26,17 @@ class AuthService {
       response => response,
       error => {
         if (error.response && error.response.status === 401) {
-          this.setSession(null)
-          onLogout()
+          const requestAuthorization = error.config?.headers?.Authorization
+          const requestToken = typeof requestAuthorization === 'string'
+            ? requestAuthorization.replace(/^Bearer\\s+/i, '')
+            : null
+          const currentToken = localStorage.getItem(FINPER_TOKEN)
+
+          // A delayed 401 from an older tab/session must not clear newer credentials.
+          if (!requestToken || requestToken === currentToken) {
+            this.setSession(null)
+            onLogout()
+          }
         }
 
         return Promise.reject(error)
