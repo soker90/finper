@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import useSWR from 'swr'
 import axios from 'axios'
 import authService from 'services/authService'
@@ -9,14 +9,12 @@ import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots
 
 export const useWealthData = (historyRange: HistoryRange) => {
   const theme = useTheme()
-  // The username is stable across JWT refreshes and changes when accounts switch.
-  const [sessionIdentity, setSessionIdentity] = useState(() => authService.getSessionIdentity())
-
-  useEffect(() => {
-    const syncSession = () => setSessionIdentity(authService.getSessionIdentity())
-    window.addEventListener('storage', syncSession)
-    return () => window.removeEventListener('storage', syncSession)
-  }, [])
+  // The username remains stable across JWT refreshes and changes on account switches.
+  const sessionIdentity = useSyncExternalStore(
+    authService.subscribeToSession,
+    authService.getSessionIdentity,
+    () => null
+  )
 
   const currentKey = sessionIdentity ? [WEALTH_CURRENT, sessionIdentity] as const : null
   const historyKey = sessionIdentity ? [WEALTH_HISTORY, sessionIdentity] as const : null
