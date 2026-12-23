@@ -62,6 +62,30 @@ describe('authService token management', () => {
     expect(authService.isValidToken(expiredJwtToken)).toBe(false)
   })
 
+  it('publishes session changes to subscribers in the current tab', () => {
+    const listener = vi.fn()
+    const unsubscribe = authService.subscribeToSession(listener)
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, username: 'testuser' }))
+    const token = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.signature`
+
+    authService.setSession(token)
+
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(authService.getSessionIdentity()).toBe('testuser')
+    unsubscribe()
+  })
+
+  it('keeps the session identity stable when the JWT is refreshed', () => {
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, username: 'testuser' }))
+    const refreshedPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 7200, username: 'testuser' }))
+
+    authService.setSession(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.signature`)
+    const identity = authService.getSessionIdentity()
+    authService.setSession(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${refreshedPayload}.signature`)
+
+    expect(authService.getSessionIdentity()).toBe(identity)
+  })
+
   it('should clear session when setSession is called with null', () => {
     localStorage.setItem(FINPER_TOKEN, 'some-token')
 
