@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import axios from 'axios'
 import { FINPER_TOKEN } from 'config'
 import { PASSKEY_USERNAMES } from '../mock/handlers/auth/passkeys'
 
@@ -84,6 +85,27 @@ describe('authService token management', () => {
     authService.setSession(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${refreshedPayload}.signature`)
 
     expect(authService.getSessionIdentity()).toBe(identity)
+  })
+
+  it('does not restore an outdated session when /auth/me resolves after a new login', async () => {
+    const makeToken = (username: string) => {
+      const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600, username }))
+      return `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.signature`
+    }
+    const previousToken = makeToken('previous')
+    const currentToken = makeToken('current')
+    let resolveRequest!: (response: { headers: { token: string } }) => void
+    vi.spyOn(axios, 'get').mockImplementation(() => new Promise(resolve => {
+      resolveRequest = resolve
+    }) as never)
+
+    authService.setSession(previousToken)
+    const loginRequest = authService.loginInWithToken()
+    authService.setSession(currentToken)
+    resolveRequest({ headers: { token: previousToken } })
+
+    await expect(loginRequest).rejects.toMatchObject({ name: 'CanceledError' })
+    expect(authService.getAccessToken()).toBe(currentToken)
   })
 
   it('should clear session when setSession is called with null', () => {
