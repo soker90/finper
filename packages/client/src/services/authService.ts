@@ -33,7 +33,7 @@ class AuthService {
           const currentToken = localStorage.getItem(FINPER_TOKEN)
 
           // A delayed 401 from an older tab/session must not clear newer credentials.
-          if (!requestToken || requestToken === currentToken) {
+          if (requestToken && requestToken === currentToken) {
             this.setSession(null)
             onLogout()
           }
