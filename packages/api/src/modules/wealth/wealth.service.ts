@@ -57,7 +57,8 @@ export class WealthService {
     const stockPositions = await this.stockService.getStocks(user)
 
     const hasMissingStockPrices = stockPositions.some(position => position.currentValue === null)
-    const stocksValue = hasMissingStockPrices
+    const hasUnsupportedStockCurrency = stockPositions.some(position => position.currency !== 'EUR')
+    const stocksValue = hasMissingStockPrices || hasUnsupportedStockCurrency
       ? null
       : roundMoney(stockPositions.reduce((sum, position) => sum + (position.currentValue ?? 0), 0))
 
@@ -66,7 +67,7 @@ export class WealthService {
     const totalAssets = roundMoney(
       liquidity + investmentValue + pensionValue + receivables + (stocksValue ?? 0)
     )
-    const valuationComplete = !hasMissingStockPrices
+    const valuationComplete = !hasMissingStockPrices && !hasUnsupportedStockCurrency
     const netWorth = valuationComplete ? roundMoney(totalAssets - totalLiabilities) : null
 
     const snapshot = {
@@ -92,8 +93,8 @@ export class WealthService {
         investments: investments.map(({ _id, name, type, outstanding, returnGenerated, returnCollected }) => ({
           id: _id, name, type, outstanding, returnGenerated, returnCollected
         })),
-        stockPositions: stockPositions.map(({ ticker, name, shares, currentPrice, currentValue }) => ({
-          ticker, name, shares, currentPrice, currentValue
+        stockPositions: stockPositions.map(({ ticker, name, shares, currentPrice, currency, currentValue }) => ({
+          ticker, name, shares, currentPrice, currency, currentValue
         }))
       })
     }
