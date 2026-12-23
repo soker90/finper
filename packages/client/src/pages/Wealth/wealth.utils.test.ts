@@ -32,6 +32,21 @@ describe('wealth utilities', () => {
     expect(getUniqueSnapshots([current, old], updatedCurrent)).toEqual([old, updatedCurrent])
   })
 
+  it('prefers a persisted monthly snapshot over a provisional valuation', () => {
+    const persisted = createSnapshot({ id: 'snapshot-december', periodKey: '2026-12' })
+    const pending = createSnapshot({ id: 'pending-2026-12', periodKey: '2026-12', capturedAt: 4000, valuationComplete: false, netWorth: null })
+    const older = createSnapshot({ id: 'snapshot-november', periodKey: '2026-11', capturedAt: 1000 })
+
+    expect(getUniqueSnapshots([older, persisted], pending)).toEqual([older, persisted])
+  })
+
+  it('deduplicates persisted snapshots by period even if their ids differ', () => {
+    const older = createSnapshot({ id: 'snapshot-old', periodKey: '2026-12', capturedAt: 1000 })
+    const newer = createSnapshot({ id: 'snapshot-new', periodKey: '2026-12', capturedAt: 2000 })
+
+    expect(getUniqueSnapshots([older], newer)).toEqual([newer])
+  })
+
   it('calculates net worth change and avoids dividing by a zero baseline', () => {
     expect(getNetWorthChange(createSnapshot(), createSnapshot({ netWorth: 4000 }))).toEqual({
       amount: 250,
