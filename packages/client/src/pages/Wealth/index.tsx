@@ -30,7 +30,7 @@ const Wealth = () => {
 
       {!current.valuationComplete && (
         <Alert severity='warning'>
-          No se ha podido obtener la cotización de todas las acciones. El patrimonio neto no se muestra para evitar una valoración incompleta.
+          No se puede calcular una valoración completa en euros con todas las posiciones actuales. El patrimonio neto no se muestra para evitar sumar importes en divisas distintas.
         </Alert>
       )}
 
