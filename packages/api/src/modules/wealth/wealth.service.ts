@@ -69,7 +69,7 @@ export class WealthService {
     const valuationComplete = !hasMissingStockPrices
     const netWorth = valuationComplete ? roundMoney(totalAssets - totalLiabilities) : null
 
-    return this.repository.createIfMissing({
+    const snapshot = {
       user,
       periodKey,
       capturedAt: now.getTime(),
@@ -96,7 +96,15 @@ export class WealthService {
           ticker, name, shares, currentPrice, currentValue
         }))
       })
-    })
+    }
+
+    // Incomplete quotes are transient: do not make a temporary provider outage
+    // the immutable monthly record. A later request can retry and capture a full valuation.
+    if (!valuationComplete) {
+      return { ...snapshot, id: `pending-${periodKey}` }
+    }
+
+    return this.repository.createIfMissing(snapshot)
   }
 
   public getHistory (user: string) {
