@@ -1,4 +1,6 @@
 import useSWR from 'swr'
+import axios from 'axios'
+import authService from 'services/authService'
 import { useTheme } from '@mui/material/styles'
 import { WEALTH_CURRENT, WEALTH_HISTORY } from 'constants/api-paths'
 import type { HistoryRange, WealthSnapshot } from '../wealth.types'
@@ -6,8 +8,14 @@ import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots
 
 export const useWealthData = (historyRange: HistoryRange) => {
   const theme = useTheme()
-  const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT)
-  const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY)
+  // Include the authenticated session in each cache key so data from a previous
+  // login can never be reused while the next session revalidates.
+  const sessionToken = authService.getAccessToken()
+  const currentKey = sessionToken ? [WEALTH_CURRENT, sessionToken] as const : null
+  const historyKey = sessionToken ? [WEALTH_HISTORY, sessionToken] as const : null
+  const fetchWealth = async ([url]: readonly [string, string]) => (await axios.get(url)).data
+  const { data: current, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
+  const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(historyKey, fetchWealth)
 
   const assetColors = [
     theme.palette.primary.main,
