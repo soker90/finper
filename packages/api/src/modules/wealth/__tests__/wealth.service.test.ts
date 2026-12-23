@@ -116,6 +116,39 @@ describe('WealthService', () => {
     await snapshotPromise
   })
 
+  it('keeps the local financial values captured before awaiting stock quotes', async () => {
+    let resolveStocks!: (positions: Array<{ ticker: string; name: string; shares: number; currentPrice: number; currency: string; currentValue: number }>) => void
+    const investment = {
+      _id: 'investment-1',
+      name: 'Depósito',
+      type: 'deposit',
+      outstanding: 200,
+      returnGenerated: 50,
+      returnCollected: 10
+    }
+    investmentsService.list.mockReturnValue([investment])
+    stockService.getStocks.mockReturnValue(new Promise(resolve => { resolveStocks = resolve }))
+
+    const snapshotPromise = service.getCurrent('eduardo')
+    investment.outstanding = 900
+    dashboardRepository.sumActiveAccountsBalance.mockReturnValue(50)
+
+    resolveStocks([{
+      ticker: 'ETF.MC',
+      name: 'ETF',
+      shares: 10,
+      currentPrice: 30,
+      currency: 'EUR',
+      currentValue: 300
+    }])
+
+    const snapshot = await snapshotPromise
+    expect(snapshot.investmentCapital).toBe(200)
+    expect(snapshot.investmentValue).toBe(240)
+    expect(snapshot.liquidity).toBe(1000)
+    expect(JSON.parse(snapshot.breakdown).investments[0].outstanding).toBe(200)
+  })
+
   it('retries an incomplete quote and persists the first complete monthly snapshot', async () => {
     stockService.getStocks
       .mockResolvedValueOnce([{
