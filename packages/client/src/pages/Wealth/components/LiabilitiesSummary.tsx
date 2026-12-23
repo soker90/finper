@@ -20,7 +20,6 @@ const LiabilitiesSummary = ({ total, liabilities, colors }: LiabilitiesSummaryPr
           <Typography variant='body2' color='text.secondary'>Distribución de obligaciones pendientes</Typography>
         </Box>
         <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={colors} />
-        </Suspense>
       </Stack>
     </MainCard>
   </Grid>
