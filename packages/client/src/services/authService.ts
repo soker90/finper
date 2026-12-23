@@ -108,18 +108,27 @@ class AuthService {
   }
 
   loginInWithToken = (): Promise<string> => new Promise((resolve, reject) => {
+    const requestToken = this.getAccessToken()
+    if (!requestToken) {
+      reject(new Error('No token available'))
+      return
+    }
+
     axios.get('/auth/me')
       .then(({ headers }) => {
-        if (isTokenPresent(headers.token)) {
+        const currentToken = this.getAccessToken()
+        if (currentToken !== requestToken && currentToken !== headers.token) {
+          reject(new axios.CanceledError('Discarded authentication response from an outdated session'))
+          return
+        }
+
+        if (isTokenPresent(headers.token) && headers.token === currentToken) {
           this.setSession(headers.token)
           resolve(headers.token)
+        } else if (currentToken) {
+          resolve(currentToken)
         } else {
-          const currentToken = this.getAccessToken()
-          if (currentToken) {
-            resolve(currentToken)
-          } else {
-            reject(new Error('No token available'))
-          }
+          reject(new Error('No token available'))
         }
       })
       .catch(error => {
