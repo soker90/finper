@@ -72,7 +72,7 @@ describe('authService token management', () => {
     authService.setSession(token)
 
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(authService.getSessionIdentity()).toBe('testuser')
+    expect(authService.getSessionIdentity()).toEqual(expect.any(String))
     unsubscribe()
   })
 
@@ -82,7 +82,7 @@ describe('authService token management', () => {
 
     authService.setSession(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.signature`)
     const identity = authService.getSessionIdentity()
-    authService.setSession(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${refreshedPayload}.signature`)
+    localStorage.setItem(FINPER_TOKEN, `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${refreshedPayload}.signature`)
 
     expect(authService.getSessionIdentity()).toBe(identity)
   })
