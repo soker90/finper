@@ -25,7 +25,7 @@ class AuthService {
         if (error.response?.status === 401) {
           const requestAuthorization = error.config?.headers?.Authorization
           const requestToken = typeof requestAuthorization === 'string'
-            ? requestAuthorization.replace(/^Bearer\\s+/i, '')
+            ? requestAuthorization.replace(/^Bearer\s+/i, '')
             : null
           const currentToken = this.getAccessToken()
 
