@@ -1,10 +1,10 @@
 import { jwtDecode } from 'jwt-decode'
 import axios from 'axios'
-import { FINPER_TOKEN, FINPER_SESSION_ID, FINPER_HAS_PASSKEY, FINPER_LAST_USERNAME } from 'config'
+import { FINPER_TOKEN, FINPER_HAS_PASSKEY, FINPER_LAST_USERNAME } from 'config'
 import { isTokenPresent } from 'utils/isTokenPresent'
 import { registerPasskey as startPasskeyRegistration, authenticateWithPasskey } from 'utils/webauthn'
 
-const decodeToken = (accessToken: string): { exp?: number; username?: string } | null => {
+const decodeToken = (accessToken: string): { exp?: number } | null => {
   try {
     return jwtDecode(accessToken)
   } catch {
@@ -12,13 +12,9 @@ const decodeToken = (accessToken: string): { exp?: number; username?: string } |
   }
 }
 
-const SESSION_CHANGE_EVENT = 'finper:session-change'
-
 const clearStoredSession = () => {
   localStorage.removeItem(FINPER_TOKEN)
-  localStorage.removeItem(FINPER_SESSION_ID)
   delete axios.defaults.headers.common.Authorization
-  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
 class AuthService {
@@ -27,17 +23,8 @@ class AuthService {
       response => response,
       error => {
         if (error.response && error.response.status === 401) {
-          const requestAuthorization = error.config?.headers?.Authorization
-          const requestToken = typeof requestAuthorization === 'string'
-            ? requestAuthorization.replace(/^Bearer /i, '')
-            : null
-          const currentToken = localStorage.getItem(FINPER_TOKEN)
-
-          // A delayed 401 from an older tab/session must not clear newer credentials.
-          if (requestToken && requestToken === currentToken) {
-            this.setSession(null)
-            onLogout()
-          }
+          this.setSession(null)
+          onLogout()
         }
 
         return Promise.reject(error)
@@ -64,7 +51,7 @@ class AuthService {
     axios.post('/auth/login', { username, password })
       .then(({ data }) => {
         if (data.token) {
-          this.setSession(data.token, true)
+          this.setSession(data.token)
           localStorage.setItem(FINPER_LAST_USERNAME, username)
           resolve(data.token)
         } else reject(data.error)
@@ -97,7 +84,7 @@ class AuthService {
         }))
         .then(({ data }) => {
           if (data.token) {
-            this.setSession(data.token, true)
+            this.setSession(data.token)
             localStorage.setItem(FINPER_LAST_USERNAME, username)
             resolve(data.token)
           } else reject(data.error)
@@ -121,24 +108,19 @@ class AuthService {
   }
 
   loginInWithToken = (): Promise<string> => new Promise((resolve, reject) => {
-    const requestToken = this.getAccessToken()
-    const requestSessionId = localStorage.getItem(FINPER_SESSION_ID)
-    if (!requestToken || !requestSessionId) {
-      reject(new Error('No token available'))
-      return
-    }
-
     axios.get('/auth/me')
       .then(({ headers }) => {
-        const currentToken = this.getAccessToken()
-        const currentSessionId = localStorage.getItem(FINPER_SESSION_ID)
-        if (currentSessionId !== requestSessionId || !currentToken) {
-          reject(new axios.CanceledError('Discarded authentication response from an outdated session'))
-          return
+        if (isTokenPresent(headers.token)) {
+          this.setSession(headers.token)
+          resolve(headers.token)
+        } else {
+          const currentToken = this.getAccessToken()
+          if (currentToken) {
+            resolve(currentToken)
+          } else {
+            reject(new Error('No token available'))
+          }
         }
-
-        // Axios has already stored any refreshed token for this same session.
-        resolve(currentToken)
       })
       .catch(error => {
         reject(error?.response?.data || error)
@@ -149,33 +131,13 @@ class AuthService {
     this.setSession(null)
   }
 
-  setSession = (accessToken: string | null, startNewSession = false) => {
+  setSession = (accessToken: string | null) => {
     if (isTokenPresent(accessToken)) {
-      const currentToken = localStorage.getItem(FINPER_TOKEN)
       localStorage.setItem(FINPER_TOKEN, accessToken)
-      if (startNewSession || !localStorage.getItem(FINPER_SESSION_ID) || currentToken !== accessToken) {
-        localStorage.setItem(FINPER_SESSION_ID, crypto.randomUUID())
-      }
       axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`
-      window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
     } else {
       clearStoredSession()
     }
-  }
-
-  subscribeToSession = (callback: () => void): (() => void) => {
-    window.addEventListener(SESSION_CHANGE_EVENT, callback)
-    window.addEventListener('storage', callback)
-    return () => {
-      window.removeEventListener(SESSION_CHANGE_EVENT, callback)
-      window.removeEventListener('storage', callback)
-    }
-  }
-
-  getSessionIdentity = (): string | null => {
-    const accessToken = localStorage.getItem(FINPER_TOKEN)
-    if (!isTokenPresent(accessToken)) return null
-    return localStorage.getItem(FINPER_SESSION_ID)
   }
 
   getAccessToken = (): string | null => {
