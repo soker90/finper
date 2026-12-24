@@ -1,7 +1,6 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react'
 import { mutate } from 'swr'
 import { FINPER_TOKEN } from 'config'
-import authService from 'services/authService'
 
 export type AuthContextParams = {
   hasToken: () => boolean;
@@ -24,7 +23,7 @@ type ProviderProps = {
 }
 
 export const AuthProvider = ({ children }: ProviderProps) => {
-  const [token, setToken] = useState<string | undefined>(() => authService.getAccessToken() ?? undefined)
+  const [token, setToken] = useState<string | undefined>(() => localStorage.getItem(FINPER_TOKEN) ?? undefined)
 
   useEffect(() => {
     const syncSession = (event: StorageEvent) => {
@@ -38,9 +37,9 @@ export const AuthProvider = ({ children }: ProviderProps) => {
   }, [])
 
   const handleLogout = () => {
-    authService.logout()
+    localStorage.removeItem(FINPER_TOKEN)
     setToken(undefined)
-    void mutate(() => true, undefined, { revalidate: false })
+    mutate(() => true, undefined, { revalidate: false }).catch(() => {})
   }
 
   const setAccessToken = (accessToken: string) => {
