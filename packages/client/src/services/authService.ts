@@ -22,9 +22,18 @@ class AuthService {
     axios.interceptors.response.use(
       response => response,
       error => {
-        if (error.response && error.response.status === 401) {
-          this.setSession(null)
-          onLogout()
+        if (error.response?.status === 401) {
+          const requestAuthorization = error.config?.headers?.Authorization
+          const requestToken = typeof requestAuthorization === 'string'
+            ? requestAuthorization.replace(/^Bearer\\s+/i, '')
+            : null
+          const currentToken = this.getAccessToken()
+
+          // An old request must not log out a newer session.
+          if (requestToken && requestToken === currentToken) {
+            this.setSession(null)
+            onLogout()
+          }
         }
 
         return Promise.reject(error)
@@ -134,7 +143,6 @@ class AuthService {
   setSession = (accessToken: string | null) => {
     if (isTokenPresent(accessToken)) {
       localStorage.setItem(FINPER_TOKEN, accessToken)
-      axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`
     } else {
       clearStoredSession()
     }
