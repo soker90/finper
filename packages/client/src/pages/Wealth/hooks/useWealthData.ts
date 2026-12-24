@@ -1,7 +1,5 @@
-import { useSyncExternalStore } from 'react'
 import useSWR from 'swr'
 import axios from 'axios'
-import authService from 'services/authService'
 import { useTheme } from '@mui/material/styles'
 import { WEALTH_CURRENT, WEALTH_HISTORY } from 'constants/api-paths'
 import type { HistoryRange, WealthSnapshot } from '../wealth.types'
@@ -9,30 +7,12 @@ import { getAssetBreakdown, getChartAssets, getNetWorthChange, getTrendSnapshots
 
 export const useWealthData = (historyRange: HistoryRange) => {
   const theme = useTheme()
-  // The username remains stable across JWT refreshes and changes on account switches.
-  const sessionIdentity = useSyncExternalStore(
-    authService.subscribeToSession,
-    authService.getSessionIdentity,
-    () => null
-  )
-
-  const currentKey = sessionIdentity ? [WEALTH_CURRENT, sessionIdentity] as const : null
-  const historyKey = sessionIdentity ? [WEALTH_HISTORY, sessionIdentity] as const : null
-  const fetchWealth = async ([url, expectedIdentity]: readonly [string, string]) => {
-    if (authService.getSessionIdentity() !== expectedIdentity) {
-      throw new axios.CanceledError('Discarded wealth request from an outdated session')
-    }
-
+  const fetchWealth = async (url: string) => {
     const { data } = await axios.get(url)
-
-    if (authService.getSessionIdentity() !== expectedIdentity) {
-      throw new axios.CanceledError('Discarded wealth response from an outdated session')
-    }
-
     return data
   }
-  const { data: fetchedCurrent, error, isLoading, mutate } = useSWR<WealthSnapshot>(currentKey, fetchWealth)
-  const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(historyKey, fetchWealth)
+  const { data: fetchedCurrent, error, isLoading, mutate } = useSWR<WealthSnapshot>(WEALTH_CURRENT, fetchWealth)
+  const { data: history = [], error: historyError, isLoading: historyLoading, mutate: mutateHistory } = useSWR<WealthSnapshot[]>(WEALTH_HISTORY, fetchWealth)
   const persistedCurrent = history.find(snapshot => snapshot.periodKey === fetchedCurrent?.periodKey && !snapshot.id.startsWith('pending-'))
   const current = persistedCurrent ?? fetchedCurrent
 
