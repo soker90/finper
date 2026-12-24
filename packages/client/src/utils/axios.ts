@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { API_HOST, FINPER_TOKEN } from 'config'
+import { API_HOST, FINPER_TOKEN, FINPER_SESSION_ID } from 'config'
 import { isTokenPresent } from 'utils/isTokenPresent'
 
 // ========================================================
@@ -7,42 +7,41 @@ import { isTokenPresent } from 'utils/isTokenPresent'
 // ========================================================
 axios.defaults.baseURL = API_HOST
 
-// Keep every tab aligned with the shared session token before sending requests.
+// Read the shared session before each request. Token refreshes do not change its identity.
 axios.interceptors.request.use(config => {
   const token = localStorage.getItem(FINPER_TOKEN)
+  const sessionId = localStorage.getItem(FINPER_SESSION_ID)
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   } else {
     delete config.headers.Authorization
   }
+
+  if (sessionId) {
+    config.headers['X-Finper-Session-Id'] = sessionId
+  } else {
+    delete config.headers['X-Finper-Session-Id']
+  }
+
   return config
 })
 
-// Only accept a refreshed token when the response belongs to the session
-// that initiated the request. A late response from a previous session must
-// never overwrite credentials established by a subsequent login.
-axios.interceptors.response.use(
-  response => {
-    const { token } = response.headers
-    const requestAuthorization = response.config.headers?.Authorization
-    const currentToken = localStorage.getItem(FINPER_TOKEN)
-    const requestToken = typeof requestAuthorization === 'string'
-      ? requestAuthorization.replace(/^Bearer\s+/i, '')
-      : null
+// Only accept responses from the session that initiated the request.
+// A refreshed JWT is valid for that same session and must not cancel concurrent requests.
+axios.interceptors.response.use(response => {
+  const { token } = response.headers
+  const requestSessionId = response.config.headers?.['X-Finper-Session-Id']
+  const currentSessionId = localStorage.getItem(FINPER_SESSION_ID)
 
-    if (isTokenPresent(requestToken) && requestToken !== currentToken) {
-      return Promise.reject(new axios.CanceledError('Discarded response from an outdated session'))
-    }
-
-    if (
-      isTokenPresent(token) &&
-      isTokenPresent(requestToken) &&
-      requestToken === currentToken
-    ) {
-      localStorage.setItem(FINPER_TOKEN, token)
-      axios.defaults.headers.common.Authorization = `Bearer ${token}`
-    }
-
-    return response
+  if (requestSessionId && requestSessionId !== currentSessionId) {
+    return Promise.reject(new axios.CanceledError('Discarded response from an outdated session'))
   }
-)
+
+  if (isTokenPresent(token) && requestSessionId && requestSessionId === currentSessionId) {
+    localStorage.setItem(FINPER_TOKEN, token)
+    axios.defaults.headers.common.Authorization = `Bearer ${token}`
+  }
+
+  return response
+})
