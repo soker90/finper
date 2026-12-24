@@ -1,4 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react'
+import { mutate } from 'swr'
 import { FINPER_TOKEN } from 'config'
 import authService from 'services/authService'
 
@@ -39,6 +40,7 @@ export const AuthProvider = ({ children }: ProviderProps) => {
   const handleLogout = () => {
     authService.logout()
     setToken(undefined)
+    void mutate(() => true, undefined, { revalidate: false })
   }
 
   const setAccessToken = (accessToken: string) => {
