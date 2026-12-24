@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { mutate } from 'swr'
 import { FINPER_TOKEN } from 'config'
 import { useNavigate } from 'react-router'
 
@@ -70,7 +69,6 @@ const Auth = ({ children }: { children: ReactNode }): ReactNode => {
       if (event.key !== FINPER_TOKEN || event.newValue !== null) return
 
       handleLogout()
-      void mutate(() => true, undefined, { revalidate: false })
       navigate('/login')
     }
 
