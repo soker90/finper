@@ -64,7 +64,7 @@ class AuthService {
     axios.post('/auth/login', { username, password })
       .then(({ data }) => {
         if (data.token) {
-          this.setSession(data.token)
+          this.setSession(data.token, true)
           localStorage.setItem(FINPER_LAST_USERNAME, username)
           resolve(data.token)
         } else reject(data.error)
@@ -97,7 +97,7 @@ class AuthService {
         }))
         .then(({ data }) => {
           if (data.token) {
-            this.setSession(data.token)
+            this.setSession(data.token, true)
             localStorage.setItem(FINPER_LAST_USERNAME, username)
             resolve(data.token)
           } else reject(data.error)
@@ -149,10 +149,13 @@ class AuthService {
     this.setSession(null)
   }
 
-  setSession = (accessToken: string | null) => {
+  setSession = (accessToken: string | null, startNewSession = false) => {
     if (isTokenPresent(accessToken)) {
+      const currentToken = localStorage.getItem(FINPER_TOKEN)
       localStorage.setItem(FINPER_TOKEN, accessToken)
-      localStorage.setItem(FINPER_SESSION_ID, crypto.randomUUID())
+      if (startNewSession || !localStorage.getItem(FINPER_SESSION_ID) || currentToken !== accessToken) {
+        localStorage.setItem(FINPER_SESSION_ID, crypto.randomUUID())
+      }
       axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`
       window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
     } else {
