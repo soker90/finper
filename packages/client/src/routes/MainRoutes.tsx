@@ -28,6 +28,7 @@ const Investments = lazy(() => import('../pages/Investments'))
 const YieldDetail = lazy(() => import('../pages/YieldDetail'))
 const CreditCards = lazy(() => import('../pages/CreditCards'))
 const CreditCardDetail = lazy(() => import('../pages/CreditCards/CreditCardDetail'))
+const Wealth = lazy(() => import('../pages/Wealth'))
 
 const MainRoutes = {
   path: '/',
@@ -94,6 +95,10 @@ const MainRoutes = {
     {
       path: 'inversiones',
       element: <Investments />
+    },
+    {
+      path: 'patrimonio',
+      element: <Wealth />
     },
     {
       path: 'acciones',

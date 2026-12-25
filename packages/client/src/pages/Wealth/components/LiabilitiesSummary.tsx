@@ -1,0 +1,28 @@
+import { Box, Stack, Typography, Grid } from '@mui/material'
+import { MainCard } from 'components'
+import { format } from 'utils'
+import type { WealthChartColors, WealthLiability } from '../wealth.types'
+
+import WealthCharts from './WealthCharts'
+
+interface LiabilitiesSummaryProps {
+  total: number
+  liabilities: WealthLiability[]
+  colors: WealthChartColors
+}
+
+const LiabilitiesSummary = ({ total, liabilities, colors }: LiabilitiesSummaryProps) => (
+  <Grid size={{ xs: 12, md: 5 }} sx={{ minWidth: 0 }}>
+    <MainCard title='Pasivos' sx={{ height: '100%' }} contentSX={{ p: 2.5 }}>
+      <Stack spacing={1.5}>
+        <Box>
+          <Typography variant='h5' sx={{ fontWeight: 700 }}>{format.euro(total)}</Typography>
+          <Typography variant='body2' color='text.secondary'>Distribución de obligaciones pendientes</Typography>
+        </Box>
+        <WealthCharts mode='liabilities' assets={[]} totalAssets={0} trend={[]} liabilities={liabilities} colors={colors} />
+      </Stack>
+    </MainCard>
+  </Grid>
+)
+
+export default LiabilitiesSummary
