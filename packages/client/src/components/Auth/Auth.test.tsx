@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { FINPER_TOKEN } from 'config'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
@@ -37,6 +38,22 @@ const renderAuth = () => render(
 describe('Auth', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  it('logs out and clears cached data when another tab removes the shared token', async () => {
+    authServiceMock.isAuthenticated.mockReturnValue(true)
+    authServiceMock.loginInWithToken.mockResolvedValue('valid-token')
+
+    renderAuth()
+    await screen.findByText('protected content')
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: FINPER_TOKEN,
+      oldValue: 'valid-token',
+      newValue: null
+    }))
+
+    expect(handleLogout).toHaveBeenCalledTimes(1)
   })
 
   it('renders children and stores the refreshed token when authentication succeeds', async () => {
