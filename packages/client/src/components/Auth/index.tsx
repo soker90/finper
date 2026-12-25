@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react'
+import { FINPER_TOKEN } from 'config'
 import { useNavigate } from 'react-router'
 
 import SplashScreen from 'components/SplashScreen'
@@ -64,7 +65,17 @@ const Auth = ({ children }: { children: ReactNode }): ReactNode => {
       setInitialized(true)
     }
 
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key !== FINPER_TOKEN || event.newValue !== null) return
+
+      handleLogout()
+      navigate('/login')
+    }
+
+    window.addEventListener('storage', handleStorageChange)
     initAuth()
+
+    return () => window.removeEventListener('storage', handleStorageChange)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional bootstrap effect: runs once on mount to init auth interceptors
   }, [])
 
