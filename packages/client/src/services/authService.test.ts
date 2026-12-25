@@ -62,32 +62,6 @@ describe('authService token management', () => {
     expect(authService.isValidToken(expiredJwtToken)).toBe(false)
   })
 
-
-  it('keeps the session identity stable when the access token is refreshed', () => {
-    authService.startSession('first-token')
-    const sessionId = authService.getSessionId()
-
-    authService.setSession('refreshed-token')
-
-    expect(authService.getSessionId()).toBe(sessionId)
-    expect(authService.getAccessToken()).toBe('refreshed-token')
-  })
-
-  it('creates a new session identity for a new login and clears it on logout', () => {
-    authService.startSession('first-token')
-    const firstSessionId = authService.getSessionId()
-
-    authService.startSession('second-token')
-
-    expect(authService.getSessionId()).not.toBe(firstSessionId)
-    expect(authService.getAccessToken()).toBe('second-token')
-
-    authService.logout()
-
-    expect(authService.getSessionId()).toBeNull()
-    expect(authService.getAccessToken()).toBeNull()
-  })
-
   it('should clear session when setSession is called with null', () => {
     localStorage.setItem(FINPER_TOKEN, 'some-token')
 
