@@ -196,24 +196,39 @@ describe('WealthService', () => {
   })
 
   it('retries stock quotes when the price is available but the currency is unknown', async () => {
-    stockService.getStocks.mockResolvedValueOnce([{
-      ticker: 'ETF.MC',
-      name: 'ETF',
-      shares: 10,
-      currentPrice: 30,
-      currency: null,
-      currentValue: 300
-    }])
+    stockService.getStocks
+      .mockResolvedValueOnce([{
+        ticker: 'ETF.MC',
+        name: 'ETF',
+        shares: 10,
+        currentPrice: 30,
+        currency: null,
+        currentValue: 300
+      }])
+      .mockResolvedValueOnce([{
+        ticker: 'ETF.MC',
+        name: 'ETF',
+        shares: 10,
+        currentPrice: 30,
+        currency: 'EUR',
+        currentValue: 300
+      }])
 
-    const snapshot = await service.getCurrent('eduardo')
+    const provisional = await service.getCurrent('eduardo')
 
     expect(snapshotRepository.createIfMissing).not.toHaveBeenCalled()
-    expect(snapshot).toEqual(expect.objectContaining({
-      id: 'pending-' + snapshot.periodKey,
+    expect(provisional).toEqual(expect.objectContaining({
+      id: 'pending-' + provisional.periodKey,
       stocksValue: null,
       valuationComplete: false,
       netWorth: null
     }))
+
+    const complete = await service.getCurrent('eduardo')
+
+    expect(complete.valuationComplete).toBe(true)
+    expect(complete.netWorth).toBe(1860)
+    expect(snapshotRepository.createIfMissing).toHaveBeenCalledTimes(1)
   })
 
   it('does not include stock quotes in other currencies in the EUR total', async () => {
