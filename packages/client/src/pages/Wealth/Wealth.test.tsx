@@ -112,6 +112,20 @@ describe('Wealth page', () => {
     expect((await findAllByText('No disponible')).length).toBeGreaterThanOrEqual(2)
   })
 
+  it('explains that a provisional valuation is not yet persisted in history', async () => {
+    mockWealth({
+      ...currentSnapshot,
+      id: 'pending-2026-12',
+      stocksValue: null,
+      netWorth: null,
+      valuationComplete: false
+    })
+
+    const { findByText } = renderWealth()
+
+    expect(await findByText(/todavía no se ha guardado en el histórico/i)).toBeDefined()
+  })
+
   it('shows an empty state when no previous snapshots exist', async () => {
     mockWealth(currentSnapshot, [])
 
