@@ -30,7 +30,9 @@ const Wealth = () => {
 
       {!current.valuationComplete && (
         <Alert severity='warning'>
-          No se puede calcular una valoración completa en euros con todas las posiciones actuales. El patrimonio neto no se muestra para evitar sumar importes en divisas distintas.
+          {current.id.startsWith('pending-')
+            ? 'La valoración todavía no se ha guardado en el histórico porque faltan cotizaciones. Se volverá a intentar al consultar Patrimonio.'
+            : 'Esta captura parcial está guardada en el histórico, pero no se puede calcular el patrimonio neto en euros porque hay posiciones cotizadas en otras divisas.'}
         </Alert>
       )}
 
