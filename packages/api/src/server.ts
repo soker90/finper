@@ -35,6 +35,7 @@ import { statsRoutes } from './modules/stats/stats.routes'
 import { yieldsRoutes } from './modules/yields/yields.routes'
 import { investmentsRoutes } from './modules/investments/investments.routes'
 import { creditCardsRoutes } from './modules/credit-cards/credit-cards.routes'
+import { wealthRoutes } from './modules/wealth/wealth.routes'
 
 interface WalCheckpointResult {
   busy: number
@@ -132,6 +133,7 @@ class Server {
     this.app.use('/api/yields', yieldsRoutes)
     this.app.use('/api/investments', investmentsRoutes)
     this.app.use('/api/credit-cards', creditCardsRoutes)
+    this.app.use('/api/wealth', wealthRoutes)
   }
 
   public preMiddlewareConfig (): void {

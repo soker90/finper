@@ -1,4 +1,5 @@
-import { Grid, Grow } from '@mui/material'
+import { Box, Grid, Grow } from '@mui/material'
+import { Link as RouterLink } from 'react-router'
 import {
   WalletOutlined,
   SafetyOutlined,
@@ -37,13 +38,20 @@ const KpiSummary = ({ stats }: KpiSummaryProps) => {
 
       <Grow in timeout={500}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <KpiCard
-            title='Patrimonio Neto'
-            value={format.euro(stats.netWorth)}
-            subtitle='Activos y derechos de cobro menos deudas'
-            icon={<SafetyOutlined />}
-            color='success'
-          />
+          <Box
+            component={RouterLink}
+            to='/patrimonio'
+            sx={{ display: 'block', color: 'inherit', textDecoration: 'none', borderRadius: 2, '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 3 } }}
+            aria-label='Consultar el detalle del patrimonio'
+          >
+            <KpiCard
+              title='Patrimonio Neto'
+              value={format.euro(stats.netWorth)}
+              subtitle='Consultar situación patrimonial'
+              icon={<SafetyOutlined />}
+              color='success'
+            />
+          </Box>
         </Grid>
       </Grow>
 

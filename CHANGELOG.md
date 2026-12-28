@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **api/client/db**: Add the Patrimonio module with immutable monthly snapshots, asset and liability composition, net-worth evolution and historical captures. A monthly snapshot is persisted on the first successful valuation; when stock quotes are temporarily unavailable, the API returns a provisional, retryable valuation instead of fixing incomplete data. Known quotes in unsupported currencies are stored as explicitly partial snapshots without calculating a misleading EUR net worth.
+- **client**: Give Patrimonio a focused overview with net-worth changes, asset allocation, liability composition and historical evolution. Align the net-worth summary with the application's shared card styling, remove redundant KPI cards and product-level tables, and link the existing Dashboard net-worth KPI to the detailed Patrimonio page.
+
+
 ## [2.7.3] - 2026-12-21
 
 ### Added
